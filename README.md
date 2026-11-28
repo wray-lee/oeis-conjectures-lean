@@ -1,12 +1,13 @@
-# Three OEIS conjectures settled in Lean 4
+# Four OEIS conjectures settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle three conjectures stated on OEIS pages:
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle four conjectures stated on OEIS pages:
 
 | Sequence | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | [A262999](https://oeis.org/A262999) (Z.-W. Sun, 2015) | "a(n) > 0 for all n > 1, and a(n) = 1 only for n = 3, 5, 7, 35, 37, 217, 7439, 10381." | **False.** a(7872413) = 1 |
 | [A390815](https://oeis.org/A390815) (C. H. R. Dequatre, 2026) | "all terms are prime" and "for n >= 4 if sigma(n) does not divide n!, then n is a square" | **Both true** |
 | [A001110](https://oeis.org/A001110) (I. N. Ianakiev, 2014) | "I conjecture that for n=2k+1 a(n) is deficient" | **False.** a(77224455) is abundant |
+| [A258748](https://oeis.org/A258748) (R. Israel, 2015) | "It appears that a(n) is divisible by 24 for n > 1" | **False.** 12005000 is a term |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -67,6 +68,21 @@ A 2016 comment on the OEIS page argues the conjecture is true; a Nov 2026 commen
 
 N is not claimed to be the least counterexample. `scripts/a001110/leandata.py` chooses the certificate; `scripts/a001110/minn.py` shows by the same argument (87 primes below 2·10⁵, bound 2.0203) that a(135135) is abundant too. That second value is computation only, not formalized.
 
+## A258748
+
+A258748 lists the numbers k such that σ(k) divides Fibonacci(k).
+
+```lean
+theorem A258748.sigma_dvd_fib : σ 1 k ∣ Nat.fib k          -- k = 12005000
+theorem A258748.not_conjecture : ¬ ∀ n, 1 < n → σ 1 n ∣ Nat.fib n → 24 ∣ n
+```
+
+k = 12005000 = 2³·5⁴·7⁴ is not divisible by 3, so it is not divisible by 24. σ(k) = 32813715 = 3·5·11·71·2801, and each of these primes has its Fibonacci entry point (4, 5, 10, 70, 700) dividing k.
+
+**How the proof works.** σ(k) comes from multiplicativity. F(k) mod σ(k) is computed in `ZMod 32813715` by binary fast doubling (`Nat.fib_two_mul`, `Nat.fib_two_mul_add_one`). The function is proved correct for all n < 2^f and then evaluated for n = k with `decide +kernel` in 24 steps.
+
+**Computational data (not formalized):** `scripts/a258748/srch.c` (segmented sieve for σ, fast doubling mod σ) reproduces the 1000 terms of the b-file up to 4737360. Up to 10⁹ it finds 22221 terms, and 12005000 is the only one not divisible by 24, so it is the smallest counterexample.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -77,7 +93,7 @@ lake build
 ```
 
 We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-64 with one Lean process at a time.
-- `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean` was then built on its own with `lake build Proofs.A001110` (about 10 seconds, under 3.3 GB).
+- `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean` and `Proofs/A258748.lean` were then built on their own with `lake build Proofs.<name>` (each well under a minute, under 3.3 GB).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
