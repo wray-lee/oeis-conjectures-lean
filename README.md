@@ -1,11 +1,12 @@
-# Two OEIS conjectures settled in Lean 4
+# Three OEIS conjectures settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle two conjectures stated on OEIS pages:
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle three conjectures stated on OEIS pages:
 
 | Sequence | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | [A262999](https://oeis.org/A262999) (Z.-W. Sun, 2015) | "a(n) > 0 for all n > 1, and a(n) = 1 only for n = 3, 5, 7, 35, 37, 217, 7439, 10381." | **False.** a(7872413) = 1 |
 | [A390815](https://oeis.org/A390815) (C. H. R. Dequatre, 2026) | "all terms are prime" and "for n >= 4 if sigma(n) does not divide n!, then n is a square" | **Both true** |
+| [A001110](https://oeis.org/A001110) (I. N. Ianakiev, 2014) | "I conjecture that for n=2k+1 a(n) is deficient" | **False.** a(77224455) is abundant |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -48,6 +49,24 @@ The terms of A390815 are the reduced denominators of n!/σ(n) that exceed 1. `te
 
 `not_dvd_iff` is the characterization recorded without proof in a comment on [A325436](https://oeis.org/A325436). Both conjectures follow from it. We found no published proof of it, but we do not claim priority: the result is elementary, and the contribution here is a checked formalization. The argument is elementary: induction over coprime factorizations, plus a separate treatment of prime powers.
 
+## A001110
+
+a(n) = A001109(n)², where A001109 is s(0) = 0, s(1) = 1, s(n+2) = 6s(n+1) − s(n).
+
+```lean
+theorem A001110.a_N_abundant : Nat.Abundant (a N)           -- N = 77224455, odd
+theorem A001110.not_conjecture : ¬ ∀ k, Nat.Deficient (a (2 * k + 1))
+```
+
+A 2016 comment on the OEIS page argues the conjecture is true; a Nov 2026 comment by Scott M. Foltz points out that the argument fails (a(9) already has four distinct prime factors) and that the conjecture stays open beyond odd n ≤ 121.
+
+**How the proof works.**
+- s is a divisibility sequence: s(m) divides s(mk). This comes from the addition formula s(m+n+1) = s(m+1)s(n+1) − s(m)s(n).
+- N = 77224455 = 3³·5·7·11·17·19·23 = lcm(3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 27). For 25 primes p, the kernel checks that p divides s(z) for some z ≤ 27 with z | N, so p² divides a(N).
+- The 25 squares are pairwise coprime, so their product D divides a(N), and σ(D)/D = ∏(1 + 1/p + 1/p²) ≈ 2.000999 > 2. Mathlib's `Nat.Abundant.of_dvd` finishes.
+
+N is not claimed to be the least counterexample. `scripts/a001110/leandata.py` chooses the certificate; `scripts/a001110/minn.py` shows by the same argument (87 primes below 2·10⁵, bound 2.0203) that a(135135) is abundant too. That second value is computation only, not formalized.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -58,7 +77,7 @@ lake build
 ```
 
 We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-64 with one Lean process at a time.
-- `lake build` finished with "Build completed successfully (2832 jobs)".
+- `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean` was then built on its own with `lake build Proofs.A001110` (about 10 seconds, under 3.3 GB).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
