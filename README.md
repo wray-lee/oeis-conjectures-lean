@@ -1,6 +1,6 @@
-# Four OEIS conjectures settled in Lean 4
+# Five OEIS conjectures and questions settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle four conjectures stated on OEIS pages:
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle five conjectures or questions stated on OEIS pages:
 
 | Sequence | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
@@ -8,6 +8,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | [A390815](https://oeis.org/A390815) (C. H. R. Dequatre, 2026) | "all terms are prime" and "for n >= 4 if sigma(n) does not divide n!, then n is a square" | **Both true** |
 | [A001110](https://oeis.org/A001110) (I. N. Ianakiev, 2014) | "I conjecture that for n=2k+1 a(n) is deficient" | **False.** a(77224455) is abundant |
 | [A258748](https://oeis.org/A258748) (R. Israel, 2015) | "It appears that a(n) is divisible by 24 for n > 1" | **False.** 12005000 is a term |
+| [A230032](https://oeis.org/A230032) (2013) | "Is it true that 6 divides each term of the sequence?" | **No.** 3569485918 is a term |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -83,6 +84,19 @@ k = 12005000 = 2³·5⁴·7⁴ is not divisible by 3, so it is not divisible by 
 
 **Computational data (not formalized):** `scripts/a258748/srch.c` (segmented sieve for σ, fast doubling mod σ) reproduces the 1000 terms of the b-file up to 4737360. Up to 10⁹ it finds 22221 terms, and 12005000 is the only one not divisible by 24, so it is the smallest counterexample.
 
+## A230032
+
+A230032 lists the numbers n with φ(σ(n)) + σ(φ(n)) < n. The 1000 terms in the b-file (up to 98489154) are all multiples of 6, and the entry asks whether 6 divides every term.
+
+```lean
+theorem A230032.n_mem : Nat.totient (σ 1 n) + σ 1 (Nat.totient n) < n      -- n = 3569485918
+theorem A230032.not_all_div_six : ¬ ∀ m, Nat.totient (σ 1 m) + σ 1 (Nat.totient m) < m → 6 ∣ m
+```
+
+n = 2p with p = 1784742959 a safe prime ((p − 1)/2 = 892371479 is prime) and p + 1 = 2⁴·3·5·7·11·13·17·19·23. Then σ(n) = 3(p + 1) has many small prime factors, so φ(σ(n)) = 875888640 is small; φ(n) = 2q and σ(φ(n)) = 3(q + 1) = 2677114440. The sum 3553003080 is below n, and 3 ∤ n.
+
+The construction adapts M. F. Hasler's criterion for terms of the form 6p (in the entry) to the form 2p. `scripts/a230032/cons.py` searches p = 223092870·t − 1 and finds t = 8 first. The proof computes σ and φ from these factorizations; the two primality facts are proved by `norm_num`. n is not claimed to be the least term not divisible by 6.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -93,7 +107,7 @@ lake build
 ```
 
 We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-64 with one Lean process at a time.
-- `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean` and `Proofs/A258748.lean` were then built on their own with `lake build Proofs.<name>` (each well under a minute, under 3.3 GB).
+- `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean`, `Proofs/A258748.lean` and `Proofs/A230032.lean` were then built on their own with `lake build Proofs.<name>` (each well under a minute, under 3.3 GB).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
