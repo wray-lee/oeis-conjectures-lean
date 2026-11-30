@@ -7,3 +7,5 @@ import Proofs.JIS_08_4_1
 import Proofs.JIS_08_4_1_Companion
 import Proofs.JIS_14_3_6
 import Proofs.JIS_11_6_8
+import Proofs.JIS_17_6_3
+import Proofs.JIS_17_6_3_General

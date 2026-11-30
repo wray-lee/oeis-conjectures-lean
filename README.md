@@ -19,6 +19,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | B. Reznick, [J. Integer Seq. 11 (2008), Article 08.4.1](https://cs.uwaterloo.ca/journals/JIS/VOL11/Reznick/reznick4.html) | "we conjecture that T(2^r;22,0) = T(2^r;27,0)" | **True** for all r; also the two companion equalities announced there for an unpublished paper |
 | R. Flórez, R. A. Higuita, L. Junes, [J. Integer Seq. 17 (2014), Article 14.3.6](https://cs.uwaterloo.ca/journals/JIS/VOL17/Florez/florez3.html) | GCD property of the star of David of length l ≥ 4, with "Q depends only on l" | **False** for l = 4, 5, 6, 7: no Q works |
 | A. M. Oller-Marcén, J. M. Grau, [J. Integer Seq. 14 (2011), Article 11.6.8](https://cs.uwaterloo.ca/journals/JIS/VOL14/Oller/oller3.html) | "If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋" | **False.** b = 2310, k = 2309 gives η = 2 |
+| R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True**, and a formula for every k: G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -172,6 +173,32 @@ theorem JIS1168.not_conjectureFloor : ¬ ConjectureFloor
 
 For b = 2310 the smallest failing k is 2057, where α = 2324 (`scripts/jis-11-6-8/indep.py`, an independent check by direct Legendre sums; not formalized). We did not determine the smallest failing b.
 
+## JIS 17.6.3: Davis's polynomials G_{n,k}
+
+For σ = a_1 ⋯ a_n, des_k(σ) is the number of i ≤ n − k with a_i > a_{i+k}. The article studies G_{n,k}(q) = Σ_{σ ∈ S_n} q^{des_k(σ) − des_{n−k}(σ)}, conjectures
+
+> If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q).
+
+and asks: "For which values of n,k does there exist a closed formula for G_{n,k}(q), and what is the formula?" Here A_m(q) = Σ_{τ ∈ S_m} q^{des τ} is the Eulerian polynomial.
+
+```lean
+theorem JIS1763.conjecture : Conjecture
+theorem JIS1763.general (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
+    G n k = ((n.factorial / (n / Nat.gcd k n).factorial ^ Nat.gcd k n *
+        (n / Nat.gcd k n) ^ Nat.gcd k n : ℕ) : ℤ[T;T⁻¹]) *
+      T ((Nat.gcd k n : ℤ) - k) * toLaurent (eulerian (n / Nat.gcd k n - 1)) ^ Nat.gcd k n
+```
+
+`general` is the formula G_{n,k}(q) = (n!/(m!)^g) · m^g · q^{g−k} · A_{m−1}(q)^g with g = gcd(k,n) and m = n/g, as an identity of Laurent polynomials. For g = 1 it is the conjecture. It agrees with every entry of the article's table once A_9 in the n = 9 column is read as A_8.
+
+**How the proof works.**
+- des_k(σ) − des_{n−k}(σ) = cyc_k(σ) − k, where cyc_k(σ) counts i ∈ ℤ/n with a_{i+k} < a_i.
+- (r, t) ↦ r + tk identifies {0, …, g−1} × ℤ/m with ℤ/n, so cyc_k(σ) is the sum of the cyclic descents of g words of length m.
+- Permuting positions inside each word is a bijection of S_n. Averaging over these permutations, each word contributes Σ_{β ∈ S_m} q^{cdes β} = m q A_{m−1}(q), because cyclic descents of a word depend only on its relative order.
+- That last identity holds because every permutation is a unique rotation of one with its smallest value first.
+
+`scripts/jis-17-6-3/general.py` checks the formula by brute force for all 1 ≤ k < n ≤ 9 (not formalized).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -185,6 +212,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean`, `Proofs/A258748.lean` and `Proofs/A230032.lean` were then built on their own with `lake build Proofs.<name>` (each well under a minute, under 3.3 GB).
 - `Proofs/JIS_08_4_1.lean`, `Proofs/JIS_08_4_1_Companion.lean` and `Proofs/JIS_14_3_6.lean` were built with `lake build Proofs.<name>`, each in a few minutes under 3.3 GB.
 - `Proofs/JIS_11_6_8.lean` was built with `lake build Proofs.JIS_11_6_8` under 3.3 GB.
+- `Proofs/JIS_17_6_3.lean` and `Proofs/JIS_17_6_3_General.lean` were built with `lake build Proofs.JIS_17_6_3_General` under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
