@@ -10,3 +10,4 @@ import Proofs.JIS_11_6_8
 import Proofs.JIS_17_6_3
 import Proofs.JIS_17_6_3_General
 import Proofs.JIS_14_8_4
+import Proofs.JIS_13_9_1

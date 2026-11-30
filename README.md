@@ -21,6 +21,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | A. M. Oller-Marcén, J. M. Grau, [J. Integer Seq. 14 (2011), Article 11.6.8](https://cs.uwaterloo.ca/journals/JIS/VOL14/Oller/oller3.html) | "If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋" | **False.** b = 2310, k = 2309 gives η = 2 |
 | R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True** (formalized earlier in [trureturing #11024](https://github.com/the-omega-institute/trureturing/pull/11024)); new here: a formula for every k, G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
 | R. Meštrović, [J. Integer Seq. 17 (2014), Article 14.8.4](https://cs.uwaterloo.ca/journals/JIS/VOL17/Mestrovic/mes4.html) | "The congruence Σ_{i=0}^k (1+n(k+1−i)) C(2k+2,2i) S_{2i}(n) ≡ −1 (mod n³) is satisfied for all k ≥ 1 and even n." | **True** |
+| P. Pongsriiam, [J. Integer Seq. 16 (2013), Article 13.9.1](https://cs.uwaterloo.ca/journals/JIS/VOL16/Pongsriiam/pong2.html) | Open Questions 3.1–3.3: is the sign of D(n) − Φ(n) alternating for all n ≥ 4 ("we do not have a proof for n ≥ 31"), does it change sign infinitely often, and what are limsup and liminf of (2^n − D(n))/(2^n − Φ(n))? | **Yes**, yes, and limsup = ∞, liminf = 0 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -230,6 +231,47 @@ theorem JIS1484.congr_216 (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
 
 The article's own argument gives only n³ ∣ 2X + 2. The parity step is what removes the factor 2 for even n.
 
+## JIS 13.9.1: relatively prime subsets, D(n) versus Φ(n)
+
+For a finite set A of positive integers, A is relatively prime if gcd(A) = 1, and relatively prime to n if gcd(A ∪ {n}) = 1. The article counts subsets of {1, …, n}:
+- f(n): relatively prime subsets (OEIS A085945);
+- Φ(n): nonempty subsets relatively prime to n (OEIS A038199);
+- D(n) = Σ_{d ∣ n} f(d) (OEIS A224840).
+
+Its Table 1 shows that D(n) − Φ(n) alternates in sign for 4 ≤ n ≤ 15, and Comment 3 asks:
+
+> 3.1 Does (commenteq) hold for all n≥4? We check that (commenteq) holds for 4≤n≤30. But we do not have a proof for n≥31. It is possible that (commenteq) does not hold for some n≥31. In this case, we may ask a weaker question:
+> 3.2 Does D(n)−Φ(n) change sign infinitely often?
+> 3.3 Can we say something about limsup (2^n−D(n))/(2^n−Φ(n)), liminf (2^n−D(n))/(2^n−Φ(n)), Σ_{n≤N} (2^n−D(n))/(2^n−Φ(n)), or Σ_{n≤N} (2^n−Φ(n))/(2^n−D(n))?
+
+(The article's Note 2 swaps the OEIS numbers of f and Φ; its own Comment 1 matches the numbers given here.)
+
+```lean
+def JIS1391.f (n : ℕ) : ℕ := ((Finset.Icc 1 n).powerset.filter (fun A => A.gcd id = 1)).card
+def JIS1391.Φ (n : ℕ) : ℕ := ((Finset.Icc 1 n).powerset.filter
+  (fun A => A.Nonempty ∧ (insert n A).gcd id = 1)).card
+def JIS1391.D (n : ℕ) : ℕ := ∑ d ∈ n.divisors, f d
+theorem JIS1391.conjecture (n : ℕ) (hn : 4 ≤ n) :
+    (Even n → Φ n < D n) ∧ (Odd n → D n < Φ n)
+theorem JIS1391.sign_changes (N : ℕ) : ∃ n, N ≤ n ∧ Φ n < D n ∧ D (n + 1) < Φ (n + 1)
+theorem JIS1391.ratio_even (M : ℕ) :
+    ∃ N, ∀ n ≥ N, Even n → M * (2 ^ n - D n) < 2 ^ n - Φ n
+theorem JIS1391.ratio_odd (M : ℕ) :
+    ∃ N, ∀ n ≥ N, Odd n → M * (2 ^ n - Φ n) < 2 ^ n - D n
+```
+
+`conjecture` answers 3.1 and `sign_changes` answers 3.2. Both D(n) and Φ(n) are at most 2^n − 1, so the ratio r(n) = (2^n − D(n))/(2^n − Φ(n)) is positive. `ratio_even` says r(n) → 0 along even n, and `ratio_odd` says r(n) → ∞ along odd n. Hence liminf r(n) = 0 and limsup r(n) = ∞, which answers the first half of 3.3. Both partial sums in 3.3 therefore diverge, because each has unbounded terms. This last consequence is not stated in Lean.
+
+**How the proof works.** Group nonempty subsets A ⊆ {1, …, n} by g = gcd(A). Dividing by g is a bijection, so the group with gcd g has f(⌊n/g⌋) elements. Since gcd(A ∪ {n}) = gcd(g, n),
+- Φ(n) = Σ_{g ≤ n, gcd(g,n) = 1} f(⌊n/g⌋);
+- D(n) = Σ_{g ∣ n} f(n/g).
+
+Both sums contain the term f(n) for g = 1, and 2^{m−1} ≤ f(m) ≤ 2^m − 1.
+- **Odd n ≥ 11.** The Φ-sum contains g = 2, which gives at least 2^{⌊n/2⌋−1}. The other D-terms come from distinct divisors g ≥ 3, so they total less than 2^{⌊n/3⌋+1} ≤ 2^{⌊n/2⌋−1}.
+- **Even n ≥ 10.** The D-sum contains g = 2, which gives at least 2^{n/2−1}. Every g ≥ 2 coprime to n is odd, so g = 3, g = 5 or g ≥ 7. Using f(m) + 1 ≤ 2^m, the other Φ-terms total at most 2^{⌊n/3⌋} + 2^{⌊n/5⌋} + (n−6)(2^{⌊n/7⌋} − 1) − 2, which is less than 2^{n/2−1} (`key_ineq`).
+- **4 ≤ n ≤ 9.** These cases use the values of f from the recursion f(m) = 2^m − 1 − Σ_{g=2}^{m} f(⌊m/g⌋) (`f_rec`). They match the article's Table 1.
+- **3.3.** The complements satisfy 2^n − 1 − D(n) = Σ_{g ∤ n} f(⌊n/g⌋) and 2^n − 1 − Φ(n) = Σ_{gcd(g,n) ≠ 1} f(⌊n/g⌋). The term g = 2, which is at least 2^{⌊n/2⌋−1}, lies in the second sum for even n and in the first for odd n. All other terms have g ≥ 3 and total at most n·2^{⌊n/3⌋}.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -245,6 +287,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_11_6_8.lean` was built with `lake build Proofs.JIS_11_6_8` under 3.3 GB.
 - `Proofs/JIS_17_6_3.lean` and `Proofs/JIS_17_6_3_General.lean` were built with `lake build Proofs.JIS_17_6_3_General` under 3.3 GB.
 - `Proofs/JIS_14_8_4.lean` was built with `lake build Proofs.JIS_14_8_4` under 1.9 GB.
+- `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
