@@ -18,6 +18,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | B. Reznick, [J. Integer Seq. 11 (2008), Article 08.4.1](https://cs.uwaterloo.ca/journals/JIS/VOL11/Reznick/reznick4.html) | "we conjecture that T(2^r;22,0) = T(2^r;27,0)" | **True** for all r; also the two companion equalities announced there for an unpublished paper |
 | R. Flórez, R. A. Higuita, L. Junes, [J. Integer Seq. 17 (2014), Article 14.3.6](https://cs.uwaterloo.ca/journals/JIS/VOL17/Florez/florez3.html) | GCD property of the star of David of length l ≥ 4, with "Q depends only on l" | **False** for l = 4, 5, 6, 7: no Q works |
+| A. M. Oller-Marcén, J. M. Grau, [J. Integer Seq. 14 (2011), Article 11.6.8](https://cs.uwaterloo.ca/journals/JIS/VOL14/Oller/oller3.html) | "If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋" | **False.** b = 2310, k = 2309 gives η = 2 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -151,6 +152,26 @@ theorem JIS1436.not_conjecture_seven : ¬ Conjecture 7
 
 The same argument, packaged as `not_conjecture_of_cert`, uses one instance with unequal vertex gcds plus, for each endpoint gcd D_i, one instance with equal vertex gcds and an endpoint gcd divisible by D_i. Certificates are found by `scripts/jis-14-3-6/cert.py`; l = 6 uses (a, b) = (2, 1).
 
+## JIS 11.6.8: trailing zeros of b^k! for square-free b
+
+Z_b(n) is the number of trailing zeros of n! in base b, ϑ(b) = lim Z_b(n)/n, α(b,k) = ⌊ϑ(b)b^k⌋ − Z_b(b^k) and η(b,k) = ⌊log_b α(b,k) + 1⌋. When ϑ(b) has a finite base-b expansion, the article reads ⌊ϑ(b)b^k⌋ as ϑ(b)b^k − 1. The article proves η(b,k) ≤ ⌊log_b k + 1.21⌋ for square-free b and ends with:
+
+> If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋.
+
+```lean
+theorem JIS1168.not_conjecture : ¬ Conjecture
+theorem JIS1168.not_conjectureFloor : ¬ ConjectureFloor
+```
+
+`Conjecture` uses the article's convention, written as ⌈x⌉ − 1. `ConjectureFloor` uses the plain floor. In both, Z_b(n) is `multiplicity b n!`, and ϑ(b) is any real limit of Z_b(n)/n. Both add the hypotheses b ≥ 2, k ≥ 1 and α > 0, which only weaken the statement.
+
+**The counterexample.** b = 2310 = 2·3·5·7·11 and k = 2309.
+- Legendre's sums decrease in the prime, so Z_2310(n) is the exponent of 11 in n!, which is (n − s_11(n))/10. Here s_11 is the base-11 digit sum. This gives ϑ(2310) = 1/10, proved as a limit.
+- s_11(2310^2309) = 25700, computed by the kernel. So Z_2310(2310^2309) = (2310^2309 − 25700)/10, and α = 2569 (2570 with the plain floor).
+- 2310 ≤ α < 2310², so η = 2. But ⌊log_2310 2309 + 1⌋ = 1.
+
+For b = 2310 the smallest failing k is 2057, where α = 2324 (`scripts/jis-11-6-8/indep.py`, an independent check by direct Legendre sums; not formalized). We did not determine the smallest failing b.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -163,6 +184,7 @@ lake build
 We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-64 with one Lean process at a time.
 - `lake build` finished with "Build completed successfully (2832 jobs)" before A001110 was added. `Proofs/A001110.lean`, `Proofs/A258748.lean` and `Proofs/A230032.lean` were then built on their own with `lake build Proofs.<name>` (each well under a minute, under 3.3 GB).
 - `Proofs/JIS_08_4_1.lean`, `Proofs/JIS_08_4_1_Companion.lean` and `Proofs/JIS_14_3_6.lean` were built with `lake build Proofs.<name>`, each in a few minutes under 3.3 GB.
+- `Proofs/JIS_11_6_8.lean` was built with `lake build Proofs.JIS_11_6_8` under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
