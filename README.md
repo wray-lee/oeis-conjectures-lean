@@ -19,7 +19,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | B. Reznick, [J. Integer Seq. 11 (2008), Article 08.4.1](https://cs.uwaterloo.ca/journals/JIS/VOL11/Reznick/reznick4.html) | "we conjecture that T(2^r;22,0) = T(2^r;27,0)" | **True** for all r; also the two companion equalities announced there for an unpublished paper |
 | R. Flórez, R. A. Higuita, L. Junes, [J. Integer Seq. 17 (2014), Article 14.3.6](https://cs.uwaterloo.ca/journals/JIS/VOL17/Florez/florez3.html) | GCD property of the star of David of length l ≥ 4, with "Q depends only on l" | **False** for l = 4, 5, 6, 7: no Q works |
 | A. M. Oller-Marcén, J. M. Grau, [J. Integer Seq. 14 (2011), Article 11.6.8](https://cs.uwaterloo.ca/journals/JIS/VOL14/Oller/oller3.html) | "If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋" | **False.** b = 2310, k = 2309 gives η = 2 |
-| R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True**, and a formula for every k: G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
+| R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True** (formalized earlier in [trureturing #11024](https://github.com/the-omega-institute/trureturing/pull/11024)); new here: a formula for every k, G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -191,11 +191,13 @@ theorem JIS1763.general (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
 
 `general` is the formula G_{n,k}(q) = (n!/(m!)^g) · m^g · q^{g−k} · A_{m−1}(q)^g with g = gcd(k,n) and m = n/g, as an identity of Laurent polynomials. For g = 1 it is the conjecture. It agrees with every entry of the article's table once A_9 in the n = 9 column is read as A_8.
 
+**Prior work.** The coprime case (the conjecture itself) was formalized first by the Omega Institute's trureturing project, [pull request #11024](https://github.com/the-omega-institute/trureturing/pull/11024), merged 2026-09-28; `JIS1763.conjecture` is an independent proof of the same statement. The formula for general gcd(k,n), which answers the article's question, is not in that work. The cyclic descent identity used below is Petersen's Proposition 1.1 in "Cyclic descents and P-partitions", J. Algebraic Combin. 22 (2005), [arXiv:math/0405479](https://arxiv.org/abs/math/0405479).
+
 **How the proof works.**
 - des_k(σ) − des_{n−k}(σ) = cyc_k(σ) − k, where cyc_k(σ) counts i ∈ ℤ/n with a_{i+k} < a_i.
 - (r, t) ↦ r + tk identifies {0, …, g−1} × ℤ/m with ℤ/n, so cyc_k(σ) is the sum of the cyclic descents of g words of length m.
 - Permuting positions inside each word is a bijection of S_n. Averaging over these permutations, each word contributes Σ_{β ∈ S_m} q^{cdes β} = m q A_{m−1}(q), because cyclic descents of a word depend only on its relative order.
-- That last identity holds because every permutation is a unique rotation of one with its smallest value first.
+- That last identity (Petersen's Proposition 1.1) holds because every permutation is a unique rotation of one with its smallest value first.
 
 `scripts/jis-17-6-3/general.py` checks the formula by brute force for all 1 ≤ k < n ≤ 9 (not formalized).
 
