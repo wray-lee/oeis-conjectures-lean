@@ -20,6 +20,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | R. Flórez, R. A. Higuita, L. Junes, [J. Integer Seq. 17 (2014), Article 14.3.6](https://cs.uwaterloo.ca/journals/JIS/VOL17/Florez/florez3.html) | GCD property of the star of David of length l ≥ 4, with "Q depends only on l" | **False** for l = 4, 5, 6, 7: no Q works |
 | A. M. Oller-Marcén, J. M. Grau, [J. Integer Seq. 14 (2011), Article 11.6.8](https://cs.uwaterloo.ca/journals/JIS/VOL14/Oller/oller3.html) | "If b is a square-free integer, then η(b,k) ≤ ⌊log_b k + 1⌋" | **False.** b = 2310, k = 2309 gives η = 2 |
 | R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True** (formalized earlier in [trureturing #11024](https://github.com/the-omega-institute/trureturing/pull/11024)); new here: a formula for every k, G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
+| R. Meštrović, [J. Integer Seq. 17 (2014), Article 14.8.4](https://cs.uwaterloo.ca/journals/JIS/VOL17/Mestrovic/mes4.html) | "The congruence Σ_{i=0}^k (1+n(k+1−i)) C(2k+2,2i) S_{2i}(n) ≡ −1 (mod n³) is satisfied for all k ≥ 1 and even n." | **True** |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -201,6 +202,34 @@ theorem JIS1763.general (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k < n) :
 
 `scripts/jis-17-6-3/general.py` checks the formula by brute force for all 1 ≤ k < n ≤ 9 (not formalized).
 
+## JIS 14.8.4: Meštrović's congruence modulo n³ for even n
+
+S_k(n) = 1^k + 2^k + ⋯ + (n−1)^k, as in the body of the article. (The abstract writes 1^k + ⋯ + n^k, but every statement and proof uses n − 1, for instance S_0(n) = n − 1.) Proposition 17 of the article proves 2X ≡ −2 (mod n³) for X = Σ_{i=0}^k (1+n(k+1−i)) C(2k+2,2i) S_{2i}(n), which gives X ≡ −1 for odd n (Remark 18). Conjecture 19 (Conjecture 2.17 in arXiv:1211.4570) reads:
+
+> The congruence Σ_{i=0}^k (1+n(k+1−i)) C(2k+2,2i) S_{2i}(n) ≡ −1 (mod n³) is satisfied for all k ≥ 1 and even n.
+
+```lean
+def JIS1484.S (k n : ℕ) : ℕ := ∑ j ∈ Finset.Ico 1 n, j ^ k
+theorem JIS1484.congr_all (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    (∑ i ∈ Finset.range (k + 1),
+      (((1 + n * (k + 1 - i)) * Nat.choose (2 * k + 2) (2 * i) * S (2 * i) n : ℕ) : ℤ)) ≡ -1
+      [ZMOD (n : ℤ) ^ 3]
+theorem JIS1484.conjecture (k n : ℕ) (hk : 1 ≤ k) (hn : 2 ≤ n) (he : Even n) : ...  -- same congruence
+theorem JIS1484.congr_216 (k n : ℕ) (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    (∑ i ∈ Finset.range (k + 1),
+      ((((2 * k + 2).choose (2 * i) + n * (k + 1) * (2 * k + 1).choose (2 * i)) *
+        S (2 * i) n : ℕ) : ℤ)) ≡ -1 [ZMOD (n : ℤ) ^ 3]
+```
+
+`k + 1 - i` is truncated subtraction, which agrees with ordinary subtraction for i ≤ k. `congr_216` is the halved form of the article's second congruence (2.16). Its sum equals X term by term because (k+1−i) C(2k+2,2i) = (k+1) C(2k+1,2i).
+
+**How the proof works.** Write D_i = 2S_{2i+1} − (2i+1) n S_{2i}.
+- Telescoping (j+1)^{2k+2} − j^{2k+2} over 1 ≤ j ≤ n−1 gives 2X + 2 = 2n^{2k+2} − Σ_i C(2k+2,2i+1) D_i, and D_0 = 0.
+- Pairing j with n − j gives D_i ≡ −i(2i+1) n² S_{2i−1} (mod n³) and n ∣ 2S_{2i−1}.
+- C(2k+2,2i+1) is even, and (k+1) C(2k+1,2i) i is even by Lucas's theorem modulo 2. Together these give 2n³ ∣ C(2k+2,2i+1) D_i for i ≥ 1, so n³ ∣ X + 1.
+
+The article's own argument gives only n³ ∣ 2X + 2. The parity step is what removes the factor 2 for even n.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -215,6 +244,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_08_4_1.lean`, `Proofs/JIS_08_4_1_Companion.lean` and `Proofs/JIS_14_3_6.lean` were built with `lake build Proofs.<name>`, each in a few minutes under 3.3 GB.
 - `Proofs/JIS_11_6_8.lean` was built with `lake build Proofs.JIS_11_6_8` under 3.3 GB.
 - `Proofs/JIS_17_6_3.lean` and `Proofs/JIS_17_6_3_General.lean` were built with `lake build Proofs.JIS_17_6_3_General` under 3.3 GB.
+- `Proofs/JIS_14_8_4.lean` was built with `lake build Proofs.JIS_14_8_4` under 1.9 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
