@@ -94,3 +94,12 @@ theorem keith_conjecture2_corrected (j : ℕ) :
   exact ⟨dvd_sub_comm.mp h1, dvd_sub_comm.mp h2⟩
 
 end INT20A78
+
+#print axioms INT20A78.keith_theorem1
+#print axioms INT20A78.keith_conjecture1_three_mul
+#print axioms INT20A78.keith_conjecture1_three_mul_add_one
+#print axioms INT20A78.keith_conjecture1_strict
+#print axioms INT20A78.keith_conjecture1_strict_three_mul
+#print axioms INT20A78.keith_conjecture2_first
+#print axioms INT20A78.keith_conjecture2_second_false
+#print axioms INT20A78.keith_conjecture2_corrected

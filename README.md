@@ -432,6 +432,22 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
+### Axiom checks
+
+Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
+
+```sh
+lake build Proofs.Check.A262999
+lake build Proofs.Check.JIS_08_4_1
+lake build Proofs.Check.JIS_14_3_6
+lake build Proofs.Check.JIS_14_8_4
+lake build Proofs.Check.JIS_13_9_1
+lake build Proofs.Check.EJC_28_3_P12
+lake build Proofs.Check.CM_33_2_P5
+```
+
+Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
+
 To regenerate `Proofs/A262999/*.lean`, run `python scripts/a262999/gen.py`. It needs numpy and about 1.2 GB of memory, and its output is identical to the committed files.
 
 ## Provenance
