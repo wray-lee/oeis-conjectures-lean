@@ -1,6 +1,6 @@
-# Conjectures from the OEIS and the Journal of Integer Sequences settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences and INTEGERS settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle five conjectures or questions stated on OEIS pages and two conjectures stated in articles of the *Journal of Integer Sequences*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences* and *INTEGERS*.
 
 **OEIS:**
 
@@ -22,6 +22,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | R. Davis, [J. Integer Seq. 20 (2017), Article 17.6.3](https://cs.uwaterloo.ca/journals/JIS/VOL20/Davis/davis6.html) | "If gcd(k,n) = 1, then G_{n,k}(q) = nq^{1−k}A_{n−1}(q)", and "it would be interesting to determine if a general formula exists" | **True** (formalized earlier in [trureturing #11024](https://github.com/the-omega-institute/trureturing/pull/11024)); new here: a formula for every k, G_{n,k} = (n!/(m!)^g) m^g q^{g−k} A_{m−1}^g with g = gcd(k,n), m = n/g |
 | R. Meštrović, [J. Integer Seq. 17 (2014), Article 14.8.4](https://cs.uwaterloo.ca/journals/JIS/VOL17/Mestrovic/mes4.html) | "The congruence Σ_{i=0}^k (1+n(k+1−i)) C(2k+2,2i) S_{2i}(n) ≡ −1 (mod n³) is satisfied for all k ≥ 1 and even n." | **True** |
 | P. Pongsriiam, [J. Integer Seq. 16 (2013), Article 13.9.1](https://cs.uwaterloo.ca/journals/JIS/VOL16/Pongsriiam/pong2.html) | Open Questions 3.1–3.3: is the sign of D(n) − Φ(n) alternating for all n ≥ 4 ("we do not have a proof for n ≥ 31"), does it change sign infinitely often, and what are limsup and liminf of (2^n − D(n))/(2^n − Φ(n))? | **Yes**, yes, and limsup = ∞, liminf = 0 |
+
+**INTEGERS:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** (k = 1), proved true whenever k ≡ 0 (mod 3) |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -272,6 +278,56 @@ Both sums contain the term f(n) for g = 1, and 2^{m−1} ≤ f(m) ≤ 2^m − 1.
 - **4 ≤ n ≤ 9.** These cases use the values of f from the recursion f(m) = 2^m − 1 − Σ_{g=2}^{m} f(⌊m/g⌋) (`f_rec`). They match the article's Table 1.
 - **3.3.** The complements satisfy 2^n − 1 − D(n) = Σ_{g ∤ n} f(⌊n/g⌋) and 2^n − 1 − Φ(n) = Σ_{gcd(g,n) ≠ 1} f(⌊n/g⌋). The term g = 2, which is at least 2^{⌊n/2⌋−1}, lies in the second sum for even n and in the first for odd n. All other terms have g ≥ 3 and total at most n·2^{⌊n/3⌋}.
 
+## INTEGERS 20 A78: Keith's conjectures on partitions with short profile steps
+
+We write P_N for the article's P^{3,3;N}_{D,F}. A partition is 3-distinct if every nonzero part occurs fewer than 3 times, and 3-flat if consecutive parts differ by less than 3, "including the final positive difference", so the smallest part is 1 or 2. Let P_N(q) be the generating function of the 3-distinct, 3-flat partitions with largest part at most N. The article proves (Theorem 1) that (1+q+q²) ∣ P_{3k+1}, (1+q+q²)² ∣ P_{3k+2} and P_{3k} ≡ (−2)^k (mod 1+q+q²), and states two conjectures in §4:
+
+> Conjecture 1. The divisibilities in Theorem 1 are strict, and in fact P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) (mod (1+q+q²)²), P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²).
+>
+> Conjecture 2. We have (1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k}(q) ≡ P_{3k+3}(q) ≡ P_{3k+6}(q) (mod (1+q³+q⁶)).
+
+"Strict" covers all three divisibilities of Theorem 1; the third one, (1+q+q²)² ∤ P_{3k} − (−2)^k, needs k ≥ 1 because P_0 − 1 = 0. Here P_N counts partitions with largest part *at most* N, as in Theorem 1 and the article's recurrence. The value 110771 · 2⁹ quoted in §3.1 of the article counts partitions with largest part exactly 18.
+
+A partition with parts in {1, …, N} is encoded by its multiplicities `m : Fin N → Fin 3` (`m i` copies of the part i + 1). It is 3-flat iff every part s ≥ 3 has a part s' with s − 2 ≤ s' < s.
+
+```lean
+def INT20A78.Flat {N : ℕ} (m : Fin N → Fin 3) : Prop :=
+  ∀ i : Fin N, m i ≠ 0 → 2 ≤ (i : ℕ) → ∃ j : Fin N, m j ≠ 0 ∧ (i : ℕ) ≤ j + 2 ∧ (j : ℕ) < i
+def INT20A78.weight {N : ℕ} (m : Fin N → Fin 3) : ℕ := ∑ i : Fin N, ((i : ℕ) + 1) * (m i : ℕ)
+noncomputable def INT20A78.gf (N : ℕ) : ℤ[X] := ∑ m ∈ univ.filter (@Flat N), X ^ weight m
+
+theorem INT20A78.keith_theorem1 (k : ℕ) :
+    (1 + X + X ^ 2 : ℤ[X]) ∣ gf (3 * k + 1) ∧ (1 + X + X ^ 2 : ℤ[X]) ^ 2 ∣ gf (3 * k + 2) ∧
+      (1 + X + X ^ 2 : ℤ[X]) ∣ gf (3 * k) - C ((-2) ^ k)
+theorem INT20A78.keith_conjecture1_three_mul (k : ℕ) (hk : 1 ≤ k) :
+    (1 + X + X ^ 2 : ℤ[X]) ^ 2 ∣
+      gf (3 * k) - C ((-2) ^ (k - 1)) * (C (3 * ((k + 1).choose 2 : ℤ)) * (1 - X ^ 3) - 2)
+theorem INT20A78.keith_conjecture1_three_mul_add_one (k : ℕ) :
+    (1 + X + X ^ 2 : ℤ[X]) ^ 2 ∣ gf (3 * k + 1) -
+      (1 + X + X ^ 2) * C (∑ j ∈ Finset.range (k + 1), (3 * j + 1 : ℤ) * (-2) ^ j)
+theorem INT20A78.keith_conjecture1_strict (k : ℕ) :
+    ¬ (1 + X + X ^ 2 : ℤ[X]) ^ 2 ∣ gf (3 * k + 1) ∧ ¬ (1 + X + X ^ 2 : ℤ[X]) ^ 3 ∣ gf (3 * k + 2)
+theorem INT20A78.keith_conjecture1_strict_three_mul (k : ℕ) (hk : 1 ≤ k) :
+    ¬ (1 + X + X ^ 2 : ℤ[X]) ^ 2 ∣ gf (3 * k) - C ((-2) ^ k)
+theorem INT20A78.keith_conjecture2_first (N : ℕ) :
+    ((1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf N ∧ ¬ (1 + X ^ 3 + X ^ 6 : ℤ[X]) ^ 2 ∣ gf N) ↔ N % 9 = 7
+theorem INT20A78.keith_conjecture2_second_false :
+    ¬ ∀ k : ℕ, (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (3 * k) - gf (3 * k + 3) ∧
+      (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (3 * k + 3) - gf (3 * k + 6)
+theorem INT20A78.keith_conjecture2_corrected (j : ℕ) :
+    (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (9 * j) - gf (9 * j + 3) ∧
+      (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (9 * j + 3) - gf (9 * j + 6)
+```
+
+The second sentence of Conjecture 2 fails at k = 1: P_3 ≡ P_6 ≡ 1 but P_9 ≡ 7 + 9q − 9q² + 18q⁴ + 9q⁵ (mod 1+q³+q⁶). For k ≤ 100 it holds exactly when 3 ∣ k (a numerical check, not formalized); the case 3 ∣ k is proved for all k.
+
+**How the proof works.** Write Φ₃ = 1+q+q², Φ₉ = 1+q³+q⁶, A_N = 1+q^N+q^{2N} and B_N = q^N+q^{2N}.
+- `Comb.lean` proves `gf N = P N`, where P is defined by the article's recurrence P_N = A_N P_{N−1} − B_N P_{N−3}, by splitting off the multiplicity of the largest part.
+- **Conjecture 1.** In ℤ[q]/(Φ₃²), q³ = 1 + d with d = (q−1)Φ₃ and d² = 0, so q^{3m} = 1 + m·d. An induction on k over the three residues of N mod 3 gives both formulas. Strictness: P_{3k+1} ≡ S_k Φ₃ (mod Φ₃²) with S_k odd, and P_{3k} − (−2)^k ≡ −(−2)^{k−1} T_k (q−1) Φ₃ (mod Φ₃²) with T_k = 3·C(k+1,2) ≠ 0. Modulo Φ₃³, P_{3k+2} ≡ γ_k q Φ₃² with γ_0 = −2 and γ_k = γ_{k−1} − (3k+2) S_k. The closed form 18γ_k = 2(−36k²−72k−28)(−2)^k + 9k² + 21k + 20 shows γ_k ≠ 0.
+- **Conjecture 2, divisibility.** In ℤ[q]/(Φ₉), q⁹ = 1. For N ≡ 3, 6 (mod 9), A_N ≡ 0 and B_N ≡ −1, so P_{9j} ≡ P_{9j+3} ≡ P_{9j+6}; this is also the corrected second sentence. Eliminating P_{9j+1} and P_{9j+4} gives P_{9j+7} ≡ λ P_{9j} − B₇B₄B₁ P_{9j−2} with λ = A₇ − B₇A₄ + B₇B₄A₁ ≡ 0, and induction on j gives Φ₉ ∣ P_{9j+7}.
+- **Conjecture 2, non-divisibility.** Polynomials are evaluated at the companion matrix of Φ₉ over 𝔽₂, a ring map that kills Φ₉. The images of P_N and of its derivative P_N′ follow a finite-state recursion, which becomes periodic with period 252 from N = 18 on. The kernel runs 272 steps of the recursion (`decide +kernel` on 8-step chunks). It finds P_N ≢ 0 for N ≢ 7 (mod 9) and P_N′ ≢ 0 for N ≡ 7 (mod 9). If Φ₉² ∣ P_N then Φ₉ ∣ P_N′, so the second fact gives Φ₉² ∤ P_N. The same computation shows Φ₉ ∤ P_6 − P_9.
+- `scripts/int_20_a78/gen_mod2.py` regenerates the chunk lemmas of `Mod2.lean`, and `gen_phi3.py` computes the `linear_combination` coefficients used in `Phi3.lean`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -288,6 +344,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_17_6_3.lean` and `Proofs/JIS_17_6_3_General.lean` were built with `lake build Proofs.JIS_17_6_3_General` under 3.3 GB.
 - `Proofs/JIS_14_8_4.lean` was built with `lake build Proofs.JIS_14_8_4` under 1.9 GB.
 - `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
+- `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
