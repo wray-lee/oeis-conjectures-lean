@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences and INTEGERS settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS and the Electronic Journal of Combinatorics settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences* and *INTEGERS*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS* and the *Electronic Journal of Combinatorics*.
 
 **OEIS:**
 
@@ -28,6 +28,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** (k = 1), proved true whenever k ≡ 0 (mod 3) |
+
+**Electronic Journal of Combinatorics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -328,6 +334,44 @@ The second sentence of Conjecture 2 fails at k = 1: P_3 ≡ P_6 ≡ 1 but P_9 �
 - **Conjecture 2, non-divisibility.** Polynomials are evaluated at the companion matrix of Φ₉ over 𝔽₂, a ring map that kills Φ₉. The images of P_N and of its derivative P_N′ follow a finite-state recursion, which becomes periodic with period 252 from N = 18 on. The kernel runs 272 steps of the recursion (`decide +kernel` on 8-step chunks). It finds P_N ≢ 0 for N ≢ 7 (mod 9) and P_N′ ≢ 0 for N ≡ 7 (mod 9). If Φ₉² ∣ P_N then Φ₉ ∣ P_N′, so the second fact gives Φ₉² ∤ P_N. The same computation shows Φ₉ ∤ P_6 − P_9.
 - `scripts/int_20_a78/gen_mod2.py` regenerates the chunk lemmas of `Mod2.lean`, and `gen_phi3.py` computes the `linear_combination` coefficients used in `Phi3.lean`.
 
+## EJC 28(3) P3.12: state complexity of mX+r for digit-counting sets
+
+For a base b ≥ 2, a digit c, M ≥ 2 and R < M, let X_{b,c,M,R} = {n : |rep_b(n)|_c ≡ R (mod M)}. The state complexity sc_b(Y) of a set Y is the number of left quotients of the language 0* rep_b(Y), which is the number of states of its minimal complete DFA. Charlier, Cisternino and Massuir (Electron. J. Combin. 28(3) (2021) #P3.12, arXiv:1910.08543, §10; also §3.9 of Massuir's 2021 thesis) proved that sc_{2^p}(m𝒯 + r) = 2k + ⌈z/p⌉ for the Thue–Morse set 𝒯 = X_{2,1,2,0}, and wrote:
+
+> More precisely, we conjecture that whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉ where k is the part of the multiple m that is prime to the base b, i.e. m = kq^z with gcd(k, q) = 1.
+
+Here c is any digit of A_b, m ≥ 1 and 0 ≤ r < m. We prove that **for every base b, every nonzero digit c and m = k·b^z with gcd(k, b) = 1, sc_b(mX_{b,c,M,R} + r) = Mk + z for all r < m**. This gives the conjecture for every prime base and nonzero digit, and for prime-power bases q^p when p ∣ z. The formula fails for c = 0, and for the base 4 with m = 2.
+
+```lean
+def EJC28P12.val (b : ℕ) (w : List (Fin b)) : ℕ := w.foldl (fun a d => a * b + d) 0
+def EJC28P12.X (b c M R : ℕ) : Set ℕ := {n | (Nat.digits b n).count c % M = R}
+def EJC28P12.L (b c M R m r : ℕ) : Set (List (Fin b)) :=
+  {w | ∃ n ∈ X b c M R, val b w = m * n + r}
+noncomputable def EJC28P12.sc {b : ℕ} (L : Set (List (Fin b))) : ℕ :=
+  Nat.card (Set.range fun w : List (Fin b) => {v : List (Fin b) | w ++ v ∈ L})
+
+theorem EJC28P12.sc_eq (b c M R k z r : ℕ) (hb : 2 ≤ b) (hc0 : 0 < c) (hcb : c < b)
+    (hM : 2 ≤ M) (hR : R < M) (hk : 0 < k) (hkb : Nat.Coprime k b) (hr : r < k * b ^ z) :
+    sc (L b c M R (k * b ^ z) r) = M * k + z
+theorem EJC28P12.conjecture_prime_base (q c M R m r : ℕ) (hq : q.Prime) (hc0 : 0 < c)
+    (hcq : c < q) (hM : 2 ≤ M) (hR : R < M) (hm : 0 < m) (hr : r < m) :
+    sc (L q c M R m r) = M * (m / q ^ (m.factorization q)) + m.factorization q
+theorem EJC28P12.conjecture_prime_power_of_dvd (q p c M R k z r : ℕ) (hq : q.Prime)
+    (hp : 0 < p) (hpz : p ∣ z) (hc0 : 0 < c) (hcb : c < q ^ p) (hM : 2 ≤ M) (hR : R < M)
+    (hk : 0 < k) (hkq : Nat.Coprime k q) (hr : r < k * q ^ z) :
+    sc (L (q ^ p) c M R (k * q ^ z) r) = M * k + (z + p - 1) / p
+theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
+theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
+```
+
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 or for b = q^p with p ∤ z we have no closed formula; numerically the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+
+**How the proof works.** The quotient of a prefix w depends only on n = val w. Let χ(n) = |rep_b(n)|_c mod M; because c ≠ 0, χ(a·b^s + u) ≡ χ(a) + χ(u) for u < b^s.
+- A suffix of length ℓ ≥ z is accepted iff a condition on (n mod k, χ(⌊n/k⌋)) holds, since n·b^ℓ + e = m·⌊n/k⌋·b^{ℓ−z} + ((n mod k)·b^ℓ + e).
+- A suffix of length ℓ < z can only be accepted if its value is r mod b^ℓ. Let P_ℓ(n) say that this suffix is accepted. If α is the least ℓ < z with P_ℓ(n), every suffix of length ≥ α is decided by α alone.
+- So the classes are "least α < z with P_α" (z classes) and otherwise the pair (n mod k, χ(⌊n/k⌋)) (kM classes): at most Mk + z quotients.
+- For the lower bound, each class gets a representative, built with a counting argument (fewer than b^s numbers below b^s are excluded). Classes α are separated by the padded last α digits of r. Pairs are separated by a long suffix landing on m·d + r with a prescribed χ(d); gcd(k, b) = 1 forces equal n mod k.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -345,6 +389,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_14_8_4.lean` was built with `lake build Proofs.JIS_14_8_4` under 1.9 GB.
 - `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
+- `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
