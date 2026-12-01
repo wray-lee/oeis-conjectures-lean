@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS and the Electronic Journal of Combinatorics settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics and Communications in Mathematics settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS* and the *Electronic Journal of Combinatorics*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics* and *Communications in Mathematics*.
 
 **OEIS:**
 
@@ -34,6 +34,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2 |
+
+**Communications in Mathematics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -372,6 +378,38 @@ theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 - So the classes are "least α < z with P_α" (z classes) and otherwise the pair (n mod k, χ(⌊n/k⌋)) (kM classes): at most Mk + z quotients.
 - For the lower bound, each class gets a representative, built with a counting argument (fewer than b^s numbers below b^s are excluded). Classes α are separated by the padded last α digits of r. Pairs are separated by a long suffix landing on m·d + r with a prescribed χ(d); gcd(k, b) = 1 forces equal n mod k.
 
+## CM 33(2) P5: Dyck factors of the paperfolding sequence
+
+A Dyck word over {0,1} reads 0 as a left and 1 as a right parenthesis. Mol, Rampersad and Shallit close their paper ([Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695), arXiv:2301.06145) with Conjecture 6.5:
+
+> The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k.
+
+The paper does not fix which of the two complementary 0/1 versions of the regular paperfolding sequence is meant. For n = 2^k(2m+1) let p_n = m mod 2; this is [A014707](https://oeis.org/A014707), and its complement is [A014577](https://oeis.org/A014577). We prove that **for A014707 the nonempty Dyck factors have exactly the lengths 2^k − 2^i with 1 ≤ i < k**. As written, with 0 ≤ i < k, the statement is false in either convention: 1 = 2^1 − 2^0 is the length of no Dyck word. For A014577 the factor 0010011101 at positions 11 to 20 is a Dyck word of length 10, which is not of the form 2^k − 2^i.
+
+```lean
+def PFDyck.pf (n : ℕ) : Bool := go n n
+theorem PFDyck.pf_spec (k m : ℕ) : pf (2 ^ k * (2 * m + 1)) = (m % 2 == 1)
+def PFDyck.fac (i n : ℕ) : List Bool := (List.range n).map fun j => pf (i + 1 + j)
+def PFDyck.IsDyck (l : List Bool) : Prop :=
+  l.count true = l.count false ∧ ∀ k ≤ l.length, (l.take k).count true ≤ (l.take k).count false
+
+theorem PFDyck.dyck_length_iff (n : ℕ) (hn : 0 < n) :
+    (∃ i, IsDyck (fac i n)) ↔ ∃ k i, 1 ≤ i ∧ i < k ∧ n = 2 ^ k - 2 ^ i
+theorem PFDyck.literal_false :
+    ¬ ∀ n, (∃ i, IsDyck (fac i n)) ↔ ∃ k i, i < k ∧ n = 2 ^ k - 2 ^ i
+theorem PFDyck.literal_false_complement :
+    ¬ ∀ n, (∃ i, IsDyck ((fac i n).map not)) ↔ ∃ k i, i < k ∧ n = 2 ^ k - 2 ^ i
+theorem PFDyck.complement_ten :
+    IsDyck ((fac 10 10).map not) ∧ ¬ ∃ k i, i < k ∧ 10 = 2 ^ k - 2 ^ i
+```
+
+For A014577 we searched all factors of length n ≤ 2048 within the first 2^20 − 1 terms. The Dyck lengths found are 126 values, exactly the n ≤ 2048 whose binary expansion is 1^α(01)^j0^β with α, β ≥ 1. This is a computation, not a theorem, and says nothing about n > 2048.
+
+**How the proof works.** Let B(t) be the number of 0's minus the number of 1's among p_1, …, p_t. The factor p_{a+1} … p_{a+n} is a Dyck word iff B(a+n) = B(a) and B stays ≥ B(a) on [a, a+n].
+- B(2u+e) = B(u) + [e ≠ u mod 2], so B(t) is the number of runs in the binary expansion of t. Hence B(t) ≥ 1 for t ≥ 1, B(t) = 1 exactly at t = 2^a − 1, and B(x) = 1 + B(2^{b+1} − 1 − x) on [2^b, 2^{b+1}).
+- Lengths 2^k − 2^i occur between the endpoints a = 2^i − 1 and a + n = 2^k − 1.
+- Conversely, induct on h = B(a). If h = 1 both ends are of the form 2^a − 1. If h ≥ 2 the interval cannot contain 2^{b+1} − 1, so it lies in one block [2^b, 2^{b+1}). Reflecting it there gives an interval of the same length at level h − 1.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -390,6 +428,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
+- `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
