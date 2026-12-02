@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics and Communications in Mathematics settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics and Involve settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics* and *Communications in Mathematics*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics* and *Involve*.
 
 **OEIS:**
 
@@ -40,6 +40,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k |
+
+**Involve:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| T. Ball, R. Chaiser, D. Dustin, T. Edgar, P. Lagarde, [Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), Conjecture 4.3 | "(1) For all n ≥ 1, we have T(n, 1) = T(n, f_n). (2) For all n and ℓ with T(n, ℓ) defined, we have T(n, ℓ) + T(n+1, ℓ) = T(n+3, ℓ)." | **Both true**; also an explicit description of Hz(n) |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -410,6 +416,36 @@ For A014577 we searched all factors of length n ≤ 2048 within the first 2^20 �
 - Lengths 2^k − 2^i occur between the endpoints a = 2^i − 1 and a + n = 2^k − 1.
 - Conversely, induct on h = B(a). If h = 1 both ends are of the form 2^a − 1. If h ≥ 2 the interval cannot contain 2^{b+1} − 1, so it lies in one block [2^b, 2^{b+1}). Reflecting it there gives an interval of the same length at level h − 1.
 
+## Involve 12(7): hyper-Zeckendorf representations
+
+Ball, Chaiser, Dustin, Edgar and Lagarde ([Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), §4) write n ⊙ m for the digitwise sum, without carrying, of the Zeckendorf representations of n and m. They set Hz(n) = {l ⊙ (n − l) : 0 ≤ l ≤ n} and hz(n) = |Hz(n)|, and list hz in rows: row y (starting from y = 0) holds hz(n) for f_{y+1} ≤ n < f_{y+2}, where f_1 = 1, f_2 = 2, f_i = f_{i−1} + f_{i−2}. T(y, ℓ) is the ℓ-th entry of row y. Conjecture 4.3 reads:
+
+> (1) For all n ≥ 1, we have T(n, 1) = T(n, f_n).
+> (2) For all n and ℓ with T(n, ℓ) defined, we have T(n, ℓ) + T(n+1, ℓ) = T(n+3, ℓ).
+
+We prove both parts. Mathlib's `Nat.zeckendorf n` lists indices i ≥ 2 with n = Σ fib i, so the paper's f_i is `fib (i + 1)`, and a digit vector with digits 0, 1, 2 is a multiset of indices.
+
+```lean
+def HyperZeck.odot (l m : ℕ) : Multiset ℕ := (zeckendorf l : Multiset ℕ) + (zeckendorf m : Multiset ℕ)
+def HyperZeck.Hz (n : ℕ) : Finset (Multiset ℕ) := (Finset.range (n + 1)).image fun l => odot l (n - l)
+def HyperZeck.hz (n : ℕ) : ℕ := (Hz n).card
+def HyperZeck.f (i : ℕ) : ℕ := fib (i + 1)
+def HyperZeck.T (y ℓ : ℕ) : ℕ := hz (f (y + 1) + ℓ - 1)
+def HyperZeck.Admissible (L : Multiset ℕ) : Prop :=
+  (∀ i ∈ L, 2 ≤ i) ∧ (∀ i, L.count i ≤ 2) ∧
+    ∀ i, L.count i = 2 → L.count (i + 1) = 0 ∧ L.count (i - 1) = 0
+
+theorem HyperZeck.mem_Hz_iff (n : ℕ) (L : Multiset ℕ) :
+    L ∈ Hz n ↔ Admissible L ∧ (L.map fib).sum = n
+theorem HyperZeck.conjecture43_1 : ∀ n, 1 ≤ n → T n 1 = T n (f n)
+theorem HyperZeck.conjecture43_2 :
+    ∀ n ℓ, 1 ≤ ℓ → ℓ ≤ f n → T n ℓ + T (n + 1) ℓ = T (n + 3) ℓ
+```
+
+(`conjecture43_1` and `conjecture43_2` are stated in the file as `Conjecture43_1` and `Conjecture43_2`, which unfold to the displayed propositions.)
+
+**How the proof works.** `mem_Hz_iff` says that Hz(n) is the set of digit vectors with digits 0, 1, 2 in which every digit 2 has a 0 on each side, of value n. Let E_p(n) and B_p(n) count the vectors of value n supported on positions below p, without and with a constraint on the top digit. They satisfy two recursions proved by explicit bijections, agree with hz below a Fibonacci threshold, and vanish above explicit Fibonacci bounds. Splitting by the top digit gives a window identity that is part (2). For part (1), a_m = hz(f_m − 1) and b_m = hz(f_{m−1}) both satisfy x_m = x_{m−2} + x_{m−3}, and they agree for m = 2, …, 6 (checked with `decide +kernel`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -429,12 +465,13 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
+- `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
 
-Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
+Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, Involve 12(7)). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
 
 ```sh
 lake build Proofs.Check.A262999
