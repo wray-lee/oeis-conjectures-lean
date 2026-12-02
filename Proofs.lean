@@ -16,3 +16,4 @@ import Proofs.EJC_28_3_P12_General
 import Proofs.CM_33_2_P5
 import Proofs.CM_33_2_P5_Complement
 import Proofs.Involve_12_7
+import Proofs.Involve_12_7_Conj44

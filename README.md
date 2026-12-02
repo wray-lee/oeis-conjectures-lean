@@ -45,7 +45,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| T. Ball, R. Chaiser, D. Dustin, T. Edgar, P. Lagarde, [Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), Conjecture 4.3 | "(1) For all n ≥ 1, we have T(n, 1) = T(n, f_n). (2) For all n and ℓ with T(n, ℓ) defined, we have T(n, ℓ) + T(n+1, ℓ) = T(n+3, ℓ)." | **Both true**; also an explicit description of Hz(n) |
+| T. Ball, R. Chaiser, D. Dustin, T. Edgar, P. Lagarde, [Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), Conjectures 4.3 and 4.4 | 4.3: "(1) For all n ≥ 1, we have T(n, 1) = T(n, f_n). (2) For all n and ℓ with T(n, ℓ) defined, we have T(n, ℓ) + T(n+1, ℓ) = T(n+3, ℓ)." 4.4: "there exist integers a_1, …, a_j and b_1, …, b_j such that S(L) = ⋃ [a_i, b_i]_z and the union is disjoint." | 4.3: **both true**; also an explicit description of Hz(n). 4.4: **true** as written (one-point intervals), **false** if every interval needs two distinct endpoints (n = 3). The maximal dominance intervals partition S(L): there are 2^e of them with 2^s elements each, and the endpoints are explicit |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -454,6 +454,44 @@ theorem HyperZeck.conjecture43_2 :
 
 **How the proof works.** `mem_Hz_iff` says that Hz(n) is the set of digit vectors with digits 0, 1, 2 in which every digit 2 has a 0 on each side, of value n. Let E_p(n) and B_p(n) count the vectors of value n supported on positions below p, without and with a constraint on the top digit. They satisfy two recursions proved by explicit bijections, agree with hz below a Fibonacci threshold, and vanish above explicit Fibonacci bounds. Splitting by the top digit gives a window identity that is part (2). For part (1), a_m = hz(f_m − 1) and b_m = hz(f_{m−1}) both satisfy x_m = x_{m−2} + x_{m−3}, and they agree for m = 2, …, 6 (checked with `decide +kernel`).
 
+### Conjecture 4.4
+
+For L ∈ Hz(n) the paper sets S(L) = {ℓ : ℓ ⊙ (n − ℓ) = L}, writes x ⪯_z y when every Zeckendorf digit of x is at most the corresponding digit of y, and puts [a, b]_z = {x : a ⪯_z x ⪯_z b}. Conjecture 4.4 reads:
+
+> Let n be a natural number and L ∈ Hz(n). Then there exist integers a_1, …, a_j and b_1, …, b_j such that S(L) = ⋃_{i=1}^{j} [a_i, b_i]_z and the union is disjoint.
+
+The paper then asks how many intervals the union needs and what the minimal and maximal elements of each interval are. As written the conjecture holds trivially, because [x, x]_z = {x}. If every interval must have two distinct endpoints it fails at n = 3, L = 1 ⊙ 2: there S(L) = {1, 2}, and 1 and 2 are incomparable. We prove the form the authors ask about. The maximal dominance intervals contained in S(L) partition S(L). There are 2^e(L) of them with 2^s(L) elements each, where e(L) and s(L) count the maximal runs of digits 1 in L of length at least 2 and of length 1. Each interval runs from an element a with digit 0 at every short-run position up to a plus the Fibonacci numbers at those positions. The paper writes S(L) ⊂ {1, …, n}, but its Figure 9 lists 0 ∈ S(L), so ℓ ranges over 0, …, n.
+
+```lean
+def HyperZeck.Dom (x y : ℕ) : Prop := zeckendorf x ⊆ zeckendorf y
+def HyperZeck.DomInt (a b : ℕ) : Set ℕ := {x | Dom a x ∧ Dom x b}
+def HyperZeck.S (n : ℕ) (L : Multiset ℕ) : Set ℕ := {l | l ≤ n ∧ odot l (n - l) = L}
+def HyperZeck.IsMaxInt (n : ℕ) (L : Multiset ℕ) (I : Set ℕ) : Prop :=
+  (∃ a b, Dom a b ∧ I = DomInt a b) ∧ I ⊆ S n L ∧
+    ∀ a b, Dom a b → I ⊆ DomInt a b → DomInt a b ⊆ S n L → DomInt a b = I
+def HyperZeck.longRuns (L : Multiset ℕ) : ℕ :=
+  (L.toFinset.filter fun i => L.count i = 1 ∧ L.count (i + 1) = 1 ∧ L.count (i - 1) ≠ 1).card
+def HyperZeck.shortPos (L : Multiset ℕ) : Finset ℕ :=
+  L.toFinset.filter fun i => L.count i = 1 ∧ L.count (i + 1) ≠ 1 ∧ L.count (i - 1) ≠ 1
+def HyperZeck.shortRuns (L : Multiset ℕ) : ℕ := (shortPos L).card
+
+theorem HyperZeck.conjecture44 : Conjecture44
+theorem HyperZeck.not_conjecture44_proper : ¬ Conjecture44Proper
+theorem HyperZeck.maxInt_partition (n : ℕ) (L : Multiset ℕ) (hL : L ∈ Hz n) :
+    (∀ x ∈ S n L, ∃ I, IsMaxInt n L I ∧ x ∈ I) ∧
+      (∀ I J, IsMaxInt n L I → IsMaxInt n L J → (I ∩ J).Nonempty → I = J) ∧
+      {I | IsMaxInt n L I}.ncard = 2 ^ longRuns L ∧
+      ∀ I, IsMaxInt n L I → I.ncard = 2 ^ shortRuns L
+theorem HyperZeck.isMaxInt_iff (n : ℕ) (L : Multiset ℕ) (hL : L ∈ Hz n) (I : Set ℕ) :
+    IsMaxInt n L I ↔
+      ∃ a ∈ S n L, Disjoint (zeckendorf a).toFinset (shortPos L) ∧
+        I = DomInt a (a + ∑ i ∈ shortPos L, fib i)
+```
+
+`Conjecture44` is the displayed statement with endpoints indexed by `Fin j`. `Conjecture44Proper` also requires `Dom (a i) (b i) ∧ a i ≠ b i` for every i. Zeckendorf lists have no repeated index, so digitwise dominance is inclusion of index lists. A long run is counted at its first index.
+
+**How the proof works.** Take x ∈ S(L). Its Zeckendorf digits are 1 at the doubled positions of L and 0 off the support of L, and they alternate along each maximal run of 1s of L. Conversely, every choice of one phase per run gives an element of S(L) (`mem_S_iff_choice`). Between two elements of S(L), dominance is inclusion of supports (`dom_zval_iff`). Fixing the phases of the long runs and letting the short runs vary gives a box of 2^s elements (`phaseBox`). Two boxes with different long-run phases have complementary alternations on some long run, so their elements are incomparable. Hence the boxes are exactly the maximal intervals, and there are 2^e of them (`maxInt_num`, `maxInt_size`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -475,12 +513,13 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
+- `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
 
-Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, CM 33(2) P5 for A014577, Involve 12(7)). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
+Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, CM 33(2) P5 for A014577, Involve 12(7) Conjectures 4.3 and 4.4). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
 
 ```sh
 lake build Proofs.Check.A262999
