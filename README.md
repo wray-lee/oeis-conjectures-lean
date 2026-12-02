@@ -39,7 +39,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k |
+| L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k. For A014577 the lengths are exactly the n with binary expansion 1^α(01)^j0^β, α, β ≥ 1 |
 
 **Involve:**
 
@@ -409,12 +409,20 @@ theorem PFDyck.complement_ten :
     IsDyck ((fac 10 10).map not) ∧ ¬ ∃ k i, i < k ∧ 10 = 2 ^ k - 2 ^ i
 ```
 
-For A014577 we searched all factors of length n ≤ 2048 within the first 2^20 − 1 terms. The Dyck lengths found are 126 values, exactly the n ≤ 2048 whose binary expansion is 1^α(01)^j0^β with α, β ≥ 1. This is a computation, not a theorem, and says nothing about n > 2048.
+For A014577 we also determine the full set of lengths (`Proofs/CM_33_2_P5_Complement.lean`): **the nonempty Dyck factors of A014577 have exactly the lengths n whose binary expansion is 1^α(01)^j0^β with α, β ≥ 1 and j ≥ 0**, that is n = 2^β((2^α − 1)4^j + (4^j − 1)/3). The values up to 40 are 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 26, 28, 30, 32, 40.
+
+```lean
+theorem PFDyck.complement_length_iff (n : ℕ) (hn : 0 < n) :
+    (∃ i, IsDyck ((fac i n).map not)) ↔
+      ∃ α β j, 1 ≤ α ∧ 1 ≤ β ∧ n = 2 ^ β * ((2 ^ α - 1) * 4 ^ j + (4 ^ j - 1) / 3)
+```
 
 **How the proof works.** Let B(t) be the number of 0's minus the number of 1's among p_1, …, p_t. The factor p_{a+1} … p_{a+n} is a Dyck word iff B(a+n) = B(a) and B stays ≥ B(a) on [a, a+n].
 - B(2u+e) = B(u) + [e ≠ u mod 2], so B(t) is the number of runs in the binary expansion of t. Hence B(t) ≥ 1 for t ≥ 1, B(t) = 1 exactly at t = 2^a − 1, and B(x) = 1 + B(2^{b+1} − 1 − x) on [2^b, 2^{b+1}).
 - Lengths 2^k − 2^i occur between the endpoints a = 2^i − 1 and a + n = 2^k − 1.
 - Conversely, induct on h = B(a). If h = 1 both ends are of the form 2^a − 1. If h ≥ 2 the interval cannot contain 2^{b+1} − 1, so it lies in one block [2^b, 2^{b+1}). Reflecting it there gives an interval of the same length at level h − 1.
+
+For A014577 the balance is the negative of B, so a Dyck factor is an interval [a, a+n] on which B stays ≤ B(a) and returns to B(a) at a+n. Reflecting inside blocks keeps such an interval of the same length until its two ends have different bit lengths k − 1 and k. There it splits at 2^{k−1} − 1 into u = 2^{k−1} − 1 − a and v = a + n − 2^{k−1}, rewritten as two "records" (numbers whose run count exceeds that of every smaller number) whose run counts differ by one, with n = u + v + 1. Records are exactly 0, the numbers A_p = ⌊2^{p+1}/3⌋ (binary 1010…) and certain differences A_p − E_m (`rec_iff_good`), and a four-case computation of u + v + 1 gives exactly the shapes 1^α(01)^j0^β. Conversely, every shape is realised by an explicit pair of records.
 
 ## Involve 12(7): hyper-Zeckendorf representations
 
@@ -465,13 +473,14 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
+- `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
 
-Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, Involve 12(7)). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
+Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, CM 33(2) P5 for A014577, Involve 12(7)). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
 
 ```sh
 lake build Proofs.Check.A262999
