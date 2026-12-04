@@ -13,6 +13,7 @@ import Proofs.JIS_14_8_4
 import Proofs.JIS_13_9_1
 import Proofs.INT_20_A78
 import Proofs.EJC_28_3_P12_General
+import Proofs.EJC_28_3_P12_Long
 import Proofs.CM_33_2_P5
 import Proofs.CM_33_2_P5_Complement
 import Proofs.Involve_12_7

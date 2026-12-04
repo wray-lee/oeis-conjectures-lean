@@ -33,7 +33,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2 |
+| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1 |
 
 **Communications in Mathematics:**
 
@@ -376,7 +376,61 @@ theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
 theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 ```
 
-`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 or for b = q^p with p ∤ z we have no closed formula; numerically the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 we have no closed formula. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+
+### Prime-power bases with p ∤ z
+
+`Proofs/EJC_28_3_P12_Long.lean` states four further theorems. The proofs are in `EJC_28_3_P12_Long_M2.lean` and `EJC_28_3_P12_Long_M5a.lean` to `EJC_28_3_P12_Long_M5g.lean`, and the shared definitions are in `EJC_28_3_P12_Long_Defs.lean`. Here q ≥ 2 need not be prime.
+
+- **M2 (multiplying m by the base).** For every base b, c ≠ 0, r < m and digit d₀ < b, sc_b(mb·X + (br + d₀)) = sc_b(mX + r) + 1.
+- **M5_reduce.** For b = q^p and m = k·q^v with gcd(k, q) = 1, sc_b(mX + r) = sc_b(k·q^{v mod p}·X + ⌊r / b^{⌊v/p⌋}⌋) + ⌊v/p⌋. This reduces every m of this form to the exponent v mod p.
+- **M5.** Let b = q^p, 1 ≤ s < p, m = k·q^s with gcd(k, q) = 1, Q = q^{p−s} and c₀ = c mod Q. Let J_Q(0) = {1}, J_Q(c₀) = {c₀, c₀+1} ∩ [1, Q−1] for c₀ ≥ 1, and D = {⌊jk/Q⌋ : j ∈ J_Q(c₀)}. Then sc_b(mX + r) = M(k + |D|) + ε. Write r = αk + β with β < k. If q^s = 2, then ε = 0 exactly when β ∈ D. If q^s ≥ 3, then ε = 0 exactly when β ∈ D and α = ⌊c/Q⌋.
+- **M3** is M5 with p = 2 and s = 1.
+
+Since |D| ≥ 1 and M ≥ 2, the value in M5 is at least Mk + 2. The conjectured value is Mk + ⌈z/p⌉ = Mk + 1, so the conjecture fails for every such m. With M5_reduce this gives sc for every nonzero digit and every m = k·q^z with gcd(k, q) = 1 in a base q^p.
+
+```lean
+def EJC28P12.J (Q c0 : ℕ) : Finset ℕ :=
+  if c0 = 0 then {1} else {c0, c0 + 1} ∩ Finset.Icc 1 (Q - 1)
+def EJC28P12.D (Q k c0 : ℕ) : Finset ℕ :=
+  (J Q c0).image (fun j => j * k / Q)
+def EJC28P12.lowM3 (q k c : ℕ) : Finset ℕ :=
+  if q = 2 then (Finset.range (k * q)).filter (fun r => r % k ∈ D q k (c % q))
+  else (D q k (c % q)).image (fun β => (c / q) * k + β)
+def EJC28P12.lowM5 (q p s k c : ℕ) : Finset ℕ :=
+  if q ^ s = 2 then
+    (Finset.range (k * q ^ s)).filter (fun r => r % k ∈ D (q ^ (p - s)) k (c % (q ^ (p - s))))
+  else (D (q ^ (p - s)) k (c % (q ^ (p - s)))).image
+    (fun β => (c / (q ^ (p - s))) * k + β)
+
+theorem EJC28P12.M2 (b c M R m r d0 : ℕ)
+    (hb : 2 ≤ b) (hc0 : 0 < c) (hcb : c < b) (hM : 2 ≤ M) (hR : R < M)
+    (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    sc (L b c M R (m * b) (b * r + d0)) = sc (L b c M R m r) + 1
+theorem EJC28P12.M3 (q c M R k r : ℕ)
+    (hq : 2 ≤ q) (hc0 : 0 < c) (hcb : c < q ^ 2) (hM : 2 ≤ M) (hR : R < M)
+    (hk : 0 < k) (hkq : Nat.Coprime k q) (hr : r < k * q) :
+    sc (L (q ^ 2) c M R (k * q) r) =
+      M * (k + (D q k (c % q)).card) +
+        (if r ∈ lowM3 q k c then 0 else 1)
+theorem EJC28P12.M5 (q p s c M R k r : ℕ)
+    (hq : 2 ≤ q) (hp : 2 ≤ p) (hs0 : 1 ≤ s) (hsp : s < p)
+    (hc0 : 0 < c) (hcb : c < q ^ p) (hM : 2 ≤ M) (hR : R < M)
+    (hk : 0 < k) (hkq : Nat.Coprime k q) (hr : r < k * q ^ s) :
+    sc (L (q ^ p) c M R (k * q ^ s) r) =
+      M * (k + (D (q ^ (p - s)) k (c % (q ^ (p - s)))).card) +
+        (if r ∈ lowM5 q p s k c then 0 else 1)
+theorem EJC28P12.M5_reduce (q p v c M R k r : ℕ)
+    (hq : 2 ≤ q) (hp : 2 ≤ p) (hc0 : 0 < c) (hcb : c < q ^ p)
+    (hM : 2 ≤ M) (hR : R < M) (hk : 0 < k) (hkq : Nat.Coprime k q)
+    (hr : r < k * q ^ v) :
+    r / ((q ^ p) ^ (v / p)) < k * q ^ (v % p) ∧
+      sc (L (q ^ p) c M R (k * q ^ v) r) =
+        sc (L (q ^ p) c M R (k * q ^ (v % p))
+          (r / ((q ^ p) ^ (v / p)))) + v / p
+```
+
+**How the proof works.** Write a prefix of value N as the pair (N mod m, χ(N/m)), where χ counts the digit c modulo M. For M2 this pair is a right congruence, and the left quotients of the new language are those of the old one plus one extra class. For M5 a key of N is built from three things: the residue β = (N mod m) mod k, whether ⌊(N mod m)/k⌋ = ⌊c/Q⌋, and the digit count, adjusted by whether the carry digit ⌊(βb + d)/m⌋ can hit c₀. Two prefixes have the same left quotient exactly when they have the same key (`qT_eq_iff_Kn`). The separating suffixes come from `exists_suffix`; gcd(k, b) = 1 separates different β. The residues β whose carry digit takes the value c₀ and is not constant are exactly the elements of D (`filter_inD_eq_D`). Counting keys layer by layer gives the formula (`card_Kn_closed`).
 
 **How the proof works.** The quotient of a prefix w depends only on n = val w. Let χ(n) = |rep_b(n)|_c mod M; because c ≠ 0, χ(a·b^s + u) ≡ χ(a) + χ(u) for u < b^s.
 - A suffix of length ℓ ≥ z is accepted iff a condition on (n mod k, χ(⌊n/k⌋)) holds, since n·b^ℓ + e = m·⌊n/k⌋·b^{ℓ−z} + ((n mod k)·b^ℓ + e).
@@ -510,6 +564,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
+- `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
@@ -528,6 +583,7 @@ lake build Proofs.Check.JIS_14_3_6
 lake build Proofs.Check.JIS_14_8_4
 lake build Proofs.Check.JIS_13_9_1
 lake build Proofs.Check.EJC_28_3_P12
+lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.CM_33_2_P5
 ```
 
