@@ -27,7 +27,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** (k = 1), proved true whenever k ≡ 0 (mod 3) |
+| W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** (k = 1), proved true whenever k ≡ 0 (mod 3). Also for every multiplicity bound m: Φ_{3^j} ∣ P_N iff 3 ∤ N and P_{3k} ≡ (1 − m)^{⌊k/3^{j−1}⌋} when 3^j ∣ m; the period modulo Φ_9 holds for all k iff m ≡ 1 (mod 9) |
 
 **Electronic Journal of Combinatorics:**
 
@@ -39,7 +39,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k. For A014577 the lengths are exactly the n with binary expansion 1^α(01)^j0^β, α, β ≥ 1 |
+| L. Mol, N. Rampersad, J. Shallit, [Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695) (arXiv:2301.06145), Conjecture 6.5 | "The paperfolding sequence has a Dyck factor of length n iff n is of the form 2^k − 2^i for 0 ≤ i < k." | **False** as written (n = 1, and the length 10 for the A014577 convention). **True** for the A014707 convention with 1 ≤ i < k. For A014577 the lengths are exactly the n with binary expansion 1^α(01)^j0^β, α, β ≥ 1. Also: at every such length the largest nesting depth of a Dyck factor is ⌊log₂ n⌋ |
 
 **Involve:**
 
@@ -346,6 +346,44 @@ The second sentence of Conjecture 2 fails at k = 1: P_3 ≡ P_6 ≡ 1 but P_9 �
 - **Conjecture 2, non-divisibility.** Polynomials are evaluated at the companion matrix of Φ₉ over 𝔽₂, a ring map that kills Φ₉. The images of P_N and of its derivative P_N′ follow a finite-state recursion, which becomes periodic with period 252 from N = 18 on. The kernel runs 272 steps of the recursion (`decide +kernel` on 8-step chunks). It finds P_N ≢ 0 for N ≢ 7 (mod 9) and P_N′ ≢ 0 for N ≡ 7 (mod 9). If Φ₉² ∣ P_N then Φ₉ ∣ P_N′, so the second fact gives Φ₉² ∤ P_N. The same computation shows Φ₉ ∤ P_6 − P_9.
 - `scripts/int_20_a78/gen_mod2.py` regenerates the chunk lemmas of `Mod2.lean`, and `gen_phi3.py` computes the `linear_combination` coefficients used in `Phi3.lean`.
 
+### Every multiplicity bound m
+
+`Proofs/Keith3Adic.lean` replaces 3 by any m ≥ 1 in the multiplicity condition (every part occurs fewer than m times; the flatness condition stays "differences less than 3"). Let P^{(m)}_N be defined by Keith's recurrence P_N = A_N P_{N−1} − B_N P_{N−3} with A_N = Σ_{a<m} q^{aN}, B_N = A_N − 1 and the initial values P_0 = 1, P_1 = A_1, P_2 = A_1A_2. For m = 3 this is the P_N above. Let Φ_{3^j} = 1 + q^{3^{j−1}} + q^{2·3^{j−1}}. We prove, for every m ≥ 1:
+- if 3^j ∣ m with j ≥ 1, then Φ_{3^j} ∣ P^{(m)}_N exactly when 3 ∤ N, and P^{(m)}_{3k} ≡ (1 − m)^{⌊k/3^{j−1}⌋} (mod Φ_{3^j}). For m = 3, j = 1 this is Keith's Theorem 1;
+- the three-step period P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod Φ_9) holds for every k exactly when m ≡ 1 (mod 9), and then P^{(m)}_N ≡ 1 (mod Φ_9) for all N;
+- if 3 ∣ m, the period holds at k exactly when 3 ∣ k. For m = 3 this is the corrected second sentence of Conjecture 2;
+- if m ≡ 2 (mod 3), the period fails for every k.
+
+```lean
+noncomputable def Keith3Adic.Phi (j : ℕ) : ℤ[X] := 1 + X ^ (3 ^ (j - 1)) + X ^ (2 * 3 ^ (j - 1))
+noncomputable def Keith3Adic.A (m N : ℕ) : ℤ[X] := ∑ a ∈ Finset.range m, X ^ (a * N)
+noncomputable def Keith3Adic.B (m N : ℕ) : ℤ[X] := A m N - 1
+noncomputable def Keith3Adic.Pm (m : ℕ) : ℕ → ℤ[X]
+  | 0 => 1
+  | 1 => A m 1
+  | 2 => A m 1 * A m 2
+  | n + 3 => A m (n + 3) * Pm m (n + 2) - B m (n + 3) * Pm m n
+-- π j : ℤ[X] →+* ℤ[X] ⧸ Ideal.span {Phi j}
+
+theorem Keith3Adic.A1 (m j N : ℕ) (hm0 : 1 ≤ m) (hj : 1 ≤ j) (hm : 3 ^ j ∣ m) :
+    (Phi j ∣ Pm m N) ↔ ¬ 3 ∣ N
+theorem Keith3Adic.formula4 (m j k : ℕ) (hm0 : 1 ≤ m) (hj : 1 ≤ j) (hm : 3 ^ j ∣ m) :
+    Phi j ∣ Pm m (3 * k) - C ((1 - (m : ℤ)) ^ (k / 3 ^ (j - 1)))
+theorem Keith3Adic.B_iff (m : ℕ) (hm0 : 1 ≤ m) :
+    (∀ k : ℕ, π 2 (Pm m (3 * k)) = π 2 (Pm m (3 * k + 3)) ∧
+      π 2 (Pm m (3 * k + 3)) = π 2 (Pm m (3 * k + 6))) ↔ m % 9 = 1
+theorem Keith3Adic.Bplus_i (m : ℕ) (hm0 : 1 ≤ m) (hm : 3 ∣ m) (k : ℕ) :
+    (π 2 (Pm m (3 * k)) = π 2 (Pm m (3 * k + 3)) ∧
+      π 2 (Pm m (3 * k + 3)) = π 2 (Pm m (3 * k + 6))) ↔ 3 ∣ k
+theorem Keith3Adic.Bplus_ii (m : ℕ) (hm0 : 1 ≤ m) (hm : m % 3 = 2) (k : ℕ) :
+    ¬ (π 2 (Pm m (3 * k)) = π 2 (Pm m (3 * k + 3)) ∧
+        π 2 (Pm m (3 * k + 3)) = π 2 (Pm m (3 * k + 6)))
+```
+
+`Pm` is defined by the recurrence. That it is the generating function of the partitions described above is the same splitting of the largest part as in `Comb.lean`; for m ≠ 3 this step is not formalized. For m ≡ 4, 7 (mod 9) we only checked numerically that the period fails for every k, so it is not stated here.
+
+**How the proof works.** Work in ℤ[q]/(Φ_{3^j}), where q^{3^j} = 1. If 3^j ∣ m, then A_N = 0 and B_N = −1 when 3^j ∤ N, and A_N = m, B_N = m − 1 when 3^j ∣ N. The recurrence then gives P_{3k+1} ≡ P_{3k+2} ≡ 0, and P_{3k} is multiplied by 1 − m each time k reaches a positive multiple of 3^{j−1}. Modulo Φ_9: if m ≡ 1 (mod 9) then A_N ≡ 1 for 9 ∤ N, and induction gives P_N ≡ 1. Otherwise A_N for 9 ∤ N depends only on m mod 9, and the failure of the period is certified by evaluating at q = 2 and reducing modulo Φ_9(2) = 73. The statements for 3 ∣ m and m ≡ 2 (mod 3) also use P_N(1) modulo 3, which satisfies a three-term recurrence.
+
 ## EJC 28(3) P3.12: state complexity of mX+r for digit-counting sets
 
 For a base b ≥ 2, a digit c, M ≥ 2 and R < M, let X_{b,c,M,R} = {n : |rep_b(n)|_c ≡ R (mod M)}. The state complexity sc_b(Y) of a set Y is the number of left quotients of the language 0* rep_b(Y), which is the number of states of its minimal complete DFA. Charlier, Cisternino and Massuir (Electron. J. Combin. 28(3) (2021) #P3.12, arXiv:1910.08543, §10; also §3.9 of Massuir's 2021 thesis) proved that sc_{2^p}(m𝒯 + r) = 2k + ⌈z/p⌉ for the Thue–Morse set 𝒯 = X_{2,1,2,0}, and wrote:
@@ -478,6 +516,44 @@ theorem PFDyck.complement_length_iff (n : ℕ) (hn : 0 < n) :
 
 For A014577 the balance is the negative of B, so a Dyck factor is an interval [a, a+n] on which B stays ≤ B(a) and returns to B(a) at a+n. Reflecting inside blocks keeps such an interval of the same length until its two ends have different bit lengths k − 1 and k. There it splits at 2^{k−1} − 1 into u = 2^{k−1} − 1 − a and v = a + n − 2^{k−1}, rewritten as two "records" (numbers whose run count exceeds that of every smaller number) whose run counts differ by one, with n = u + v + 1. Records are exactly 0, the numbers A_p = ⌊2^{p+1}/3⌋ (binary 1010…) and certain differences A_p − E_m (`rec_iff_good`), and a four-case computation of u + v + 1 gives exactly the shapes 1^α(01)^j0^β. Conversely, every shape is realised by an explicit pair of records.
 
+### Nesting depth
+
+The nesting depth of a Dyck word is the largest number of parentheses open at the same time. For the factor p_{a+1} … p_{a+n} it is max_{0 ≤ j ≤ n} |B(a+j) − B(a)|. Let nest(n) be the largest nesting depth of a Dyck factor of length n, taken over A014707 and A014577 together. We prove (`Proofs/CM_33_2_P5_Depth.lean`, `Proofs/CM_33_2_P5_Upper.lean`) that **nest(n) = ⌊log₂ n⌋ for every n > 0 that is the length of a Dyck factor of either sequence**. Each sequence also attains ⌊log₂ n⌋ on its own at every length it has: A014707 at the factor starting after a = 2^i − 1 for n = 2^k − 2^i, and A014577 at a factor described below. The paper does not consider nesting depth. Its Theorem 4.1 shows that Walnut can decide such questions for a fixed automatic sequence, but we found no formula for the paperfolding sequence in the literature.
+
+```lean
+def PFDyck.winMax (a : ℕ) : ℕ → ℤ
+  | 0 => bal a
+  | n + 1 => max (winMax a n) (bal (a + n + 1))
+def PFDyck.winMin (a : ℕ) : ℕ → ℤ
+  | 0 => bal a
+  | n + 1 => min (winMin a n) (bal (a + n + 1))
+def PFDyck.depth (a n : ℕ) : ℤ := winMax a n - winMin a n
+def PFDyck.Nest (n : ℕ) (d : ℤ) : Prop :=
+  (∀ a, (IsDyck (fac a n) ∨ IsDyck ((fac a n).map not)) → depth a n ≤ d) ∧
+  ∃ a, (IsDyck (fac a n) ∨ IsDyck ((fac a n).map not)) ∧ depth a n = d
+
+theorem PFDyck.depth_eq_max_abs (a n : ℕ) (h : IsDyck (fac a n) ∨ IsDyck ((fac a n).map not)) :
+    (∀ j ≤ n, |(runCount (a + j) : ℤ) - runCount a| ≤ depth a n) ∧
+      ∃ j ≤ n, |(runCount (a + j) : ℤ) - runCount a| = depth a n
+theorem PFDyck.depth_le_log (a n : ℕ) (hn : 2 ≤ n)
+    (h : IsDyck (fac a n) ∨ IsDyck ((fac a n).map not)) :
+    depth a n ≤ (Nat.log 2 n : ℤ)
+theorem PFDyck.nest_lower (k i : ℕ) (hi : 1 ≤ i) (hik : i < k) :
+    Nest (2 ^ k - 2 ^ i) (Nat.log 2 (2 ^ k - 2 ^ i))
+theorem PFDyck.upper_witness (n : ℕ) (hn : 0 < n) (h : ∃ i, IsDyck ((fac i n).map not)) :
+    ∃ a, IsDyck ((fac a n).map not) ∧ depth a n = (Nat.log 2 n : ℤ)
+theorem PFDyck.nest_main (n : ℕ) (hn : 0 < n)
+    (h : (∃ i, IsDyck (fac i n)) ∨ ∃ i, IsDyck ((fac i n).map not)) :
+    Nest n (Nat.log 2 n)
+```
+
+Here `bal t` is B(t), `runCount t` is the number of runs in the binary expansion of t, and the two are equal. `depth` is the range of B over the window; `depth_eq_max_abs` shows that on a Dyck window this is max_j |B(a+j) − B(a)|.
+
+**How the proof works.** Let b be the bit length of n, so 2^{b−1} ≤ n < 2^b.
+- Upper bound. For u < 2^c, R(2^c q + u) = R(q) + R(u) + [q odd] if u < 2^{c−1} and R(q) + R(u) − [q odd] otherwise, so R has a unique minimum and a unique maximum on each block [2^c q, 2^c (q+1)). A lower-type (A014707) window of length n never crosses a multiple of 2^b, so it lies in one block and its depth is at most b − 1. Since n < 2^b, an upper-type (A014577) window crosses at most one multiple of 2^b, and a case analysis on the two sides gives the same bound.
+- A014707 attains the bound at a = 2^i − 1: on [2^i − 1, 2^k − 1], B starts and ends at 1 and reaches k.
+- A014577: the proof of `complement_length_iff` writes every Dyck factor length as n = u + v + 1 for records u, v with R(u) = R(v) + 1. The window starting at a = 2^{c+1} − 1 − u, where 2^c > u, v, is an upper-type Dyck factor of depth R(u). The record bounds give n < 2^{R(u)+1}, and the upper bound gives R(u) ≤ ⌊log₂ n⌋, so R(u) = ⌊log₂ n⌋. This uses no explicit formula for the witness.
+
 ## Involve 12(7): hyper-Zeckendorf representations
 
 Ball, Chaiser, Dustin, Edgar and Lagarde ([Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), §4) write n ⊙ m for the digitwise sum, without carrying, of the Zeckendorf representations of n and m. They set Hz(n) = {l ⊙ (n − l) : 0 ≤ l ≤ n} and hz(n) = |Hz(n)|, and list hz in rows: row y (starting from y = 0) holds hz(n) for f_{y+1} ≤ n < f_{y+2}, where f_1 = 1, f_2 = 2, f_i = f_{i−1} + f_{i−2}. T(y, ℓ) is the ℓ-th entry of row y. Conjecture 4.3 reads:
@@ -567,6 +643,8 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
+- `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
+- `Proofs/Keith3Adic.lean` was built with `lake build Proofs.Keith3Adic` (3261 jobs) under 3.3 GB.
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
 - `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
@@ -574,7 +652,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 
 ### Axiom checks
 
-Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78, CM 33(2) P5 for A014577, Involve 12(7) Conjectures 4.3 and 4.4). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
+Some result files print their own axioms at the end (A001110, A258748, A230032, JIS 08.4.1 companion, JIS 11.6.8, JIS 17.6.3, INTEGERS 20 A78 and its extension `Keith3Adic`, CM 33(2) P5 for A014577 and the nesting depth, Involve 12(7) Conjectures 4.3 and 4.4). For the others, `Proofs/Check/<name>.lean` imports the result and runs `#print axioms` on its main theorems, so only that small file is elaborated:
 
 ```sh
 lake build Proofs.Check.A262999
