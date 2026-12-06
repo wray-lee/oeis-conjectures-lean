@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics and Involve settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve and Theoretical Computer Science settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics* and *Involve*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve* and *Theoretical Computer Science*.
 
 **OEIS:**
 
@@ -46,6 +46,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | T. Ball, R. Chaiser, D. Dustin, T. Edgar, P. Lagarde, [Involve 12(7) (2019), 1241–1260](https://doi.org/10.2140/involve.2019.12.1241), Conjectures 4.3 and 4.4 | 4.3: "(1) For all n ≥ 1, we have T(n, 1) = T(n, f_n). (2) For all n and ℓ with T(n, ℓ) defined, we have T(n, ℓ) + T(n+1, ℓ) = T(n+3, ℓ)." 4.4: "there exist integers a_1, …, a_j and b_1, …, b_j such that S(L) = ⋃ [a_i, b_i]_z and the union is disjoint." | 4.3: **both true**; also an explicit description of Hz(n). 4.4: **true** as written (one-point intervals), **false** if every interval needs two distinct endpoints (n = 3). The maximal dominance intervals partition S(L): there are 2^e of them with 2^s elements each, and the endpoints are explicit |
+
+**Theoretical Computer Science:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| M. Jahannia, M. Mohammad-noori, N. Rampersad, M. Stipulanti, [Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019) (arXiv:2106.03202), Problem 52 | "Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that \|c_i\| = \|h^m_{i−m+1}\|." | **True** (read with i ≥ 2m − 1). For m ≥ 3 the closed c-factorization equals the c-factorization and is explicit; the threshold 2m − 1 is sharp |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -622,6 +628,49 @@ theorem HyperZeck.isMaxInt_iff (n : ℕ) (L : Multiset ℕ) (hL : L ∈ Hz n) (I
 
 **How the proof works.** Take x ∈ S(L). Its Zeckendorf digits are 1 at the doubled positions of L and 0 off the support of L, and they alternate along each maximal run of 1s of L. Conversely, every choice of one phase per run gives an element of S(L) (`mem_S_iff_choice`). Between two elements of S(L), dominance is inclusion of supports (`dom_zval_iff`). Fixing the phases of the long runs and letting the short runs vary gives a box of 2^s elements (`phaseBox`). Two boxes with different long-run phases have complementary alternations on some long run, so their elements are incomparable. Hence the boxes are exactly the maximal intervals, and there are 2^e of them (`maxInt_num`, `maxInt_size`).
 
+## TCS 918: closed c-factorization of the m-bonacci words
+
+For m ≥ 2 let φ_m be the morphism 0 ↦ 01, 1 ↦ 02, …, m−2 ↦ 0(m−1), m−1 ↦ 0 on {0, …, m−1}, let h_n = φ_m^n(0), and let h_ω be the fixed point of φ_m starting with 0. Jahannia, Mohammad-noori, Rampersad and Stipulanti ([Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019), §7) state:
+
+> Problem 52. Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that |c_i| = |h^m_{i−m+1}|.
+
+We read the condition as i ≥ 2m − 1. The paper does not define the closed c-factorization formally. We derive it from Crochemore's c-factorization in the same way the paper derives the closed z-factorization from the z-factorization: c_i is the longest prefix of the remaining suffix that is closed and occurs at an earlier position (overlaps allowed), and a single letter if no nonempty prefix qualifies. A word is closed if it is a single letter or has a nonempty border that occurs in it exactly twice (paper, §2).
+
+We prove the conjecture, and more. For m ≥ 3 the closed c-factorization equals the c-factorization, and both are explicit: c_0 = 0; for 1 ≤ j ≤ m − 1, c_{2j−1} = j and c_{2j} = h_{j−1}⋯h_0; for i ≥ 2m − 1, c_i is the reversal of h_{i−m+1}. The threshold is sharp: |c_{2m−2}| = |h_{m−1}| − 1. The Lean file encodes the infinite word letter by letter and a factorization by its boundary positions P 0 = 0 < P 1 < ⋯, so that c_i = h_ω[P i, P (i+1)).
+
+```lean
+def phi (m : ℕ) (a : ℕ) : List ℕ := if a + 1 < m then [0, a + 1] else [0]
+def subst (m : ℕ) (w : List ℕ) : List ℕ := w.flatMap (phi m)
+def h (m : ℕ) : ℕ → List ℕ
+  | 0 => [0]
+  | n + 1 => subst m (h m n)
+def hw (m : ℕ) (i : ℕ) : ℕ := (h m (i + 1)).getD i 0
+def fac (m : ℕ) (j L : ℕ) : List ℕ := (List.range L).map (fun t => hw m (j + t))
+def occ (x w : List ℕ) : ℕ :=
+  ((List.range (w.length + 1)).filter (fun j => (w.drop j).take x.length = x ∧ x.length + j ≤ w.length)).length
+def IsClosed (w : List ℕ) : Prop :=
+  w.length = 1 ∨ ∃ x : List ℕ, x ≠ [] ∧ x <+: w ∧ x <:+ w ∧ occ x w = 2
+def Earlier (m p L : ℕ) : Prop := ∃ j < p, fac m j L = fac m p L
+def CStep (m p L : ℕ) : Prop :=
+  0 < L ∧ (Earlier m p L ∨ (L = 1 ∧ ¬ Earlier m p 1)) ∧ ¬ Earlier m p (L + 1)
+def ClosedCStep (m p L : ℕ) : Prop :=
+  0 < L ∧ ((Earlier m p L ∧ IsClosed (fac m p L)) ∨ (L = 1 ∧ ∀ L', 0 < L' → ¬ (Earlier m p L' ∧ IsClosed (fac m p L')))) ∧
+    ∀ L', L < L' → ¬ (Earlier m p L' ∧ IsClosed (fac m p L'))
+def IsCFact (m : ℕ) (P : ℕ → ℕ) : Prop := P 0 = 0 ∧ ∀ i, P i < P (i + 1) ∧ CStep m (P i) (P (i + 1) - P i)
+def IsClosedCFact (m : ℕ) (P : ℕ → ℕ) : Prop := P 0 = 0 ∧ ∀ i, P i < P (i + 1) ∧ ClosedCStep m (P i) (P (i + 1) - P i)
+
+theorem problem52_exists (m : ℕ) (hm : 3 ≤ m) : ∃ P, IsClosedCFact m P
+theorem problem52 (m : ℕ) (hm : 3 ≤ m) (P : ℕ → ℕ) (hP : IsClosedCFact m P) (i : ℕ) (hi : 2 * m - 1 ≤ i) :
+    P (i + 1) - P i = (h m (i - m + 1)).length
+theorem closed_eq_ordinary (m : ℕ) (hm : 3 ≤ m) (P : ℕ → ℕ) : IsClosedCFact m P ↔ IsCFact m P
+theorem problem52_sharp (m : ℕ) (hm : 3 ≤ m) (P : ℕ → ℕ) (hP : IsClosedCFact m P) :
+    P (2 * m - 1) - P (2 * m - 2) + 1 = (h m (m - 1)).length
+```
+
+All names are in the namespace `MBonacciCC`. Here `hw m i` is the letter h_ω[i], `fac m j L` is the factor of length L at position j, `occ x w` counts occurrences with overlaps, and `Earlier m p L` says that the factor of length L at p also occurs at some position j < p.
+
+**How the proof works.** Write U m n = h_{n−1}⋯h_0 (the palindromic prefix u_{n+1} of the paper). Then U m (n+1) = φ_m(U m n)0 is a palindrome, U m (n+1) = U m n · reverse(h_n), and U m n followed by the letter n mod m is a prefix of h_ω. The key lemma (`Lstar`) says that (k mod m) followed by h_{k−1} without its last letter is not a factor of U m k. Its proof is an induction on k that cancels φ_m inside φ_m(w)0: every image block starts with the only 0 it contains, so block boundaries are determined (`desubst_infix_core`). This lemma and its reversal give the upper bound at every step of the explicit factorization; the lower bounds are earlier occurrences inside U m k. Each factor is closed: U m j = U m (j−1)·(j−1)·U m (j−1) for j ≤ m − 1, and for t ≥ m the border x_t of h_t with x_m = U m (m−1) and x_{t+1} = φ_m(x_t) occurs in h_t only as a prefix and a suffix (`Cstar`, again by desubstitution). Since the earlier-occurrence condition is closed under taking prefixes, both factorizations are determined step by step, and they coincide with the explicit one.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -647,6 +696,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Keith3Adic.lean` was built with `lake build Proofs.Keith3Adic` (3261 jobs) under 3.3 GB.
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
 - `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
+- `Proofs/MBonacciClosedC*.lean` (seven modules) were built with `lake build Proofs.MBonacciClosedC` (1095 jobs) under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -663,6 +713,7 @@ lake build Proofs.Check.JIS_13_9_1
 lake build Proofs.Check.EJC_28_3_P12
 lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.CM_33_2_P5
+lake build Proofs.Check.MBonacciClosedC
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
