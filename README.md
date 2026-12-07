@@ -51,7 +51,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| M. Jahannia, M. Mohammad-noori, N. Rampersad, M. Stipulanti, [Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019) (arXiv:2106.03202), Problem 52 | "Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that \|c_i\| = \|h^m_{i−m+1}\|." | **True** (read with i ≥ 2m − 1). For m ≥ 3 the closed c-factorization equals the c-factorization and is explicit; the threshold 2m − 1 is sharp |
+| M. Jahannia, M. Mohammad-noori, N. Rampersad, M. Stipulanti, [Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019) (arXiv:2106.03202), Problem 52 | "Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that \|c_i\| = \|h^m_{i−m+1}\|." | **True** (read with i ≥ 2m − 1). For m ≥ 3 the closed c-factorization equals the c-factorization and is explicit; the threshold 2m − 1 is sharp. For m = 2 both closed c-factorizations (overlap allowed or not) are determined explicitly |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -671,6 +671,34 @@ All names are in the namespace `MBonacciCC`. Here `hw m i` is the letter h_ω[i]
 
 **How the proof works.** Write U m n = h_{n−1}⋯h_0 (the palindromic prefix u_{n+1} of the paper). Then U m (n+1) = φ_m(U m n)0 is a palindrome, U m (n+1) = U m n · reverse(h_n), and U m n followed by the letter n mod m is a prefix of h_ω. The key lemma (`Lstar`) says that (k mod m) followed by h_{k−1} without its last letter is not a factor of U m k. Its proof is an induction on k that cancels φ_m inside φ_m(w)0: every image block starts with the only 0 it contains, so block boundaries are determined (`desubst_infix_core`). This lemma and its reversal give the upper bound at every step of the explicit factorization; the lower bounds are earlier occurrences inside U m k. Each factor is closed: U m j = U m (j−1)·(j−1)·U m (j−1) for j ≤ m − 1, and for t ≥ m the border x_t of h_t with x_m = U m (m−1) and x_{t+1} = φ_m(x_t) occurs in h_t only as a prefix and a suffix (`Cstar`, again by desubstitution). Since the earlier-occurrence condition is closed under taking prefixes, both factorizations are determined step by step, and they coincide with the explicit one.
 
+### The Fibonacci word (m = 2)
+
+For m = 2 the closed c-factorization of the Fibonacci word differs from the c-factorization, and it also depends on whether the earlier occurrence may overlap the current factor. `Proofs/FibClosedC.lean` determines it under both readings. Write F_n = `Nat.fib n` (F_1 = F_2 = 1). Under both readings the first boundaries are 0, 1, 2, 3, 6, 11, 16, and for k ≥ 3 the boundary P(2k) is F_{2k+1} + F_{2k−1} − 2. With overlaps allowed (`Earlier` above), P(2k+1) = P(2k) + 2F_{2k}. Without overlaps (`EarlierNO`: the earlier occurrence must end by position p), P(2k+1) = P(2k) + F_{2k+1}. Each statement says that the factorization exists and is unique.
+
+```lean
+def EarlierNO (m p L : ℕ) : Prop := ∃ j, j + L ≤ p ∧ fac m j L = fac m p L
+def ClosedCStepNO (m p L : ℕ) : Prop :=
+  0 < L ∧ ((EarlierNO m p L ∧ IsClosed (fac m p L)) ∨
+    (L = 1 ∧ ∀ L', 0 < L' → ¬ (EarlierNO m p L' ∧ IsClosed (fac m p L')))) ∧
+    ∀ L', L < L' → ¬ (EarlierNO m p L' ∧ IsClosed (fac m p L'))
+def IsClosedCFactNO (m : ℕ) (P : ℕ → ℕ) : Prop := P 0 = 0 ∧ ∀ i,
+  P i < P (i + 1) ∧ ClosedCStepNO m (P i) (P (i + 1) - P i)
+
+def PA (i : ℕ) : ℕ :=
+  if i < 7 then [0, 1, 2, 3, 6, 11, 16].getD i 0
+  else if i % 2 = 0 then Nat.fib (i + 1) + Nat.fib (i - 1) - 2
+  else Nat.fib (i + 1) + Nat.fib i - 2
+def PB (i : ℕ) : ℕ :=
+  if i < 7 then [0, 1, 2, 3, 6, 11, 16].getD i 0
+  else if i % 2 = 0 then Nat.fib (i + 1) + Nat.fib (i - 1) - 2
+  else 2 * Nat.fib (i - 1) + 3 * Nat.fib (i - 2) - 2
+
+theorem thmA (P : ℕ → ℕ) : IsClosedCFact 2 P ↔ P = PA
+theorem thmB (P : ℕ → ℕ) : IsClosedCFactNO 2 P ↔ P = PB
+```
+
+**How the proof works.** Let r_n be the reversal of h_n, so r_{n+2} = r_n r_{n+1}. Mathlib's Fine–Wilf lemma gives that r_n has least period F_{n+1} (`FibClosedC_Period`). The finite identity U_{2m+N} = U_{2m} ψ^m(U_N), with ψ(0) = 010 and ψ(1) = 10, cuts the Fibonacci word after its prefix U_{2m} into blocks r_{2m} and r_{2m−1}. Together with the least period this gives every occurrence of r_{2m}: the position F_{2m+1} − 2, every r_{2m}-block start, and offset F_{2m+1} inside every r_{2m}-block followed by an r_{2m−1}-block (`occ_iff_3_1` in `FibClosedC_Occ`). A factor of length L ≥ 2 is closed exactly when some prefix of length l returns for the first time at L − l (`closed_return`, `closed_of_return` in `FibClosedC_Frame`). At the three kinds of boundaries for k ≥ 3 these two facts decide which longer prefixes have an earlier occurrence and which are closed (`stepA_even`, `stepA_odd`, `stepB_even`, `stepB_odd` in `FibClosedC_Steps`). The first six steps are checked by `decide` on the first 34 letters.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -697,6 +725,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Involve_12_7.lean` was built with `lake build Proofs.Involve_12_7` under 3.3 GB.
 - `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
 - `Proofs/MBonacciClosedC*.lean` (seven modules) were built with `lake build Proofs.MBonacciClosedC` (1095 jobs) under 3.3 GB.
+- `Proofs/FibClosedC*.lean` (seven modules, importing the `MBonacciClosedC` modules) were built with `lake build Proofs.FibClosedC` (2025 jobs) under 3.3 GB.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -714,6 +743,7 @@ lake build Proofs.Check.EJC_28_3_P12
 lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
+lake build Proofs.Check.FibClosedC
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
