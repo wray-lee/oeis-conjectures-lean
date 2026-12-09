@@ -22,3 +22,6 @@ import Proofs.Involve_12_7
 import Proofs.Involve_12_7_Conj44
 import Proofs.MBonacciClosedC
 import Proofs.FibClosedC
+import Proofs.GroupSC_Int
+import Proofs.GroupSC_Iter
+import Proofs.GroupSC_AlignedLow

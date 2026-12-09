@@ -482,6 +482,63 @@ theorem EJC28P12.M5_reduce (q p v c M R k r : ℕ)
 - So the classes are "least α < z with P_α" (z classes) and otherwise the pair (n mod k, χ(⌊n/k⌋)) (kM classes): at most Mk + z quotients.
 - For the lower bound, each class gets a representative, built with a counting argument (fewer than b^s numbers below b^s are excluded). Classes α are separated by the padded last α digits of r. Pairs are separated by a long suffix landing on m·d + r with a prescribed χ(d); gcd(k, b) = 1 forces equal n mod k.
 
+### Group-valued digit sums
+
+`Proofs/GroupSC_*.lean` (13 modules) replace the digit count by a sum of weights in a finite abelian group. Let `G` be a finite `AddCommGroup`, `b ≥ 2`, `φ : ℕ → G` with `φ 0 = 0`, and `S ⊆ G`. Put `Φ(n) = Σ_{d ∈ rep_b(n)} φ(d)`, `H = ⟨φ(A_b)⟩`, `U = S ∩ H`, `K = {h ∈ H : U + h = U}`, `γ = [H : K]` and `t = |U| / |K|`. In Lean these are `GroupSC.Hgen`, `GroupSC.Utar`, `GroupSC.Kstab`, `GroupSC.cIdx` (for `γ`) and `GroupSC.tCnt`, and the language is `GroupSC.LG b φ S m r = {w | ∃ n, Φ(n) ∈ S ∧ val b w = m * n + r}` with the same `sc` as above. The condition `φ 0 = 0` is the analogue of the condition `c ≠ 0` on the counted digit `c`.
+
+```lean
+theorem GroupSC.sc_LG_empty (b : ℕ) (φ : ℕ → G) (S : Set G) (hb : 2 ≤ b)
+    (hU : Utar b φ S = ∅) (m r : ℕ) :
+    sc (LG b φ S m r) = 1
+theorem GroupSC.sc_LG_aligned (b : ℕ) (φ : ℕ → G) (S : Set G) (k z r : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (hU : (Utar b φ S).Nonempty) :
+    sc (LG b φ S (k * b ^ z) r) = k * cIdx b φ S + z * tCnt b φ S
+theorem GroupSC.sc_LG_mul_base (b : ℕ) (φ : ℕ → G) (S : Set G) (m r d0 : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    sc (LG b φ S (m * b) (b * r + d0)) = sc (LG b φ S m r) + tCnt b φ S
+theorem GroupSC.sc_LG_mul_pow (b : ℕ) (φ : ℕ → G) (S : Set G) (m z r : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hm : 0 < m) (hr : r < m * b ^ z) :
+    sc (LG b φ S (m * b ^ z) r) = sc (LG b φ S m (r / b ^ z)) + z * tCnt b φ S
+theorem GroupSC.sc_LG_t1 (b : ℕ) (φ : ℕ → G) (S : Set G) (k z r : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (ht : tCnt b φ S = 1) :
+    sc (LG b φ S (k * b ^ z) r) = k * cIdx b φ S + z
+theorem GroupSC.sc_LG_coset (b : ℕ) (φ : ℕ → G) (S : Set G) (k z r : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (K₀ : AddSubgroup G) (a : G)
+    (hU : ∀ x, x ∈ Utar b φ S ↔ x - a ∈ K₀) :
+    sc (LG b φ S (k * b ^ z) r) = k * K₀.relIndex (Hgen b φ) + z
+theorem GroupSC.sc_LG_singleton (b : ℕ) (φ : ℕ → G) (s : G) (k z r : ℕ)
+    (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (hs : s ∈ Hgen b φ) :
+    sc (LG b φ {s} (k * b ^ z) r) = Nat.card (Hgen b φ) * k + z
+theorem GroupSC.sc_weighted (b : ℕ) (w : ℕ → ℤ) (M : ℕ) (R : ℤ) (k z r : ℕ)
+    (hb : 2 ≤ b) (hM : 0 < M) (hw0 : w 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) :
+    sc (Lw b w M R (k * b ^ z) r) =
+      if (gW b w M : ℤ) ∣ R then M / gW b w M * k + z else 1
+theorem GroupSC.sc_eq_of_group (b c M R k z r : ℕ) (hb : 2 ≤ b) (hc0 : 0 < c) (hcb : c < b)
+    (hM : 2 ≤ M) (hR : R < M) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) :
+    sc (L b c M R (k * b ^ z) r) = M * k + z
+theorem GroupSC.sc_mul_base_of_group (b c M R m r d0 : ℕ)
+    (hb : 2 ≤ b) (hc0 : 0 < c) (hcb : c < b) (hM : 2 ≤ M) (hR : R < M)
+    (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    sc (L b c M R (m * b) (b * r + d0)) = sc (L b c M R m r) + 1
+```
+
+Every theorem with a generic `G` takes `[AddCommGroup G] [Finite G]`, except `sc_LG_empty`, which needs only `[AddCommGroup G]`. `sc_weighted`, `sc_eq_of_group` and `sc_mul_base_of_group` have no generic `G`. `Lw` and `gW` are the integer-weight language and the gcd of `M` and the weights `w a` with `a < b`, both from `GroupSC_Int`: `Lw b w M R m r = {u | ∃ n, (Σ_{d ∈ rep_b(n)} w d) ≡ R (mod M) ∧ val b u = m * n + r}`, so `R` is read modulo `M`. `Utar`, `cIdx`, `tCnt`, `LG` are as above. `sc_LG_aligned` is the aligned formula `kγ + zt` for `U ≠ ∅`, and `sc_LG_empty` gives the value 1 for `U = ∅`. `sc_LG_mul_base` is the multiplier law and `sc_LG_mul_pow` is its iterate. `sc_LG_t1`, `sc_LG_coset` and `sc_LG_singleton` are the cases where `t = 1` (a single `K`-coset, and in particular a singleton target in `H`). `sc_weighted` is the integer-weight case `G = ZMod M`, `φ(a) = w a`, `S = {R}`. Here `R` is an arbitrary integer, not only `R < M`, and only `R mod M` matters.
+
+The types of `sc_eq_of_group` and `sc_mul_base_of_group` are definitionally equal to those of `EJC28P12.sc_eq` and `EJC28P12.sc_mul_base` (the latter stated as `EJC28P12.M2` above; `example : @GroupSC.sc_eq_of_group = @EJC28P12.sc_eq := rfl` in `GroupSC_Int`, and the analogue in `GroupSC_Iter`), but neither proof goes through the earlier proofs: both are derived from the group-valued theorems above.
+
+**How the proof works.** Two properties of the digit count carry over. Block additivity: `Φ(a·b^s + u) = Φ(a) + Φ(u)` for `u < b^s`, using `φ 0 = 0` (`Phi_add`). Short blocks: every `h ∈ H` is `Φ(E)` for some `E < b^{|H|-1}` (`exists_Phi_eq_lt`), so for every prefix value `C` and every `h ∈ H`, every long enough length `ℓ` has a suffix value `e < b^ℓ` whose completion `D = C·b^ℓ + e` satisfies `D mod m = r` and `Φ(⌊D/m⌋) = h` (`exists_suffix_C`).
+- Upper bound (`famG_upper_gen`, for `m = k·b^z` and `r < m`; no condition on `U`). It uses block additivity and `U + K = U`, not the short blocks. A prefix value `N` gets a label. If some `α < z` makes the word of length `α` and value `r mod b^α` accepted after `N`, the label is `(α, λ)` with `α` the least such length and `λ` the `K`-coset in `U` reached (`z·t` labels). Otherwise the label is `(N mod k, Φ(⌊N/k⌋) + K)` (`k·γ` labels). Equal labels give equal left quotients.
+- Lower bound (`famG_lower_gen`, which also needs `Nat.Coprime k b` and `U ≠ ∅`). Every label occurs: `exists_pad` fixes the group value above the low digits, and the counting lemma `avoid` of `EJC_28_3_P12_General` chooses low digits for which no shorter word is accepted. Labels with different `α`, or one of each kind, are separated by the padded word of length `α` and value `r mod b^α` (accepted after one prefix and not after the other, via `mem_famG_P`). Labels with the same `α` and different `λ`, and pairs with different `N mod k` or different `Φ(⌊N/k⌋) + K`, are separated by a suffix with a prescribed `Φ`-value (`lam_sep` via `exists_suffix_sep`, which combines `exists_suffix_C` with a point `y ∈ U` with `y + δ ∉ U` for `δ ∈ H \ K`; `coord_eq_of_famOf_eq` via `exists_suffix_Phi` and `exists_sep_of_mk_ne`, where `gcd(k, b) = 1` forces equal `N mod k`).
+- Multiplier law (`sc_LG_mul_base`). After the prefix `N`, the quotient of `mb·X_S + (br + d₀)` consists of the words `v d₀` with `v` in the quotient of `m·X_S + r` after `N`, plus the empty word when `N` is in `mb·X_S + (br + d₀)` (`qT_nil`, `mem_qT_snoc`, `qT_lift_iff`). So the new quotients are the pairs (old quotient, whether `N` is in the new set). Only the `t` old quotients of members of the new set, one for each `K`-coset in `U`, occur with both answers, and each gives one extra quotient (`qT_eq_iff_mem`, `exists_member_prefix`, `exists_bad_prefix`). Hence `+ t`.
+
+We do not know a group-valued analogue of the perfect-power formulas, so none is stated here (`sc_LG_mul_pow` only reduces the exponent). The joint-count case is not stated in Lean: `G = ZMod M₁ × ZMod M₂`, with two different digits counted modulo `M₁` and `M₂` and a singleton target. `sc_LG_singleton` gives the value `|H|·k + z` for any finite `G`, but we did not prove `H = G` for this choice of `G` and `φ`, so the value `M₁·M₂·k + z` is not derived. The permutation-automaton statement without commutativity (the letters act as permutations of the states, with the letter `0` acting as the identity) is a conjecture, not a theorem.
+
 ## CM 33(2) P5: Dyck factors of the paperfolding sequence
 
 A Dyck word over {0,1} reads 0 as a left and 1 as a right parenthesis. Mol, Rampersad and Shallit close their paper ([Commun. Math. 33(2) (2025), Paper no. 5](https://doi.org/10.46298/cm.12695), arXiv:2301.06145) with Conjecture 6.5:
@@ -726,6 +783,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
 - `Proofs/MBonacciClosedC*.lean` (seven modules) were built with `lake build Proofs.MBonacciClosedC` (1095 jobs) under 3.3 GB.
 - `Proofs/FibClosedC*.lean` (seven modules, importing the `MBonacciClosedC` modules) were built with `lake build Proofs.FibClosedC` (2025 jobs) under 3.3 GB.
+- `Proofs/GroupSC_*.lean` (13 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -744,6 +802,7 @@ lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
+lake build Proofs.Check.GroupSC
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
