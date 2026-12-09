@@ -25,3 +25,14 @@ import Proofs.FibClosedC
 import Proofs.GroupSC_Int
 import Proofs.GroupSC_Iter
 import Proofs.GroupSC_AlignedLow
+import Proofs.PermSC_Defs
+import Proofs.PermSC_Block
+import Proofs.PermSC_Quot
+import Proofs.PermSC_Nerode
+import Proofs.PermSC_Suffix
+import Proofs.PermSC_ZUpper
+import Proofs.PermSC_ZLower
+import Proofs.PermSC_MultQ
+import Proofs.PermSC_MultC
+import Proofs.PermSC_Iter
+import Proofs.PermSC_Bridge

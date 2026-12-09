@@ -537,7 +537,63 @@ The types of `sc_eq_of_group` and `sc_mul_base_of_group` are definitionally equa
 - Lower bound (`famG_lower_gen`, which also needs `Nat.Coprime k b` and `U ≠ ∅`). Every label occurs: `exists_pad` fixes the group value above the low digits, and the counting lemma `avoid` of `EJC_28_3_P12_General` chooses low digits for which no shorter word is accepted. Labels with different `α`, or one of each kind, are separated by the padded word of length `α` and value `r mod b^α` (accepted after one prefix and not after the other, via `mem_famG_P`). Labels with the same `α` and different `λ`, and pairs with different `N mod k` or different `Φ(⌊N/k⌋) + K`, are separated by a suffix with a prescribed `Φ`-value (`lam_sep` via `exists_suffix_sep`, which combines `exists_suffix_C` with a point `y ∈ U` with `y + δ ∉ U` for `δ ∈ H \ K`; `coord_eq_of_famOf_eq` via `exists_suffix_Phi` and `exists_sep_of_mk_ne`, where `gcd(k, b) = 1` forces equal `N mod k`).
 - Multiplier law (`sc_LG_mul_base`). After the prefix `N`, the quotient of `mb·X_S + (br + d₀)` consists of the words `v d₀` with `v` in the quotient of `m·X_S + r` after `N`, plus the empty word when `N` is in `mb·X_S + (br + d₀)` (`qT_nil`, `mem_qT_snoc`, `qT_lift_iff`). So the new quotients are the pairs (old quotient, whether `N` is in the new set). Only the `t` old quotients of members of the new set, one for each `K`-coset in `U`, occur with both answers, and each gives one extra quotient (`qT_eq_iff_mem`, `exists_member_prefix`, `exists_bad_prefix`). Hence `+ t`.
 
-We do not know a group-valued analogue of the perfect-power formulas, so none is stated here (`sc_LG_mul_pow` only reduces the exponent). The joint-count case is not stated in Lean: `G = ZMod M₁ × ZMod M₂`, with two different digits counted modulo `M₁` and `M₂` and a singleton target. `sc_LG_singleton` gives the value `|H|·k + z` for any finite `G`, but we did not prove `H = G` for this choice of `G` and `φ`, so the value `M₁·M₂·k + z` is not derived. The permutation-automaton statement without commutativity (the letters act as permutations of the states, with the letter `0` acting as the identity) is a conjecture, not a theorem.
+We do not know a group-valued analogue of the perfect-power formulas, so none is stated here (`sc_LG_mul_pow` only reduces the exponent). The joint-count case is not stated in Lean: `G = ZMod M₁ × ZMod M₂`, with two different digits counted modulo `M₁` and `M₂` and a singleton target. `sc_LG_singleton` gives the value `|H|·k + z` for any finite `G`, but we did not prove `H = G` for this choice of `G` and `φ`, so the value `M₁·M₂·k + z` is not derived. The permutation-automaton statement without commutativity is proved in the next subsection.
+
+### Permutation automata
+
+`Proofs/PermSC_*.lean` (11 modules) replace the abelian-group weights by permutations of the states, without any commutativity or freeness assumption. Let `σ` be a finite type, `δ : ℕ → Equiv.Perm σ` give the action of each letter, `c0 : σ` be the initial state and `F : Set σ` be the accepting set. The DFA reads `rep_b(n)` with its most significant digit first; the letter `0` acts as the identity (`hδ0 : δ 0 = 1`), so leading zeroes do not change the run and `run b δ 0 c0 = c0`. This is the same convention as `PermSC.run` and `PermSC.Phi`: `Phi b δ n` is the product of the digit permutations in least-significant-first order, so the high digits act first. Put `X = {n | run b δ n c0 ∈ F}`, `LP b δ c0 F m r = {w | ∃ n ∈ X, val b w = m * n + r}` and `accP b δ c0 F = accSC (LP b δ c0 F 1 0)`, where `accSC` counts the left quotients containing the empty word, equivalently the accepting states of the minimal complete DFA. Thus `sc (LP b δ c0 F 1 0)` is the state complexity of `X`, not the size of the given presenter; no minimality, reachability or transitivity assumption is imposed on that presenter. When `accP > 0` (equivalently `X ≠ ∅`), the aligned formula is
+
+$$
+\operatorname{sc}_b(kb^zX+r)=k\operatorname{sc}_b(X)+z\operatorname{acc}(X).
+$$
+
+The four main theorems are as follows. These excerpts are inside `namespace PermSC` and `open EJC28P12`, and take `σ` and its `Finite` instance implicitly; `sc`, `LP` and `accP` are used unqualified as in the modules.
+
+```lean
+variable {σ : Type*} [Finite σ]
+
+theorem PermSC.sc_LP_aligned (b : ℕ) (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (k z r : ℕ) (hb : 2 ≤ b) (hδ0 : δ 0 = 1) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (hacc : 0 < accP b δ c0 F) :
+    sc (LP b δ c0 F (k * b ^ z) r) = k * sc (LP b δ c0 F 1 0) + z * accP b δ c0 F
+
+theorem PermSC.sc_LP_mul_base (b : ℕ) (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (m r d0 : ℕ) (hb : 2 ≤ b) (hδ0 : δ 0 = 1) (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    sc (LP b δ c0 F (m * b) (b * r + d0)) = sc (LP b δ c0 F m r) + accP b δ c0 F
+
+theorem PermSC.sc_LP_mul_pow (b : ℕ) (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (m z r : ℕ) (hb : 2 ≤ b) (hδ0 : δ 0 = 1) (hm : 0 < m) (hr : r < m * b ^ z) :
+    sc (LP b δ c0 F (m * b ^ z) r) = sc (LP b δ c0 F m (r / b ^ z)) + z * accP b δ c0 F
+
+theorem PermSC.sc_LP_coprime {b : ℕ} (hb : 2 ≤ b) {δ : ℕ → Equiv.Perm σ} (hδ0 : δ 0 = 1)
+    (c0 : σ) (F : Set σ) (k r : ℕ) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k) (hacc : 0 < accP b δ c0 F) :
+    sc (LP b δ c0 F k r) = k * sc (LP b δ c0 F 1 0)
+```
+
+The multiplier law needs neither `accP > 0` nor coprimality; its power iteration does not need `accP > 0` either. The positivity assumption in the aligned formula cannot be dropped: for `X = ∅` the left side is 1, whereas the right side is `k`.
+
+**Relation to the group-valued theorems.** For a finite abelian group `G`, the translations `x ↦ φ a + x` are permutations. With `PermSC.transPerm φ` as the letter action and initial state `0`, `PermSC.LG_eq_LP` identifies the two languages. Under `2 ≤ b`, the additional accepting-quotient identity is `PermSC.accSC_LG_one : accSC (GroupSC.LG b φ S 1 0) = GroupSC.tCnt b φ S`, which also requires `φ 0 = 0`. Together with `PermSC.sc_LG_one` (the old `GroupSC.sc_LG_aligned` at `k = 1`, `z = 0`, `r = 0`) it gives
+
+```lean
+theorem PermSC.sc_LG_aligned_via_perm [Finite G] (b : ℕ) (φ : ℕ → G) (S : Set G)
+    (k z r : ℕ) (hb : 2 ≤ b) (hφ0 : φ 0 = 0) (hk : 0 < k) (hkb : Nat.Coprime k b)
+    (hr : r < k * b ^ z) (hU : (GroupSC.Utar b φ S).Nonempty) :
+    sc (GroupSC.LG b φ S (k * b ^ z) r) =
+      k * GroupSC.cIdx b φ S + z * GroupSC.tCnt b φ S
+
+example : @PermSC.sc_LG_aligned_via_perm = @GroupSC.sc_LG_aligned := rfl
+```
+
+Here `sc_LG_aligned_via_perm` takes `[AddCommGroup G] [Finite G]`. This is a consistency derivation from the group-valued aligned theorem for `sc (LG … 1 0)`, not an independent reproof of that specialization. The general permutation-aligned formula itself is proved from `sc_LP_coprime` and `sc_LP_mul_pow`.
+
+**How the proof works.** The formalization uses behaviors `beh s = {u | run b δ u s ∈ F}` of the presenter states instead of constructing the minimal DFA explicitly. The reachable behaviors form the Nerode state set `Cmin`; `sc (LP … 1 0) = |Cmin|` and `accP = |Acc|`, where `Acc` consists of the behaviors containing `0`. `beh_congr` makes every letter act on these behaviors, while `reach_Pgrp` uses the finite subgroup generated by the letter permutations to realize inverses by positive words.
+- Block concatenation is `Phi b δ (a * b ^ s + u) = Phi b δ u * Phi b δ a` for `u < b ^ s`. The reversed multiplication order is the noncommutative counterpart of `GroupSC.Phi_add`.
+- The finite permutation group has a short-word presentation: every element has a representative below `b^(|Pgrp| - 1)`. Together with the same padding argument as in the group-valued proof, this gives suffixes that prescribe the completing permutation.
+- For `gcd(k,b) = 1`, a prefix quotient is determined by `(N mod k, beh (run (N/k) c0))`. Every such label has a representative, and distinct labels have separating suffixes. Distinct residues use an accepting state and coprimality; distinct behaviors use their defining distinguishing integer and a prescribed-permutation suffix. Hence `sc (LP k r) = k * sc (LP … 1 0)`.
+- The exact quotient identity for multiplication by `b` writes a new quotient as an old quotient together with the bit saying whether the prefix belongs to the new language. Only the accepting old quotients split, and each splits into two, giving the `+ accP` law. Iteration and `r / b^z < k` then give the aligned formula.
+
+**Prior special cases.** The result is not claimed to be the first formula in every special case. For `X = ℕ` and `r = 0`, it reduces to Alexeev's 2004 formula `sc_b(mℕ) = k + z` when `m = k b^z` and `gcd(k,b) = 1` (Theorem 1 of *Minimal DFA for testing divisibility*, J. Comput. Syst. Sci. 69(2) (2004), 235–243; arXiv:cs/0309052; Corollary 5 there is the prime-power-base case). For the Thue–Morse set in base 2, the two-state permutation DFA has one accepting state, and the formula gives `2k + z`, the base-2 case of Corollary 52 of Charlier, Cisternino and Massuir, *Minimal automaton for multiplying and translating the Thue–Morse set* (Electron. J. Combin. 28(3), 2021, #P3.12; arXiv:1910.08543). Their result also covers bases `2^p`, where the formula is `2k + ⌈z/p⌉` for `m = k·2^z` with `k` odd. The general finite-permutation statement, including noncommuting letters and arbitrary nonempty target sets, is the part proved here. A literature check found no earlier general theorem; this is a search result, not a priority guarantee.
 
 ## CM 33(2) P5: Dyck factors of the paperfolding sequence
 
@@ -784,6 +840,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/MBonacciClosedC*.lean` (seven modules) were built with `lake build Proofs.MBonacciClosedC` (1095 jobs) under 3.3 GB.
 - `Proofs/FibClosedC*.lean` (seven modules, importing the `MBonacciClosedC` modules) were built with `lake build Proofs.FibClosedC` (2025 jobs) under 3.3 GB.
 - `Proofs/GroupSC_*.lean` (13 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
+- `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -803,6 +860,7 @@ lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
 lake build Proofs.Check.GroupSC
+lake build Proofs.Check.PermSC
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
