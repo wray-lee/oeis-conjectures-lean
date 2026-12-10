@@ -812,6 +812,83 @@ theorem thmB (P : ℕ → ℕ) : IsClosedCFactNO 2 P ↔ P = PB
 
 **How the proof works.** Let r_n be the reversal of h_n, so r_{n+2} = r_n r_{n+1}. Mathlib's Fine–Wilf lemma gives that r_n has least period F_{n+1} (`FibClosedC_Period`). The finite identity U_{2m+N} = U_{2m} ψ^m(U_N), with ψ(0) = 010 and ψ(1) = 10, cuts the Fibonacci word after its prefix U_{2m} into blocks r_{2m} and r_{2m−1}. Together with the least period this gives every occurrence of r_{2m}: the position F_{2m+1} − 2, every r_{2m}-block start, and offset F_{2m+1} inside every r_{2m}-block followed by an r_{2m−1}-block (`occ_iff_3_1` in `FibClosedC_Occ`). A factor of length L ≥ 2 is closed exactly when some prefix of length l returns for the first time at L − l (`closed_return`, `closed_of_return` in `FibClosedC_Frame`). At the three kinds of boundaries for k ≥ 3 these two facts decide which longer prefixes have an earlier occurrence and which are closed (`stepA_even`, `stepA_odd`, `stepB_even`, `stepB_odd` in `FibClosedC_Steps`). The first six steps are checked by `decide` on the first 34 letters.
 
+## Lipka-Ulas (arXiv:2109.15243v1): a Fibonacci-type sequence with Prouhet-Thue-Morse coefficients
+
+E. Lipka and M. Ulas, *A Fibonacci type sequence with Prouhet-Thue-Morse coefficients* (arXiv:2109.15243v1, 2021). The journal version appeared as J. Difference Equ. Appl. 28(5) (2022), 695-715. The journal text was not checked here: the arXiv copy is v1 only, and it predates submission and review, so the statements below are about the v1 numbering 5.2, 5.5 and 5.6 only. No claim is made about the journal version.
+
+The sequence is defined by $t_n = (-1)^{s_2(n)}$, where $s_2(n)$ is the sum of the binary digits of $n$, and by $h_0 = 0$, $h_1 = 1$, $h_n = t_n h_{n-1} + h_{n-2}$. In Lean (`namespace LU2109`):
+
+```lean
+def s2 (n : ℕ) : ℕ := (Nat.digits 2 n).sum
+def t (n : ℕ) : ℤ := (-1 : ℤ) ^ s2 n
+def h : ℕ → ℤ
+  | 0 => 0
+  | 1 => 1
+  | n + 2 => t (n + 2) * h (n + 1) + h n
+```
+
+What is formalized here:
+
+- The corrected congruence C: for $e \ge 2$ and $a = 2^e - 3$, $h_{2a} \equiv 0 \pmod{h_a}$ if $e$ is even and $h_{2a} \equiv -2 \pmod{h_a}$ if $e$ is odd (`LU2109.corrected_C`, also stated as `LU2109.corrected_C_stmt`).
+- The first congruence of Conjecture 5.2 in v1, $h_{2(2^{2n}-3)} \equiv 0 \pmod{h_{2^{2n}-3}}$ for $n \ge 1$ (`LU2109.conjecture_5_2_first`). This is the even case $e = 2n$ of the corrected congruence.
+- A counterexample to the second congruence of Conjecture 5.2 as printed in v1: at $n = 2$ it would require $h_{10} \equiv -2 \pmod{h_{29}}$, that is $-5 \equiv -2 \pmod{-45}$, which is false (`LU2109.conjecture_5_2_second_counterexample`).
+- A counterexample to the pointwise lower bound part of Conjecture 5.6 in v1: at $(k,i,n) = (0,0,2)$ the claimed inequality $(2/7)|h_2| \le |h_3|$ reads $2/7 \le 0$ (`LU2109.B_pointwise_counterexample`).
+
+What is not formalized here: Conjecture 5.5 (v1), which asks whether $a(n) = \lfloor |h_n|/|h_{n-1}| \rfloor$ is 2-automatic, and the global and liminf parts of Conjecture 5.6 (v1). The global lower bound, the automaticity statement and the liminf equality are neither proved nor refuted in these files. The counterexamples above refute only the printed second congruence of 5.2 at $n = 2$ and the pointwise bound at one index; they say nothing about the journal version.
+
+Lean statements (excerpts; `h` is the definition above):
+
+```lean
+theorem LU2109.corrected_C {e : ℕ} (he : 2 ≤ e) :
+    h (2 * (2 ^ e - 3)) ≡ if Even e then 0 else -2 [ZMOD h (2 ^ e - 3)]
+
+theorem LU2109.conjecture_5_2_first {n : ℕ} (hn : 1 ≤ n) :
+    h (2 * (2 ^ (2 * n) - 3)) ≡ 0 [ZMOD h (2 ^ (2 * n) - 3)]
+
+theorem LU2109.conjecture_5_2_second_counterexample :
+    ¬ (h (2 * (2 ^ (2 * 2 - 1) - 3)) ≡ -2 [ZMOD h (2 ^ (2 * 2 + 1) - 3)])
+
+theorem LU2109.B_pointwise_counterexample :
+    ¬ ((2 / 7 : ℚ) * |h (2 ^ 0 * 2 + 0)| ≤ |h (2 ^ 0 * 2 + 0 + 1)])
+```
+
+**How the proof works.** The signs satisfy $t_{2n} = t_n$ and $t_{2n+1} = -t_n$, so the upper half of a block of length $2^e$ is obtained from the lower half by conjugation with $D = \mathrm{diag}(1,-1)$ up to a sign $(-1)^k$. Writing $U_e$ for the descending product $M(t_{2^e-1}) \cdots M(t_0)$ with $M(x)$ the $2 \times 2$ matrix with rows $(x, 1)$ and $(1, 0)$, this gives $U_{e+1} = D U_e D U_e$ and $\det U_e = 1$ for $e \ge 1$. The entries needed for $h_{2^e-3}$ and $h_{2(2^e-3)}$ are the $(0,0)$ entries of explicit blocks $W_e$ and $V_e$; for $W_e$ one cancels the first two and the last two factors of $U_e$, and for $V_e$ the first five factors $L_e$ and the last two factors of $U_{e+1}$, using explicit inverses of these short products; this writes them as $A_e U_e C$ and $L_e^{-1} (D U_e D U_e) C$, whose $(0,0)$ entries are the polynomials $H$ and $K$ in the four entries of $U_e$. Those entries are kept as values of the polynomials $H_{even}, K_{even}, H_{odd}, K_{odd}$ in `MvPolynomial (Fin 4) ℤ` evaluated at the entries of $U_e$. The ring identities $K_{even} = (p-s) H_{even}$ and $K_{odd} + 2 = (s-p) H_{odd} - 2\Delta$, with $\Delta = ps - qr - 1$, then give $h_{2a} \equiv 0$ in the even case and, using $\det U_e = 1$ (that is, $\Delta = 0$ at the entries), $h_{2a} \equiv -2$ in the odd case. The two counterexamples are finite evaluations of the recurrence at $n \le 29$, closed by `norm_num`.
+
+## Permutation automata in prime-power bases: the complete-power window formula
+
+This section extends the permutation-automaton results in `PermSC_*.lean` above to bases of the form $b = q^p$ with $m = k q^s$ and $1 \le s < p$. Let $\sigma$ be a finite type and $\delta$ assign to each digit an element of $\mathrm{Equiv.Perm}\,\sigma$ (digit 0 is the identity, `hδ0 : δ 0 = 1`). Let $c_0 : \sigma$ be the initial state and $F \subseteq \sigma$ the accepting set, with the convention of `PermSC.run` and the published definitions `sc`, `LP` and `XP`. The presenter is assumed minimal, in the form `PPSpec.MinimalPresenter`: every state is reachable from $c_0$ and the behavior map `beh` is injective. For $0 \le \beta < k$ put $g_\beta(d) = \lfloor (\beta b + d)/m \rfloor$ and let $I_\beta = [L_\beta, U_\beta)$ be the full range of $g_\beta$ (`PPSpec.windowL`, `PPSpec.windowU`, `PPSpec.window`; the first coordinate is kept). A label in layer $\beta$ is a pair $(\psi_{\alpha,\beta}(t), a_{\alpha,\beta}(t))$ consisting of the window function and one accept bit, and $n_\beta$ (`PPSpec.nBeta`) counts the labels in that layer.
+
+```lean
+theorem PPSpec.sc_LP_empty (b k s r : ℕ) (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hF : XP b δ c0 F = ∅) :
+    sc (LP b δ c0 F (k * b ^ s) r) = 1
+
+theorem PPSpec.sc_LP_window (b q p s k r : ℕ)
+    (hb : b = q ^ p) (hq : 2 ≤ q) (hp : 2 ≤ p) (hs : 1 ≤ s) (hsp : s < p)
+    (hk : 0 < k) (hkq : Nat.Coprime k q) (hr : r < k * q ^ s)
+    (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hδ0 : δ 0 = 1) (hmin : MinimalPresenter b δ c0 F)
+    (hne : (XP b δ c0 F).Nonempty) :
+    sc (LP b δ c0 F (k * q ^ s) r) =
+      ∑ β ∈ Finset.range k,
+        nBeta b q p s k β (by rw [hb]; exact pow_pos (by omega) p) δ F r
+
+theorem PPSpec.sc_LP_window_aligned (b q p k r : ℕ)
+    (hb : b = q ^ p) (hq : 2 ≤ q) (hp : 0 < p) (hk : 0 < k)
+    (hkq : Nat.Coprime k q) (hr : r < k * b)
+    (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hδ0 : δ 0 = 1) (hmin : MinimalPresenter b δ c0 F)
+    (hne : (XP b δ c0 F).Nonempty) :
+    sc (LP b δ c0 F (k * b) r) =
+      k * Nat.card (Cmin b δ c0 F) + Nat.card (Acc b δ c0 F)
+```
+
+Here $\sigma$ is finite (`[Finite σ]`), and the displayed names are in `namespace PPSpec` with `open EJC28P12` and `open PermSC`, as in `Proofs/PP_Main.lean`. The same aligned statement is also proved in `PPAligned.sc_LP_window_aligned` (`Proofs/PP_Aligned.lean`), where `MinimalPresenter` is repeated in that namespace.
+
+**Relation to the aligned and group-valued formulas.** No hypothesis is dropped: the window formula assumes $b = q^p$, $2 \le q$, $2 \le p$, $1 \le s < p$, $0 < k$, $\gcd(k,q) = 1$, $r < k q^s$, `δ 0 = 1`, a minimal presenter in the reachable-and-behavior-injective form, and a nonempty language; the aligned case assumes $b = q^p$, $2 \le q$, $0 < p$, $0 < k$, $\gcd(k,q) = 1$, $r < kb$, `δ 0 = 1`, the same minimality form and nonemptiness. At $s = p$ the window is a single point and the formula is the one-step case $z = 1$ of the aligned law in `PermSC.sc_LP_aligned` above: with `sc_one_eq_card_Cmin` and `accP_eq_card_Acc` it reads $\mathrm{sc}_b(kbX + r) = k\,\mathrm{sc}_b(X) + \mathrm{acc}(X)$, and iterating the multiplier law gives $k\,\mathrm{sc}_b(X) + z\,\mathrm{acc}(X)$. For a commutative presenter the window labels agree with the difference-window classes of the group-valued complete-power formula (a paper result, Corollary "Group-valued window count" in the accompanying preprint; it is not formalized in this repository): equality of window functions is equality of the consecutive-difference window, and the accept bit accounts for the extra term on the layer containing $r$. The permutation statement does not assume commutativity, transitivity or a free action; nonminimal presenters must first be minimized and unreachable states removed. Earlier special cases: for $X = \mathbb{N}$ and $r = 0$ the state complexity of multiples was computed by Alexeev (2004), and Charlier, Cisternino and Massuir (2021) proved $\mathrm{sc}_{2^p}(m\mathcal{T} + r) = 2k + \lceil z/p \rceil$ for the Thue–Morse set in base $2^p$ with $m = k 2^z$, $k$ odd.
+
+**How the proof works.** A prefix $N$ is coded by the pair $(N \bmod m, \mathrm{run}(N/m)\,c_0)$ in `Fin m × σ`. The one-step identity for this coding (`PPSpec.sigma_digit`, `PPSpec.runCoord_sigma`) identifies the left quotient at $N$ with the language of the coordinate automaton `PPSpec.step` at that pair, and reachability makes the coding surjective. Writing the residue uniquely as $c = \alpha k + \beta$, one step has quotient $\alpha q^{p-s} + g_\beta(d)$ and remainder depending only on $(\beta, d)$. Distinct layers $\beta$ are separated by a suffix argument that uses coprimality of $k$ and $q$; inside one layer, two coordinate states have the same left quotient if and only if their window functions and accept bits agree (the forward direction uses the minimality hypothesis, through `PermSC.exists_suffix_sep`, after each digit). Hence the number of left quotients is the sum over layers of the numbers of labels, which is `nBeta`. The window $[L_\beta, U_\beta)$ has no gaps because $g_\beta$ is monotone with successive difference at most 1 (`PPSpec.window_complete`). The empty language gives the single empty quotient. `Proofs/PP_Sanity.lean` records small checks of these conventions (the window at $b = 4$, a noncommuting three-state presenter, the aligned window length, and the unfolding of `nBeta`); none of the main theorems depends on them.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -841,6 +918,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/FibClosedC*.lean` (seven modules, importing the `MBonacciClosedC` modules) were built with `lake build Proofs.FibClosedC` (2025 jobs) under 3.3 GB.
 - `Proofs/GroupSC_*.lean` (13 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
 - `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
+- `Proofs/LU2109_*.lean` (five modules) and `Proofs/PP_*.lean` (seven modules, including `PP_Sanity`) were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (1751 to 3261 jobs for the LU2109 modules, 6387 to 6417 jobs for the PP modules, the larger counts being the already built `EJC_28_3_P12` and `PermSC` dependencies).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -861,6 +939,8 @@ lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
 lake build Proofs.Check.GroupSC
 lake build Proofs.Check.PermSC
+lake build Proofs.Check.LU2109
+lake build Proofs.Check.PP
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.

@@ -36,3 +36,15 @@ import Proofs.PermSC_MultQ
 import Proofs.PermSC_MultC
 import Proofs.PermSC_Iter
 import Proofs.PermSC_Bridge
+import Proofs.LU2109_Defs
+import Proofs.LU2109_Values
+import Proofs.LU2109_Bridge
+import Proofs.LU2109_Quotient
+import Proofs.LU2109
+import Proofs.PP_Aligned
+import Proofs.PP_Window
+import Proofs.PP_Coord
+import Proofs.PP_Layers
+import Proofs.PP_Count
+import Proofs.PP_Main
+import Proofs.PP_Sanity
