@@ -516,7 +516,7 @@ theorem EJC28P12.M6 (b M R m r d0 : ℕ) (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R <
 
 ### Group-valued digit sums
 
-`Proofs/GroupSC_*.lean` (13 modules) replace the digit count by a sum of weights in a finite abelian group. Let `G` be a finite `AddCommGroup`, `b ≥ 2`, `φ : ℕ → G` with `φ 0 = 0`, and `S ⊆ G`. Put `Φ(n) = Σ_{d ∈ rep_b(n)} φ(d)`, `H = ⟨φ(A_b)⟩`, `U = S ∩ H`, `K = {h ∈ H : U + h = U}`, `γ = [H : K]` and `t = |U| / |K|`. In Lean these are `GroupSC.Hgen`, `GroupSC.Utar`, `GroupSC.Kstab`, `GroupSC.cIdx` (for `γ`) and `GroupSC.tCnt`, and the language is `GroupSC.LG b φ S m r = {w | ∃ n, Φ(n) ∈ S ∧ val b w = m * n + r}` with the same `sc` as above. The condition `φ 0 = 0` is the analogue of the condition `c ≠ 0` on the counted digit `c`.
+`Proofs/GroupSC_*.lean` (13 modules, and `GroupSC_Joint` for the joint count) replace the digit count by a sum of weights in a finite abelian group. Let `G` be a finite `AddCommGroup`, `b ≥ 2`, `φ : ℕ → G` with `φ 0 = 0`, and `S ⊆ G`. Put `Φ(n) = Σ_{d ∈ rep_b(n)} φ(d)`, `H = ⟨φ(A_b)⟩`, `U = S ∩ H`, `K = {h ∈ H : U + h = U}`, `γ = [H : K]` and `t = |U| / |K|`. In Lean these are `GroupSC.Hgen`, `GroupSC.Utar`, `GroupSC.Kstab`, `GroupSC.cIdx` (for `γ`) and `GroupSC.tCnt`, and the language is `GroupSC.LG b φ S m r = {w | ∃ n, Φ(n) ∈ S ∧ val b w = m * n + r}` with the same `sc` as above. The condition `φ 0 = 0` is the analogue of the condition `c ≠ 0` on the counted digit `c`.
 
 ```lean
 theorem GroupSC.sc_LG_empty (b : ℕ) (φ : ℕ → G) (S : Set G) (hb : 2 ≤ b)
@@ -569,7 +569,30 @@ The types of `sc_eq_of_group` and `sc_mul_base_of_group` are definitionally equa
 - Lower bound (`famG_lower_gen`, which also needs `Nat.Coprime k b` and `U ≠ ∅`). Every label occurs: `exists_pad` fixes the group value above the low digits, and the counting lemma `avoid` of `EJC_28_3_P12_General` chooses low digits for which no shorter word is accepted. Labels with different `α`, or one of each kind, are separated by the padded word of length `α` and value `r mod b^α` (accepted after one prefix and not after the other, via `mem_famG_P`). Labels with the same `α` and different `λ`, and pairs with different `N mod k` or different `Φ(⌊N/k⌋) + K`, are separated by a suffix with a prescribed `Φ`-value (`lam_sep` via `exists_suffix_sep`, which combines `exists_suffix_C` with a point `y ∈ U` with `y + δ ∉ U` for `δ ∈ H \ K`; `coord_eq_of_famOf_eq` via `exists_suffix_Phi` and `exists_sep_of_mk_ne`, where `gcd(k, b) = 1` forces equal `N mod k`).
 - Multiplier law (`sc_LG_mul_base`). After the prefix `N`, the quotient of `mb·X_S + (br + d₀)` consists of the words `v d₀` with `v` in the quotient of `m·X_S + r` after `N`, plus the empty word when `N` is in `mb·X_S + (br + d₀)` (`qT_nil`, `mem_qT_snoc`, `qT_lift_iff`). So the new quotients are the pairs (old quotient, whether `N` is in the new set). Only the `t` old quotients of members of the new set, one for each `K`-coset in `U`, occur with both answers, and each gives one extra quotient (`qT_eq_iff_mem`, `exists_member_prefix`, `exists_bad_prefix`). Hence `+ t`.
 
-We do not know a group-valued analogue of the perfect-power formulas, so none is stated here (`sc_LG_mul_pow` only reduces the exponent). The joint-count case is not stated in Lean: `G = ZMod M₁ × ZMod M₂`, with two different digits counted modulo `M₁` and `M₂` and a singleton target. `sc_LG_singleton` gives the value `|H|·k + z` for any finite `G`, but we did not prove `H = G` for this choice of `G` and `φ`, so the value `M₁·M₂·k + z` is not derived. The permutation-automaton statement without commutativity is proved in the next subsection.
+We do not know a group-valued analogue of the perfect-power formulas, so none is stated here (`sc_LG_mul_pow` only reduces the exponent). The joint-count case is `Proofs/GroupSC_Joint.lean`. Two different nonzero digits `c₁ ≠ c₂` are counted modulo `M₁` and `M₂` (weights `phiJ` in `G = ZMod M₁ × ZMod M₂`, digit `c₁` ↦ `(1, 0)`, digit `c₂` ↦ `(0, 1)`, other digits ↦ `0`), and `XJ` is the set of `n` whose base-`b` digits contain `c₁` a number of times `≡ R₁ (mod M₁)` and `c₂` a number of times `≡ R₂ (mod M₂)`. Since `(1, 0)` and `(0, 1)` are weights, `H = G`, so `sc_LG_singleton` gives `M₁·M₂·k + z`, and each multiplier step adds 1:
+
+```lean
+def GroupSC.XJ (b c1 c2 M1 M2 R1 R2 : ℕ) : Set ℕ :=
+  {n | (Nat.digits b n).count c1 % M1 = R1 % M1 ∧
+        (Nat.digits b n).count c2 % M2 = R2 % M2}
+def GroupSC.LJ (b c1 c2 M1 M2 R1 R2 m r : ℕ) : Set (List (Fin b)) :=
+  {w | ∃ n ∈ XJ b c1 c2 M1 M2 R1 R2, val b w = m * n + r}
+theorem GroupSC.sc_joint_of_group (b c1 c2 M1 M2 R1 R2 k z r : ℕ)
+    (hb : 2 ≤ b) (hc1 : 0 < c1) (hc1b : c1 < b)
+    (hc2 : 0 < c2) (hc2b : c2 < b) (hcc : c1 ≠ c2)
+    (hM1 : 2 ≤ M1) (hM2 : 2 ≤ M2)
+    (hk : 0 < k) (hkb : Nat.Coprime k b) (hr : r < k * b ^ z) :
+    sc (LJ b c1 c2 M1 M2 R1 R2 (k * b ^ z) r) = M1 * M2 * k + z
+theorem GroupSC.sc_joint_mul_base_of_group (b c1 c2 M1 M2 R1 R2 m r d0 : ℕ)
+    (hb : 2 ≤ b) (hc1 : 0 < c1) (hc1b : c1 < b)
+    (hc2 : 0 < c2) (hc2b : c2 < b) (hcc : c1 ≠ c2)
+    (hM1 : 2 ≤ M1) (hM2 : 2 ≤ M2)
+    (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    sc (LJ b c1 c2 M1 M2 R1 R2 (m * b) (b * r + d0)) =
+      sc (LJ b c1 c2 M1 M2 R1 R2 m r) + 1
+```
+
+`R₁` and `R₂` need not be smaller than the moduli. The permutation-automaton statement without commutativity is proved in the next subsection.
 
 ### Permutation automata
 
@@ -961,8 +984,31 @@ Here $\sigma$ is finite in the first three theorems, and `PPSpec.digitSumDelta b
 **What the four theorems say together.**
 
 - Sufficiency (`sc_gen_window`, `sc_gen_window_mul`): if $B_b(m_0) \mid b$, then $\mathrm{sc}_b(mX + r) = \mathrm{GW} + t\,\mathrm{acc}(X)$ for every nonempty $X$ given by a minimal permutation presenter with digit 0 acting as the identity, and every $0 \le r < m$. Nonminimal presenters must first be minimized and unreachable states removed; the empty language is covered by `sc_gen_empty`.
-- Necessity (`sc_gen_necessity`) is existential: if $B_b(m_0) \nmid b$, the digit-sum presenter at residue 0 has $\mathrm{sc}_b(m_0 X) < \mathrm{GW}$, so the window count overcounts. The Lean statement is for $m = m_0$ ($t = 0$). For general $m = m_0 b^t$ the paper adds the common term $t\,\mathrm{acc}(X)$ to both sides through the base-multiplier law; that step is not a separate Lean theorem. The theorem does not say that the formula fails for every presenter or every residue. For $b = 2$ its hypotheses cannot hold together ($b \nmid m_0$ forces $m_0$ odd, so $B_2(m_0) = 1$), and the Lean proof disposes of that case by contradiction.
-- Hence, for fixed $b \ge 2$ and $m_0 \ge 1$ with $b \nmid m_0$: if $B_b(m_0) \mid b$ the window formula holds for every such presenter and residue, and if $B_b(m_0) \nmid b$ it fails for at least one presenter and residue (the digit-sum presenter at residue 0). The exact description of the left quotients in the remaining case (a bounded-depth truncation of the layers) is formalized in the next section.
+- Necessity (`sc_gen_necessity`) is existential: if $B_b(m_0) \nmid b$, the digit-sum presenter at residue 0 has $\mathrm{sc}_b(m_0 X) < \mathrm{GW}$, so the window count overcounts. `sc_gen_necessity` is stated for $m = m_0$ ($t = 0$); `sc_gen_necessity_mul` in `Proofs/PPGen_NecMul.lean` gives the general form $m = m_0 b^t$, with the common term $t\,\mathrm{acc}(X)$ added to both sides through the base-multiplier law (`PermSC.sc_LP_mul_pow`). The theorem does not say that the formula fails for every presenter or every residue. For $b = 2$ its hypotheses cannot hold together ($b \nmid m_0$ forces $m_0$ odd, so $B_2(m_0) = 1$), and the Lean proof disposes of that case by contradiction.
+- Hence, for fixed $b \ge 2$ and $m_0 \ge 1$ with $b \nmid m_0$: if $B_b(m_0) \mid b$ the window formula holds for every such presenter of a nonempty language and every residue (the empty language gives $\mathrm{sc} = 1$), and if $B_b(m_0) \nmid b$ it fails for at least one presenter and residue (the digit-sum presenter at residue 0). `sc_gen_exact_range` in `Proofs/PPGen_NecMul.lean` states this equivalence as one Lean theorem, with presenters on finite types `σ : Type` (the counterexample presenter lives on `Fin (b - 1)`).
+
+```lean
+theorem PPSpec.sc_gen_necessity_mul (b m : ℕ)
+    (hb : 2 ≤ b) (hm : 0 < m)
+    (t : ℕ) (hm_eq : m = (m / b ^ t) * b ^ t)
+    (hbn0 : ¬ b ∣ m / b ^ t)
+    (hnotgen : ¬ GenHyp (m / b ^ t) b) :
+    sc (LP b (digitSumDelta b) ⟨0, by omega⟩ {⟨0, by omega⟩} m 0) <
+      genGW b (m / b ^ t) (by omega) (digitSumDelta b) {⟨0, by omega⟩} 0
+        + t * accP b (digitSumDelta b) ⟨0, by omega⟩ {⟨0, by omega⟩}
+theorem PPSpec.sc_gen_exact_range (b m0 : ℕ)
+    (hb : 2 ≤ b) (hm0 : 0 < m0) (hbn0 : ¬ b ∣ m0) :
+    genB b m0 ∣ b ↔
+      ∀ (σ : Type) [Finite σ] (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ),
+        δ 0 = 1 → MinimalPresenter b δ c0 F →
+        ∀ r0 < m0,
+          ((XP b δ c0 F).Nonempty →
+            sc (LP b δ c0 F m0 r0) = genGW b m0 (by omega) δ F r0) ∧
+          (XP b δ c0 F = ∅ →
+            sc (LP b δ c0 F m0 r0) = 1)
+```
+
+`genB b m0` is $B_b(m_0)$ (see the next section), and `GenHyp m0 b` is equivalent to $B_b(m_0) \mid b$ by `genHyp_iff_genB_dvd`. The exact description of the left quotients in the remaining case (a bounded-depth truncation of the layers) is formalized in the next section.
 
 For $b = q^p$ and $m_0 = k q^s$ with $\gcd(k, q) = 1$ and $1 \le s < p$, the hypothesis holds with $K_1 = k$ and $Q_1 = q^{p-s}$, the parameters of the previous section.
 
@@ -1050,11 +1096,12 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Involve_12_7_Conj44.lean` was built with `lake build Proofs.Involve_12_7_Conj44` under 3.3 GB (2103 jobs, including `Proofs.Involve_12_7`).
 - `Proofs/MBonacciClosedC*.lean` (seven modules) were built with `lake build Proofs.MBonacciClosedC` (1095 jobs) under 3.3 GB.
 - `Proofs/FibClosedC*.lean` (seven modules, importing the `MBonacciClosedC` modules) were built with `lake build Proofs.FibClosedC` (2025 jobs) under 3.3 GB.
-- `Proofs/GroupSC_*.lean` (13 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
+- `Proofs/GroupSC_*.lean` (13 modules, not counting `GroupSC_Joint`) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
 - `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
 - `Proofs/LU2109_*.lean` (five modules) and `Proofs/PP_*.lean` (seven modules, including `PP_Sanity`) were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (1751 to 3261 jobs for the LU2109 modules, 6387 to 6417 jobs for the PP modules, the larger counts being the already built `EJC_28_3_P12` and `PermSC` dependencies).
-- `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
+- `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`; `PPGen_NecMul` is listed below) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
+- `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -1075,10 +1122,12 @@ lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
 lake build Proofs.Check.GroupSC
+lake build Proofs.Check.GroupSC_Joint
 lake build Proofs.Check.PermSC
 lake build Proofs.Check.LU2109
 lake build Proofs.Check.PP
 lake build Proofs.Check.PPGen
+lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 ```
 
