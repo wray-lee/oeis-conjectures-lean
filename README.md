@@ -889,6 +889,53 @@ Here $\sigma$ is finite (`[Finite σ]`), and the displayed names are in `namespa
 
 **How the proof works.** A prefix $N$ is coded by the pair $(N \bmod m, \mathrm{run}(N/m)\,c_0)$ in `Fin m × σ`. The one-step identity for this coding (`PPSpec.sigma_digit`, `PPSpec.runCoord_sigma`) identifies the left quotient at $N$ with the language of the coordinate automaton `PPSpec.step` at that pair, and reachability makes the coding surjective. Writing the residue uniquely as $c = \alpha k + \beta$, one step has quotient $\alpha q^{p-s} + g_\beta(d)$ and remainder depending only on $(\beta, d)$. Distinct layers $\beta$ are separated by a suffix argument that uses coprimality of $k$ and $q$; inside one layer, two coordinate states have the same left quotient if and only if their window functions and accept bits agree (the forward direction uses the minimality hypothesis, through `PermSC.exists_suffix_sep`, after each digit). Hence the number of left quotients is the sum over layers of the numbers of labels, which is `nBeta`. The window $[L_\beta, U_\beta)$ has no gaps because $g_\beta$ is monotone with successive difference at most 1 (`PPSpec.window_complete`). The empty language gives the single empty quotient. `Proofs/PP_Sanity.lean` records small checks of these conventions (the window at $b = 4$, a noncommuting three-state presenter, the aligned window length, and the unfolding of `nBeta`); none of the main theorems depends on them.
 
+## Permutation automata in a general base: the one-step window formula and its exact range
+
+This section removes the prime-power assumption of the previous one. Fix a base $b \ge 2$ and a multiplier $m \ge 1$, written $m = m_0 b^t$ with $b \nmid m_0$ (so $t$ is the largest exponent with $b^t \mid m$). Put $A_1 = \gcd(m_0, b)$, $K_1 = m_0 / A_1$ and $Q_1 = b / A_1$ (`PPSpec.A1`, `PPSpec.K1`, `PPSpec.Q1`), and let $B_b(m_0) = \prod_{p \mid b} p^{v_p(m_0)}$ be the $b$-part of $m_0$, where $v_p(n)$ is the exponent of the prime $p$ in $n$. The Lean hypothesis `PPSpec.GenHyp m0 b` is `Nat.Coprime (m0 / Nat.gcd m0 b) b`; for $b \ge 2$ and $m_0 \ge 1$ it is equivalent to $B_b(m_0) \mid b$, that is, $v_p(m_0) \le v_p(b)$ for every prime $p \mid b$ (this equivalence is elementary and is not itself a Lean lemma). For $0 \le \beta < K_1$ the window $[L_\beta, U_\beta)$ is the full range of $g_\beta(d) = \lfloor (\beta b + d)/m_0 \rfloor$ over $0 \le d < b$ (`PPSpec.genWindow`), a label in layer $\beta$ is a pair $(\psi_{\alpha,\beta}(t), a_{\alpha,\beta}(t))$ with $\alpha < A_1$ (`PPSpec.genPsi`, `PPSpec.genAcceptBit`), $n_\beta$ counts the labels (`PPSpec.genNBeta`), and `PPSpec.genGW` is $\sum_{\beta < K_1} n_\beta$. Presenters, `sc`, `LP`, `XP`, `accP` and `MinimalPresenter` are those of the previous section. Below, $X$ is the language `XP b δ c0 F`, $\mathrm{sc}_b(mX + r)$ is `sc (LP b δ c0 F m r)`, $\mathrm{acc}(X)$ is `accP b δ c0 F`, and $\mathrm{GW}$ is `genGW` at $m_0$ and residue $\lfloor r / b^t \rfloor$.
+
+```lean
+theorem PPSpec.sc_gen_empty (b m r : ℕ) (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hF : XP b δ c0 F = ∅) :
+    sc (LP b δ c0 F m r) = 1
+
+theorem PPSpec.sc_gen_window (b m0 r0 : ℕ)
+    (hb : 2 ≤ b) (hm0 : 0 < m0) (hbn0 : ¬ b ∣ m0)
+    (hgen : GenHyp m0 b) (hr0 : r0 < m0)
+    (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hδ0 : δ 0 = 1) (hmin : MinimalPresenter b δ c0 F)
+    (hne : (XP b δ c0 F).Nonempty) :
+    sc (LP b δ c0 F m0 r0) =
+      genGW b m0 (by omega) δ F r0
+
+theorem PPSpec.sc_gen_window_mul (b m r : ℕ)
+    (hb : 2 ≤ b) (hm : 0 < m) (hr : r < m)
+    (δ : ℕ → Equiv.Perm σ) (c0 : σ) (F : Set σ)
+    (hδ0 : δ 0 = 1) (hmin : MinimalPresenter b δ c0 F)
+    (hne : (XP b δ c0 F).Nonempty)
+    (t : ℕ) (hm_eq : m = (m / b ^ t) * b ^ t)
+    (hbn0 : ¬ b ∣ m / b ^ t) (hgen : GenHyp (m / b ^ t) b) :
+    sc (LP b δ c0 F m r) =
+      genGW b (m / b ^ t) (by omega) δ F (r / b ^ t) + t * accP b δ c0 F
+
+theorem PPSpec.sc_gen_necessity (b m0 : ℕ)
+    (hb : 2 ≤ b) (hm0 : 0 < m0) (hbn0 : ¬ b ∣ m0)
+    (hnotgen : ¬ Nat.Coprime (m0 / Nat.gcd m0 b) b) :
+    sc (LP b (digitSumDelta b) ⟨0, by omega⟩ {⟨0, by omega⟩} m0 0) <
+      genGW b m0 (by omega) (digitSumDelta b) {⟨0, by omega⟩} 0
+```
+
+Here $\sigma$ is finite in the first three theorems, and `PPSpec.digitSumDelta b` lets digit $d$ act on `Fin (b - 1)` as the $d$-th power of `finRotate (b - 1)`, so the presenter with initial state 0 and accepting set $\{0\}$ recognizes the numbers whose base-$b$ digit sum is divisible by $b - 1$.
+
+**What the four theorems say together.**
+
+- Sufficiency (`sc_gen_window`, `sc_gen_window_mul`): if $B_b(m_0) \mid b$, then $\mathrm{sc}_b(mX + r) = \mathrm{GW} + t\,\mathrm{acc}(X)$ for every nonempty $X$ given by a minimal permutation presenter with digit 0 acting as the identity, and every $0 \le r < m$. Nonminimal presenters must first be minimized and unreachable states removed; the empty language is covered by `sc_gen_empty`.
+- Necessity (`sc_gen_necessity`) is existential: if $B_b(m_0) \nmid b$, the digit-sum presenter at residue 0 has $\mathrm{sc}_b(m_0 X) < \mathrm{GW}$, so the window count overcounts. The Lean statement is for $m = m_0$ ($t = 0$). For general $m = m_0 b^t$ the paper adds the common term $t\,\mathrm{acc}(X)$ to both sides through the base-multiplier law; that step is not a separate Lean theorem. The theorem does not say that the formula fails for every presenter or every residue. For $b = 2$ its hypotheses cannot hold together ($b \nmid m_0$ forces $m_0$ odd, so $B_2(m_0) = 1$), and the Lean proof disposes of that case by contradiction.
+- Hence, for fixed $b \ge 2$ and $m_0 \ge 1$ with $b \nmid m_0$: if $B_b(m_0) \mid b$ the window formula holds for every such presenter and residue, and if $B_b(m_0) \nmid b$ it fails for at least one presenter and residue (the digit-sum presenter at residue 0). The paper's exact count in the remaining case (a bounded-depth truncation of the layers) is proved on paper only and is not part of this formalization.
+
+For $b = q^p$ and $m_0 = k q^s$ with $\gcd(k, q) = 1$ and $1 \le s < p$, the hypothesis holds with $K_1 = k$ and $Q_1 = q^{p-s}$, the parameters of the previous section.
+
+**How the proof works.** The coordinate coding of the previous section carries over with $K_1$ layers. A residue $c < m_0$ is written $c = \alpha K_1 + \beta$, and one digit step sends layer $\beta$ to quotient $\alpha Q_1 + g_\beta(d)$ with a remainder that depends only on $(\beta, d)$ (`PPSpec.gen_step_layer`; this needs no hypothesis). Distinct layers have distinct left quotients for nonempty languages (`PPSpec.gen_coordLang_ne_of_layer_ne`); this is where the hypothesis enters, as `Nat.Coprime (K1 m0 b) b`, and inside a layer two coordinates have the same left quotient exactly when their labels agree (`PPSpec.gen_coordLang_eq_iff_label`, using minimality). Counting labels per layer gives `genGW` (`PPSpec.gen_card_range_layerKey_eq_sum`). For necessity, `Proofs/PPGen_Nec.lean` picks a prime $p \mid b$ with $v_p(m_0) > v_p(b)$, builds two coordinates $(0, t_1)$ and $(u K_0, t_2)$ in different layers ($K_0 = m_0 / B_b(m_0)$, $u = B_b(m_0) / \gcd(B_b(m_0), b^2)$) whose left quotients coincide for the digit-sum presenter, avoiding a finite forbidden set of states for words of length at most 1, and concludes that the number of left quotients is strictly smaller than the number of layer labels. `Proofs/PPGen_Sanity.lean` checks the hypothesis and window lengths at small parameters ($b = 6$, $m_0 = 4$ fails it; $b = 36$, $m_0 \in \{12, 18\}$ satisfies it).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -919,6 +966,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/GroupSC_*.lean` (13 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
 - `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
 - `Proofs/LU2109_*.lean` (five modules) and `Proofs/PP_*.lean` (seven modules, including `PP_Sanity`) were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (1751 to 3261 jobs for the LU2109 modules, 6387 to 6417 jobs for the PP modules, the larger counts being the already built `EJC_28_3_P12` and `PermSC` dependencies).
+- `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -941,6 +989,7 @@ lake build Proofs.Check.GroupSC
 lake build Proofs.Check.PermSC
 lake build Proofs.Check.LU2109
 lake build Proofs.Check.PP
+lake build Proofs.Check.PPGen
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
