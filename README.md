@@ -420,7 +420,7 @@ theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
 theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 ```
 
-`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 we have no closed formula. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 we have no closed formula; the subsection on the zero digit below gives the exact increment when m is multiplied by b. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
 
 ### Prime-power bases with p ∤ z
 
@@ -481,6 +481,38 @@ theorem EJC28P12.M5_reduce (q p v c M R k r : ℕ)
 - A suffix of length ℓ < z can only be accepted if its value is r mod b^ℓ. Let P_ℓ(n) say that this suffix is accepted. If α is the least ℓ < z with P_ℓ(n), every suffix of length ≥ α is decided by α alone.
 - So the classes are "least α < z with P_α" (z classes) and otherwise the pair (n mod k, χ(⌊n/k⌋)) (kM classes): at most Mk + z quotients.
 - For the lower bound, each class gets a representative, built with a counting argument (fewer than b^s numbers below b^s are excluded). Classes α are separated by the padded last α digits of r. Pairs are separated by a long suffix landing on m·d + r with a prescribed χ(d); gcd(k, b) = 1 forces equal n mod k.
+
+### The zero digit: multiplying m by the base
+
+For c = 0 the multiplication law M2 fails: multiplying m by the base adds 1 or 2 to the state complexity. `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` prove the exact criterion (Theorem `thm:zero`, the zero-digit criterion of the long paper).
+
+Let b ≥ 2, M ≥ 2, 0 ≤ R < M, m ≥ 1, r < m, d₀ < b and r' = br + d₀. Put T = mX + r and T' = mb·X + r', where X = X_{b,0,M,R} and χ(n) is the number of zero digits of rep_b(n) modulo M (rep_b(0) is empty). For a prefix value N let π_m(N) = (N mod m, [N < m], χ(⌊N/m⌋)), and let C_T(N) be the set of triples π_m(N') over all prefix values N' with the same left quotient as N in T. Then δ = sc_b(T') − sc_b(T) is 1 or 2, and for every y₁ ≥ 1 with χ(y₁) = R:
+
+δ = 2 ⟺ R = 0, r' < m, C_T(r') ≠ C_T(r' + mb·y₁) and |C_T(r')| ≥ 2.
+
+`M6_y1` shows that y₁ = b^R qualifies, so the quantifier is not vacuous. |C_T(r')| counts triples, not integers. δ is written as sc T' = sc T + 1 or + 2 to avoid truncated subtraction.
+
+```lean
+def EJC28P12.piZ (b M k N : ℕ) : ℕ × Bool × ℕ :=
+  (N % k, decide (N < k), chi b 0 M (N / k))
+def EJC28P12.clsZ (b M R m r N : ℕ) : Set (ℕ × Bool × ℕ) :=
+  {τ | ∃ N', piZ b M m N' = τ ∧ qT b 0 M R m r N' = qT b 0 M R m r N}
+theorem EJC28P12.M6_y1 (b M R : ℕ) (hb : 2 ≤ b) (hR : R < M) :
+    0 < b ^ R ∧ chi b 0 M (b ^ R) = R
+theorem EJC28P12.M6 (b M R m r d0 : ℕ) (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R < M)
+    (hm : 0 < m) (hr : r < m) (hd0 : d0 < b) :
+    (sc (L b 0 M R (m * b) (b * r + d0)) = sc (L b 0 M R m r) + 1 ∨
+      sc (L b 0 M R (m * b) (b * r + d0)) = sc (L b 0 M R m r) + 2) ∧
+    ∀ y1 : ℕ, 0 < y1 → chi b 0 M y1 = R →
+      (sc (L b 0 M R (m * b) (b * r + d0)) = sc (L b 0 M R m r) + 2 ↔
+        R = 0 ∧ b * r + d0 < m ∧
+        clsZ b M R m r (b * r + d0) ≠ clsZ b M R m r (b * r + d0 + m * b * y1) ∧
+        2 ≤ Nat.card (clsZ b M R m r (b * r + d0)))
+```
+
+`qT b 0 M R m r N` is the left quotient of T at prefix value N, and `L`, `sc` and `chi` are the definitions used for M2.
+
+**How the proof works.** The triple π_m(N) determines the left quotient of N in T, and π_m(N) lies in C_T(N), so every class C_T(N) is a nonempty set of triples. The left quotients of T' at N are the pairs (quotient of T at N, whether N ∈ T'). So δ is the number of T-classes that are split, that is, contain both members and nonmembers of T'. Every member of T' has the triple of r' + mb·y₁, except r' itself when R = 0 and r' < m. The class of r' + mb·y₁ is always split: a nonmember with the same triple exists (`exists_witness`). So δ ∈ {1, 2}, and δ = 2 exactly when the class of r' is a second class that is also split. Suppose R = 0, r' < m and C_T(r') ≠ C_T(r' + mb·y₁). If |C_T(r')| = 1, every prefix value in that class has the triple (r', 1, 0), so it equals r' (`eq_of_card_clsZ_one`), and r' is a member. If |C_T(r')| ≥ 2, the class contains a prefix value N₁ with π_m(N₁) ≠ π_m(r'); N₁ is not r' and is not in the class of r' + mb·y₁, so it is a nonmember (`mem_cls_cases`).
 
 ### Group-valued digit sums
 
@@ -1009,6 +1041,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
+- `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M6<a|b|c>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6379, 6381 and 6383 jobs, and 6385 jobs for `Proofs.Check.EJC_28_3_P12_Long_M6`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1037,6 +1070,7 @@ lake build Proofs.Check.JIS_14_8_4
 lake build Proofs.Check.JIS_13_9_1
 lake build Proofs.Check.EJC_28_3_P12
 lake build Proofs.Check.EJC_28_3_P12_Long
+lake build Proofs.Check.EJC_28_3_P12_Long_M6
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
