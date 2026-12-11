@@ -420,7 +420,7 @@ theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
 theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 ```
 
-`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 and 4 (computed by DFA minimization, not formalized). For c = 0 we have no closed formula; the subsection on the zero digit below gives the exact increment when m is multiplied by b. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 (now a special case of `sc_X_zero_digit` below, with b = 2, M = 2, R = 0) and 4 (a special case of `M3` below, with q = 2, c = 1, M = 2, R = 0, k = 1, r = 0). For c = 0 the subsections on the zero digit below give the exact increment when m is multiplied by b, and, for m a power of the base, a closed formula. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
 
 ### Prime-power bases with p ∤ z
 
@@ -513,6 +513,36 @@ theorem EJC28P12.M6 (b M R m r d0 : ℕ) (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R <
 `qT b 0 M R m r N` is the left quotient of T at prefix value N, and `L`, `sc` and `chi` are the definitions used for M2.
 
 **How the proof works.** The triple π_m(N) determines the left quotient of N in T, and π_m(N) lies in C_T(N), so every class C_T(N) is a nonempty set of triples. The left quotients of T' at N are the pairs (quotient of T at N, whether N ∈ T'). So δ is the number of T-classes that are split, that is, contain both members and nonmembers of T'. Every member of T' has the triple of r' + mb·y₁, except r' itself when R = 0 and r' < m. The class of r' + mb·y₁ is always split: a nonmember with the same triple exists (`exists_witness`). So δ ∈ {1, 2}, and δ = 2 exactly when the class of r' is a second class that is also split. Suppose R = 0, r' < m and C_T(r') ≠ C_T(r' + mb·y₁). If |C_T(r')| = 1, every prefix value in that class has the triple (r', 1, 0), so it equals r' (`eq_of_card_clsZ_one`), and r' is a member. If |C_T(r')| ≥ 2, the class contains a prefix value N₁ with π_m(N₁) ≠ π_m(r'); N₁ is not r' and is not in the class of r' + mb·y₁, so it is a nonmember (`mem_cls_cases`).
+
+### The zero digit at m = b^j: a closed formula
+
+For m = b^j the criterion above becomes a closed formula. `Proofs/EJC_28_3_P12_Long_M7a.lean` proves the case j = 0, `Proofs/EJC_28_3_P12_Long_M7b.lean` proves Theorem A, and `Proofs/EJC_28_3_P12_Long_M7.lean` states the three theorems and proves Theorem B by induction on j. Let len_b(n) be `(Nat.digits b n).length`. Throughout, b ≥ 2 and M ≥ 2; Theorem A fixes R = 0, and the other two theorems assume R < M.
+
+- `sc_X_zero_digit` (the case j = 0): sc_b(X_{b,0,M,R}) = M + 1.
+- Theorem A (`delta_pow`): for R = 0, m = b^j with j ≥ 1, r < b^j, d₀ < b and br + d₀ < b^j, one multiplication by b adds 2 when 0 < br + d₀ and (j − len_b(br + d₀)) % M ≠ M − 1, and adds 1 otherwise.
+- Theorem B (`sc_pow_zero_digit`): sc_b(b^j X_{b,0,M,R} + r) = M + 1 + j + [R = 0]·len_b(r)·[M ∤ (j − len_b(r))], for r < b^j, written with an `if` in Lean. The extra term is 0 when R ≠ 0, when r = 0, and when M ∣ (j − len_b(r)).
+
+```lean
+theorem EJC28P12.sc_X_zero_digit (b M R : ℕ) (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R < M) :
+    sc (L b 0 M R 1 0) = M + 1
+theorem EJC28P12.delta_pow (b M j r d0 : ℕ)
+    (hb : 2 ≤ b) (hM : 2 ≤ M) (hj : 0 < j)
+    (hr : r < b ^ j) (hd0 : d0 < b) (hrp : b * r + d0 < b ^ j) :
+    sc (L b 0 M 0 (b ^ j * b) (b * r + d0)) =
+      sc (L b 0 M 0 (b ^ j) r) +
+        (if 0 < b * r + d0 ∧ (j - (Nat.digits b (b * r + d0)).length) % M ≠ M - 1
+          then 2 else 1)
+theorem EJC28P12.sc_pow_zero_digit (b M R j r : ℕ)
+    (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R < M) (hr : r < b ^ j) :
+    sc (L b 0 M R (b ^ j) r) =
+      M + 1 + j +
+        (if R = 0 ∧ ¬ M ∣ (j - (Nat.digits b r).length)
+          then (Nat.digits b r).length else 0)
+```
+
+The truncated subtraction `j - len_b(...)` does not truncate under the hypotheses: len_b(n) ≤ j when n < b^j. Theorem `thm:zero` of the long paper is the general criterion `EJC28P12.M6` above; this subsection specializes it to m = b^j.
+
+**How the proof works.** For j = 0, the left quotient at a prefix value N ≥ 1 is determined by the zero count of N modulo M, giving at most M quotients there plus the quotient at 0; the M + 1 prefix values 0, 1, b, …, b^{M−1} are pairwise separated (by a suffix 0^k for a suitable k, and by 0^k·1 for a suitable k against the quotient at 0). For Theorem A the criterion of thm:zero is evaluated on the power family: with y₁ = 1 (so χ(y₁) = 0 = R), when 1 ≤ r' < m, the class of r' = br + d₀ equals the class of r' + mb exactly when 1 + j − len_b(r') ≡ 0 (mod M), and the class of r' contains at least two triples; when r' = 0, the class of r' contains only one triple, so the increment is 1. Theorem B follows by induction on j along the chain r_0 = 0, r_i = b·r_{i−1} + d_i, where d_1⋯d_j is the j-digit zero-padded expansion of r: the base case is j = 0, a step adds 1 by `M6` when R ≠ 0 or r_i ≥ b^{i−1}, adds 1 when r_i = 0 by the singleton-class argument, and is given by Theorem A when R = 0 and 1 ≤ r_i < b^{i−1}. If R = 0, r ≥ 1 and p is the position of the first nonzero digit, the steps adding 2 are exactly i = p, …, j when p ≥ 2 and M ∤ (p − 1), and j − p + 1 = len_b(r), p − 1 = j − len_b(r).
 
 ### Group-valued digit sums
 
@@ -1088,6 +1118,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
 - `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M6<a|b|c>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6379, 6381 and 6383 jobs, and 6385 jobs for `Proofs.Check.EJC_28_3_P12_Long_M6`).
+- `Proofs/EJC_28_3_P12_Long_M7a.lean`, `M7b.lean` and `M7.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M7a`, `M7b` and `M7` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6385, 6387 and 6389 jobs, and 6391 jobs for `Proofs.Check.EJC_28_3_P12_Long_M7`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1118,6 +1149,7 @@ lake build Proofs.Check.JIS_13_9_1
 lake build Proofs.Check.EJC_28_3_P12
 lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.EJC_28_3_P12_Long_M6
+lake build Proofs.Check.EJC_28_3_P12_Long_M7
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
