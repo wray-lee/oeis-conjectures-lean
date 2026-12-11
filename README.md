@@ -420,7 +420,7 @@ theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
 theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 ```
 
-`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 (now a special case of `sc_X_zero_digit` below, with b = 2, M = 2, R = 0) and 4 (a special case of `M3` below, with q = 2, c = 1, M = 2, R = 0, k = 1, r = 0). For c = 0 the subsections on the zero digit below give the exact increment when m is multiplied by b, and, for m a power of the base, a closed formula. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 (now a special case of `sc_X_zero_digit` below, with b = 2, M = 2, R = 0) and 4 (a special case of `M3` below, with q = 2, c = 1, M = 2, R = 0, k = 1, r = 0). For c = 0 the subsections on the zero digit below give the exact increment when m is multiplied by b, and a closed formula for every m = k·b^z with gcd(k, b) = 1, in particular for powers of the base. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
 
 ### Prime-power bases with p ∤ z
 
@@ -543,6 +543,50 @@ theorem EJC28P12.sc_pow_zero_digit (b M R j r : ℕ)
 The truncated subtraction `j - len_b(...)` does not truncate under the hypotheses: len_b(n) ≤ j when n < b^j. Theorem `thm:zero` of the long paper is the general criterion `EJC28P12.M6` above; this subsection specializes it to m = b^j.
 
 **How the proof works.** For j = 0, the left quotient at a prefix value N ≥ 1 is determined by the zero count of N modulo M, giving at most M quotients there plus the quotient at 0; the M + 1 prefix values 0, 1, b, …, b^{M−1} are pairwise separated (by a suffix 0^k for a suitable k, and by 0^k·1 for a suitable k against the quotient at 0). For Theorem A the criterion of thm:zero is evaluated on the power family: with y₁ = 1 (so χ(y₁) = 0 = R), when 1 ≤ r' < m, the class of r' = br + d₀ equals the class of r' + mb exactly when 1 + j − len_b(r') ≡ 0 (mod M), and the class of r' contains at least two triples; when r' = 0, the class of r' contains only one triple, so the increment is 1. Theorem B follows by induction on j along the chain r_0 = 0, r_i = b·r_{i−1} + d_i, where d_1⋯d_j is the j-digit zero-padded expansion of r: the base case is j = 0, a step adds 1 by `M6` when R ≠ 0 or r_i ≥ b^{i−1}, adds 1 when r_i = 0 by the singleton-class argument, and is given by Theorem A when R = 0 and 1 ≤ r_i < b^{i−1}. If R = 0, r ≥ 1 and p is the position of the first nonzero digit, the steps adding 2 are exactly i = p, …, j when p ≥ 2 and M ∤ (p − 1), and j − p + 1 = len_b(r), p − 1 = j − len_b(r).
+
+### The zero digit at m = k·b^j with gcd(k, b) = 1
+
+Write m = k·b^j, where b^j is the largest power of b dividing m, so that b ∤ k. When moreover gcd(k, b) = 1 (automatic when b is prime, a real restriction otherwise), the criterion above becomes a closed formula for c = 0, of which `sc_pow_zero_digit` is the case k = 1. `Proofs/EJC_28_3_P12_GenM_Defs.lean` fixes the definitions and `Proofs/EJC_28_3_P12_GenM_Main.lean` proves the formula. Throughout, b ≥ 2, M ≥ 2, 0 ≤ R < M, k ≥ 1, gcd(k, b) = 1, r < k·b^j, and len_b(n) = `(Nat.digits b n).length`.
+
+For s ≥ 1, e_k(s) is the unique integer with k·b^{e_k(s)−1} ≤ s < k·b^{e_k(s)}; it is positive when s ≥ k and at most 0 when 1 ≤ s < k. A nonzero proper prefix of k is a number ⌊k/b^t⌋ with 1 ≤ t < len_b(k). Equivalently, 1 ≤ s < k is a nonzero proper prefix exactly when (s+1)·b^{t_0} > k, where t_0 = −e_k(s) ≥ 0. This equivalence needs gcd(k, b) = 1 (for b = 2, k = 2, s = 1 the two descriptions differ), and the proof uses gcd(k, b) = 1 in other places as well. Put s_d = ⌊r/b^d⌋, put d_min = j when R ≠ 0 and d_min = 0 when R = 0, and let Φ_R(d, s) be the condition (d − j) + e_k(s) ≡ R (mod M) when R ≠ 0, and j − d − e_k(s) ≢ 0 (mod M) when R = 0.
+
+- `sc_general_zero_digit` (theorem G): sc_b((k·b^j)X_{b,0,M,R} + r) = kM + len_b(m) + #{d : d_min ≤ d ≤ len_b(m) − 1, s_d ≥ 1, s_d is not a nonzero proper prefix of k, Φ_R(d, s_d)}.
+
+The extra term is `extraG b M R k j r`, and the range d ≤ len_b(m) − 1 is `d < lm` with `lm = (Nat.digits b (k * b ^ j)).length`.
+
+```lean
+def EJC28P12.eK (b k s : ℕ) : ℤ :=
+  if s = 0 then 0
+  else if k ≤ s then (eKHigh b k s : ℤ)
+  else -(eKLow b k s : ℤ)
+def EJC28P12.isProperPrefix (b k s : ℕ) : Bool :=
+  decide (1 ≤ s) && decide (s < k) &&
+    decide (k < (s + 1) * b ^ eKLow b k s)
+def EJC28P12.phiCondG (b M R k j d s : ℕ) : Bool :=
+  if R = 0 then
+    decide (((j : ℤ) - (d : ℤ) - eK b k s) % (M : ℤ) ≠ 0)
+  else
+    decide (((d : ℤ) - (j : ℤ) + eK b k s) % (M : ℤ) = (R : ℤ))
+def EJC28P12.extraG (b M R k j r : ℕ) : ℕ :=
+  let lm := (Nat.digits b (k * b ^ j)).length
+  let dmin := if R = 0 then 0 else j
+  ((List.range lm).filter (fun d =>
+    decide (dmin ≤ d) &&
+    decide (1 ≤ r / b ^ d) &&
+    (!isProperPrefix b k (r / b ^ d)) &&
+    phiCondG b M R k j d (r / b ^ d))).length
+theorem EJC28P12.sc_general_zero_digit (b M R k j r : ℕ)
+    (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R < M) (hk : 0 < k)
+    (hkb : Nat.Coprime k b) (hr : r < k * b ^ j) :
+    sc (L b 0 M R (k * b ^ j) r) =
+      k * M + (Nat.digits b (k * b ^ j)).length + extraG b M R k j r
+```
+
+The 11 modules split the proof as follows. `Defs` fixes the four definitions above. `Bridge` proves the arithmetic part: the specification of `eK`, the equivalence of the two characterizations of nonzero proper prefixes, the aligned block lemma and the reachability lemma. `BpBridge` exposes the `bp_`-prefixed interface and proves the four lemmas that `Bridge` does not cover. `Recur` proves how `extraG` changes when j grows by one. `G2Aux` and `G2Aux2` supply the base-block ingredients: membership formulas for main and transient triples, hit intervals, the aligned block inside a hit interval, and the separating suffixes. `Base1` proves that the kM main triples give kM distinct quotients, and `G4Aux` proves that the failed transients are counted by L + E0. `Base2` assembles the base block, `Chain` proves the multiply-by-base steps, and `Main` assembles theorem G by induction on j.
+
+For k = 1 the formula reduces to `sc_pow_zero_digit` of the previous subsection: len_b(1) = 1, the interval [1, k − 1] is empty, there is no nonzero proper prefix, and e_1(s) = len_b(s). The case gcd(k, b) > 1 is not covered by theorem G. The base term itself fails there: for b = 4, M = 2, R = 0, m = 6 (k = 6) and r = 0 the exact value is 10, while kM + len_b(m) is 14.
+
+**How the proof works.** For j = 0 the modulus is m = k and the remainder is a0 = r < k; write T(k, a0) = k·X_{b,0,M,R} + a0. The triple of a prefix value N is π_k(N) = (N mod k, [N < k], χ(⌊N/k⌋)); the reachable triples are the kM main triples (res, False, x) and the k transient triples (res, True, 0). The kM main triples are pairwise separated (`bp_main_qT_injective`): b^ℓ is invertible modulo k, so one suffix separates two different residues, and the aligned block lemma produces, inside any long enough interval, a block in which the zero count takes M consecutive values, which separates different x. A transient either merges with a main triple of the same residue (`b2_merge`) or fails, and a failed transient forms a class of its own (`b2_fail_singleton`). The failed residues are 0, the L − 1 nonzero proper prefixes of k (L = len_b(k)), and the residues ⌊a0/b^ℓ⌋ that are blocked at a short layer ℓ; distinct blocking layers give distinct residues, so there are L + E0 failed transients, where E0 = `extraG b M R k 0 a0` counts the blocking layers (`G4_fail_card`). Hence sc(T(k, a0)) = kM + L + E0 (`bp_base_sc`). For j ≥ 1 the proof multiplies the modulus by b one step at a time and uses `M6`. When R ≠ 0 every step adds 1 (`bp_sc_step_ne`) and `extraG` does not change (`bp_extraG_succ_ne`). When R = 0 the step from k·b^j to k·b^{j+1}, with new remainder r and previous remainder ⌊r/b⌋, adds 2 exactly when r ≥ 1, r is not a nonzero proper prefix of k, and (j + 1) − e_k(r) ≢ 0 (mod M) (`bp_sc_step_zero`); this is the new d = 0 term of `extraG` (`bp_extraG_succ_zero`). Behind `bp_sc_step_zero` is a case analysis on r with m0 = k·b^j: r ≥ m0 gives 1 by `M6`; r = 0 gives 1 because its class is a singleton (`bp_not_two_le_card_clsZ_zero_genm`); a nonzero proper prefix gives 1 for the same reason (`bp_not_two_le_card_clsZ_properPrefix_genm`); otherwise r has a tier s with (r + 1)·b^s ≤ m0 ≤ r·b^{s+1}, its class contains at least two triples (`bp_two_le_card_clsZ_tier_genm`), it equals the class of r + m0·b exactly when s ≡ M − 1 (mod M) (`bp_qT_eq_iff_tier_genm`), and s = j − e_k(r) (`bp_tier_eq`).
 
 ### Group-valued digit sums
 
@@ -1119,6 +1163,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
 - `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M6<a|b|c>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6379, 6381 and 6383 jobs, and 6385 jobs for `Proofs.Check.EJC_28_3_P12_Long_M6`).
 - `Proofs/EJC_28_3_P12_Long_M7a.lean`, `M7b.lean` and `M7.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M7a`, `M7b` and `M7` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6385, 6387 and 6389 jobs, and 6391 jobs for `Proofs.Check.EJC_28_3_P12_Long_M7`).
+- `Proofs/EJC_28_3_P12_GenM_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `BpBridge`, `Recur`, `G2Aux`, `G2Aux2`, `Base1`, `G4Aux`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_GenM_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6411 jobs, and 6413 jobs for `Proofs.Check.EJC_28_3_P12_GenM`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1150,6 +1195,7 @@ lake build Proofs.Check.EJC_28_3_P12
 lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.EJC_28_3_P12_Long_M6
 lake build Proofs.Check.EJC_28_3_P12_Long_M7
+lake build Proofs.Check.EJC_28_3_P12_GenM
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
