@@ -33,7 +33,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1 |
+| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1. For c ≠ 0, gcd(k, b) > 1 and B_b(k) ∣ b at m = k·b^j (b ∤ k) the value is M(K0 + |D|) + ε' + j with K0 = k / B_b(k) (B_b(k) the b-part of k), D and ε' explicit below |
 
 **Communications in Mathematics:**
 
@@ -665,6 +665,53 @@ For b = 4, M = 2, R = 0 and m = 6 (k = 6, j = 0) theorem H gives 10 for every r 
 
 **How the proof works.** For j = 0 the modulus is m = k and the remainder is a0 = r < k; write T(k, a0) = k·X_{b,0,M,R} + a0. The triples are as in the previous subsection: kM main triples (res, False, x) and k transient triples (res, True, 0), all reachable. Theorem G separated two residues with one suffix because b^ℓ is invertible modulo k; here gcd(k, b) > 1 and that argument is not available. Instead write res = α·K0 + β with 0 ≤ β < K0, and put u1 = b / B. Two main triples lie in the same class exactly when they have the same β, the same window W_β(α, x) = (x + padz(α·u1 + g) mod M)_{g ∈ I_β}, and the same accept bit (`nc_window_eq_iff_qT_eq_main`). Here I_β is the set of values ⌊(β·b + d) / k⌋ for digits d < b, and padz(q) = z(q) + 1 − len_b(q), where z(q) is the number of zero digits of q in base b. For L ≥ 2, counting windows layer by layer gives M(K0 + 1) + E_β main classes, where a0 = α0·K0 + β0, β* = ⌊(K0 − 1) / u1⌋ and E_β = [β0 ≠ β*] + [β0 = β* and α0 ≥ 1 and B ≥ 3] (`nc_main_count` is the lower bound). A transient either merges with a main triple or fails, and a failed transient forms a class of its own. `nc_fail_set_iff` characterizes the failed residues: 0, the proper prefixes ⌊k / b^t⌋ with 2 ≤ t < L, the residues ⌊a0 / b^ℓ⌋ of the layers ℓ counted by E_R(a0) (only ℓ ≥ 1 when R ≠ 0), and, when R = 0, the prefix c if a0 = c or (B = 2 and a0 = c + K0). `nc_fail_card` counts them. The number of classes is the number of main classes plus the number of failed transients. For R = 0 a case analysis on β0 that relates E_β to the terms for c (`nc_Ebeta_complement`), and for R ≠ 0 a separate case analysis (`f2_Rne_settle`), turn this sum into baseH(a0) (`nc_base_sc`). The case L = 1 has its own counts (`nc_main_count_L1`, `nc_fail_L1`). For j ≥ 1 the proof multiplies the modulus by b one step at a time and uses `M6`. When R ≠ 0 every step adds 1 (`nc_sc_step_ne`). When R = 0 the step i, from m0 = k·b^{i−1} to k·b^i with new remainder r_i, adds 1 + ε_i (`nc_sc_step_zero`). The cases are: r_i ≥ m0 gives 1 by `M6`; r_i = 0 gives 1 because its class is a singleton; a proper prefix ⌊k / b^t⌋ with t ≥ 2 gives 1; the prefix c (t = 1) gives 2; and if r_i has a tier s at m0, its class contains at least two triples and equals the class of r_i + m0·b exactly when s ≡ M − 1 (mod M). `nc_scH_succ_ne` and `nc_scH_succ_zero` in `Recur` show that `scH` grows by the same amounts.
 
+### Nonzero digit at m = k·b^j with gcd(k, b) > 1 and B_b(k) ∣ b
+
+Write m = k·b^j with b ∤ k, as in the previous subsections. Theorem G covers c = 0 with gcd(k, b) = 1. The previous subsection covers c = 0 with gcd(k, b) > 1 and B_b(k) ∣ b. This subsection covers a nonzero digit c with gcd(k, b) > 1 and B_b(k) ∣ b, where B_b(k) = ∏_{p ∣ b} p^{v_p(k)} is the b-part of k. For example b = 6, k = 10 gives B_6(10) = 2, which divides 6. `Proofs/EJC_28_3_P12_NcI_Defs.lean` fixes the definitions and `Proofs/EJC_28_3_P12_NcI_Main.lean` proves the formula. Throughout, b ≥ 2, 1 ≤ c ≤ b − 1, M ≥ 2, 0 ≤ R < M, k ≥ 1, b ∤ k, gcd(k, b) > 1, B_b(k) ∣ b and r < k·b^j.
+
+Put B = B_b(k), K0 = k / B, Q1 = b / B and a0 = ⌊r / b^j⌋. Since B ∣ b and K0 is what remains of k after removing the b-part, gcd(K0, b) = 1 and gcd(K0, Q1) = 1; also Q1 ≥ 2 because b ∤ k. Write c = c1·Q1 + c0 with 0 ≤ c0 < Q1 and 0 ≤ c1 < B. For β < K0 put g_β(d) = ⌊(βb + d) / k⌋ for 0 ≤ d < b, and let D = {β < K0 : g_β is nonconstant and takes the value c0} (`dSetI b c k`). Write a0 = αr·K0 + βr with 0 ≤ αr < B and 0 ≤ βr < K0. The correction term ε' (`epsI b c k a0`) is 1 when βr ∉ D, or when αr ≠ c1 and B ≥ 3, and 0 otherwise. The case B_b(k) ∤ b is not covered.
+
+- `sc_nc_aligned_digit` (theorem I): sc_b((k·b^j)X_{b,c,M,R} + r) = M(K0 + |D|) + ε' + j, with no dependence on R.
+
+In Lean the right-hand side is `scI b c M k j r`.
+
+```lean
+def EJC28P12.dSetI (b c k : ℕ) : Finset ℕ :=
+  let B := bPart b k
+  let K0 := k / B
+  let Q1 := b / B
+  let c0 := c % Q1
+  (Finset.range K0).filter fun beta =>
+    (beta * b) / k ≤ c0 ∧ c0 ≤ (beta * b + b - 1) / k ∧
+      (beta * b) / k < (beta * b + b - 1) / k
+
+def EJC28P12.epsI (b c k a0 : ℕ) : ℕ :=
+  let B := bPart b k
+  let K0 := k / B
+  let Q1 := b / B
+  let c1 := c / Q1
+  let ar := a0 / K0
+  let br := a0 % K0
+  if br ∉ dSetI b c k ∨ (ar ≠ c1 ∧ 3 ≤ B) then 1 else 0
+
+def EJC28P12.scI (b c M k j r : ℕ) : ℕ :=
+  let B := bPart b k
+  let K0 := k / B
+  let a0 := r / b ^ j
+  M * (K0 + (dSetI b c k).card) + epsI b c k a0 + j
+theorem EJC28P12.sc_nc_aligned_digit (b c M R k j r : ℕ)
+    (hb : 2 ≤ b) (hc0 : 0 < c) (hc : c < b) (hM : 2 ≤ M) (hR : R < M)
+    (hk : 0 < k) (hbk : ¬ b ∣ k) (hgcd : 1 < Nat.gcd k b)
+    (hB : bPart b k ∣ b) (hr : r < k * b ^ j) :
+    sc (L b c M R (k * b ^ j) r) = scI b c M k j r
+```
+
+`bPart` is from the previous subsection. `D` is as above, `ε'` is the correction term, and `scI` is the right-hand side of the formula.
+
+The 5 modules split the proof as follows. `Defs` fixes `dSetI`, `epsI` and `scI`. `Bridge` introduces the digit-counting presenter `δI` on `ZMod M` and proves that it meets the hypotheses of `sc_gen_window_mul`: `δI_zero`, `minimal_δI`, nonemptiness of the counted set, `accP = 1`, and `GenHyp` from `B_b(k) ∣ b` (`L_eq_LP_δI` rewrites `L` in terms of `δI`). `CountAux` gives the window endpoints (`genWindowL_eq`, `genWindowU_eq`), the one-digit form of the window function (`psi_eq_add_aux`, `genPsi_eq_psiFun`), and the layer counts (`nbeta_nonacc_aux` for non-accepting layers, `acc_total_card` for the accepting layer). `Count` states the layer counts (`nbeta_nonacc`, and `nbeta_acc_rest` and `nbeta_acc_D_ge3` for the accepting layer, both from `acc_total_card`) and assembles `count_genGW` from `nbeta_nonacc_aux` and `acc_total_card`. `Main` assembles theorem I from `sc_gen_window_mul` with t = j and `count_genGW`.
+
+**How the proof works.** For j = 0 write a0 = r < k. The digit-counting presenter `δI` is a translation on `ZMod M`: reading a digit d adds 1 when d = c and 0 otherwise, so `δI 0 = 1` when c ≠ 0. `Bridge` checks reachability and separation of states directly: every state t is reached from 0 by a word in which the digit c occurs t times (`reachable_δI`), and two states t ≠ t' are separated because they have different behaviour (`beh_δI_injective`), which gives minimality (`minimal_δI`). With `A1 = gcd(k, b)` one has A1 = B, K1 = k / A1 = K0 and Q1 = b / B when B ∣ b, and `gcd(K0, b) = 1`, which is `GenHyp`; `sc_gen_window_mul` then applies with t = 0. In one digit the window function at layer β evaluates to t + [α = c1]·[g = c0] on its window. Counting distinct window labels layer by layer: a layer β ∉ D contributes M labels and a layer β ∈ D contributes 2M labels (`nbeta_nonacc` and the accepting-layer counts in `Count` and `CountAux`). The accepting layer βr contributes one extra label exactly under the condition defining ε': always when βr ∉ D, and when βr ∈ D only when αr ≠ c1 and B ≥ 3, that is when α has a third value besides c1 and αr (`nbeta_acc_rest`, `nbeta_acc_D_ge3`). Summing over β < K0 gives M(K0 + |D|) + ε' (`count_genGW`). For general j, `Main` applies `sc_gen_window_mul` with t = j and `accP = 1` directly at m = k·b^j, and `count_genGW` at a0 = ⌊r / b^j⌋ gives M(K0 + |D|) + ε' + j.
+
 ### Group-valued digit sums
 
 `Proofs/GroupSC_*.lean` (13 modules, and `GroupSC_Joint` for the joint count) replace the digit count by a sum of weights in a finite abelian group. Let `G` be a finite `AddCommGroup`, `b ≥ 2`, `φ : ℕ → G` with `φ 0 = 0`, and `S ⊆ G`. Put `Φ(n) = Σ_{d ∈ rep_b(n)} φ(d)`, `H = ⟨φ(A_b)⟩`, `U = S ∩ H`, `K = {h ∈ H : U + h = U}`, `γ = [H : K]` and `t = |U| / |K|`. In Lean these are `GroupSC.Hgen`, `GroupSC.Utar`, `GroupSC.Kstab`, `GroupSC.cIdx` (for `γ`) and `GroupSC.tCnt`, and the language is `GroupSC.LG b φ S m r = {w | ∃ n, Φ(n) ∈ S ∧ val b w = m * n + r}` with the same `sc` as above. The condition `φ 0 = 0` is the analogue of the condition `c ≠ 0` on the counted digit `c`.
@@ -1242,6 +1289,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12_Long_M7a.lean`, `M7b.lean` and `M7.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M7a`, `M7b` and `M7` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6385, 6387 and 6389 jobs, and 6391 jobs for `Proofs.Check.EJC_28_3_P12_Long_M7`).
 - `Proofs/EJC_28_3_P12_GenM_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `BpBridge`, `Recur`, `G2Aux`, `G2Aux2`, `Base1`, `G4Aux`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_GenM_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6411 jobs, and 6413 jobs for `Proofs.Check.EJC_28_3_P12_GenM`).
 - `Proofs/EJC_28_3_P12_NcA_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `Layers`, `BpBridge`, `Recur`, `Base1`, `F2Aux`, `F2Aux2`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_NcA_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6427 jobs, and 6429 jobs for `Proofs.Check.EJC_28_3_P12_NcA`).
+- `Proofs/EJC_28_3_P12_NcI_*.lean` (5 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `CountAux`, `Count`, `Main`) with `lake build Proofs.EJC_28_3_P12_NcI_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6393 to 6473 jobs, and 6475 jobs for `Proofs.Check.EJC_28_3_P12_NcI`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1275,6 +1323,7 @@ lake build Proofs.Check.EJC_28_3_P12_Long_M6
 lake build Proofs.Check.EJC_28_3_P12_Long_M7
 lake build Proofs.Check.EJC_28_3_P12_GenM
 lake build Proofs.Check.EJC_28_3_P12_NcA
+lake build Proofs.Check.EJC_28_3_P12_NcI
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
