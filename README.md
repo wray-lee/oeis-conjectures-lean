@@ -420,7 +420,7 @@ theorem EJC28P12.counterexample_zero_digit : sc (L 2 0 2 0 1 0) ≠ 2 * 1 + 0
 theorem EJC28P12.counterexample_prime_power : sc (L 4 1 2 0 2 0) ≠ 2 * 1 + 1
 ```
 
-`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 (now a special case of `sc_X_zero_digit` below, with b = 2, M = 2, R = 0) and 4 (a special case of `M3` below, with q = 2, c = 1, M = 2, R = 0, k = 1, r = 0). For c = 0 the subsections on the zero digit below give the exact increment when m is multiplied by b, and a closed formula for every m = k·b^z with gcd(k, b) = 1, in particular for powers of the base. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
+`Nat.card` of an infinite set is 0, so the equalities also show that the set of quotients is finite. The exact values in the two counterexamples are 3 (now a special case of `sc_X_zero_digit` below, with b = 2, M = 2, R = 0) and 4 (a special case of `M3` below, with q = 2, c = 1, M = 2, R = 0, k = 1, r = 0). For c = 0 the subsections on the zero digit below give the exact increment when m is multiplied by b, and a closed formula for every m = k·b^z with gcd(k, b) = 1, in particular for powers of the base, and for m = k·b^j with gcd(k, b) > 1 and B_b(k) ∣ b. The case b = q^p with p ∤ z is settled in the next subsection; there the value can depend on r (b = 4, c = 1, M = 2, R = 0, m = 6 gives 8 or 9).
 
 ### Prime-power bases with p ∤ z
 
@@ -584,9 +584,86 @@ theorem EJC28P12.sc_general_zero_digit (b M R k j r : ℕ)
 
 The 11 modules split the proof as follows. `Defs` fixes the four definitions above. `Bridge` proves the arithmetic part: the specification of `eK`, the equivalence of the two characterizations of nonzero proper prefixes, the aligned block lemma and the reachability lemma. `BpBridge` exposes the `bp_`-prefixed interface and proves the four lemmas that `Bridge` does not cover. `Recur` proves how `extraG` changes when j grows by one. `G2Aux` and `G2Aux2` supply the base-block ingredients: membership formulas for main and transient triples, hit intervals, the aligned block inside a hit interval, and the separating suffixes. `Base1` proves that the kM main triples give kM distinct quotients, and `G4Aux` proves that the failed transients are counted by L + E0. `Base2` assembles the base block, `Chain` proves the multiply-by-base steps, and `Main` assembles theorem G by induction on j.
 
-For k = 1 the formula reduces to `sc_pow_zero_digit` of the previous subsection: len_b(1) = 1, the interval [1, k − 1] is empty, there is no nonzero proper prefix, and e_1(s) = len_b(s). The case gcd(k, b) > 1 is not covered by theorem G. The base term itself fails there: for b = 4, M = 2, R = 0, m = 6 (k = 6) and r = 0 the exact value is 10, while kM + len_b(m) is 14.
+For k = 1 the formula reduces to `sc_pow_zero_digit` of the previous subsection: len_b(1) = 1, the interval [1, k − 1] is empty, there is no nonzero proper prefix, and e_1(s) = len_b(s). The case gcd(k, b) > 1 is not covered by theorem G; the next subsection handles the subcase B_b(k) ∣ b. The base term itself fails there: for b = 4, M = 2, R = 0, m = 6 (k = 6) and r = 0 the exact value is 10, while kM + len_b(m) is 14.
 
 **How the proof works.** For j = 0 the modulus is m = k and the remainder is a0 = r < k; write T(k, a0) = k·X_{b,0,M,R} + a0. The triple of a prefix value N is π_k(N) = (N mod k, [N < k], χ(⌊N/k⌋)); the reachable triples are the kM main triples (res, False, x) and the k transient triples (res, True, 0). The kM main triples are pairwise separated (`bp_main_qT_injective`): b^ℓ is invertible modulo k, so one suffix separates two different residues, and the aligned block lemma produces, inside any long enough interval, a block in which the zero count takes M consecutive values, which separates different x. A transient either merges with a main triple of the same residue (`b2_merge`) or fails, and a failed transient forms a class of its own (`b2_fail_singleton`). The failed residues are 0, the L − 1 nonzero proper prefixes of k (L = len_b(k)), and the residues ⌊a0/b^ℓ⌋ that are blocked at a short layer ℓ; distinct blocking layers give distinct residues, so there are L + E0 failed transients, where E0 = `extraG b M R k 0 a0` counts the blocking layers (`G4_fail_card`). Hence sc(T(k, a0)) = kM + L + E0 (`bp_base_sc`). For j ≥ 1 the proof multiplies the modulus by b one step at a time and uses `M6`. When R ≠ 0 every step adds 1 (`bp_sc_step_ne`) and `extraG` does not change (`bp_extraG_succ_ne`). When R = 0 the step from k·b^j to k·b^{j+1}, with new remainder r and previous remainder ⌊r/b⌋, adds 2 exactly when r ≥ 1, r is not a nonzero proper prefix of k, and (j + 1) − e_k(r) ≢ 0 (mod M) (`bp_sc_step_zero`); this is the new d = 0 term of `extraG` (`bp_extraG_succ_zero`). Behind `bp_sc_step_zero` is a case analysis on r with m0 = k·b^j: r ≥ m0 gives 1 by `M6`; r = 0 gives 1 because its class is a singleton (`bp_not_two_le_card_clsZ_zero_genm`); a nonzero proper prefix gives 1 for the same reason (`bp_not_two_le_card_clsZ_properPrefix_genm`); otherwise r has a tier s with (r + 1)·b^s ≤ m0 ≤ r·b^{s+1}, its class contains at least two triples (`bp_two_le_card_clsZ_tier_genm`), it equals the class of r + m0·b exactly when s ≡ M − 1 (mod M) (`bp_qT_eq_iff_tier_genm`), and s = j − e_k(r) (`bp_tier_eq`).
+
+### The zero digit at m = k·b^j with gcd(k, b) > 1 and B_b(k) ∣ b
+
+Write m = k·b^j with b ∤ k, as in the previous subsection. Theorem G covers gcd(k, b) = 1. This subsection covers gcd(k, b) > 1 under the extra condition B_b(k) ∣ b, where B_b(k) = ∏_{p ∣ b} p^{v_p(k)} is the b-part of k. For example b = 4, k = 6 gives B_4(6) = 2, which divides 4. `Proofs/EJC_28_3_P12_NcA_Defs.lean` fixes the definitions and `Proofs/EJC_28_3_P12_NcA_Main.lean` proves the formula. Throughout, b ≥ 2, M ≥ 2, 0 ≤ R < M, k ≥ 1, b ∤ k, gcd(k, b) > 1, B_b(k) ∣ b and r < k·b^j.
+
+Put B = B_b(k), K0 = k / B, L = len_b(k), a0 = ⌊r / b^j⌋ and c = ⌊k / b⌋. For κ ≥ 2 and 1 ≤ res < κ, as in the previous subsection, res has tier s at κ when (res + 1)·b^s ≤ κ ≤ res·b^{s+1}; the tier is unique when it exists (`stairH b res κ`). For 0 ≤ rr < k let E_R(rr) be the number of layers ℓ in [0, L − 2] such that res_ℓ = ⌊rr / b^ℓ⌋ ≥ 1, res_ℓ has a tier s at k, and ℓ − s ≢ 0 (mod M) when R = 0, or ℓ − s − R ≡ 0 (mod M) when R ≠ 0 (`eCountH`). Write [P] = 1 if P holds and 0 otherwise. The base value baseH(a0) is
+
+- M(K0 + 1) + 2 − [a0 = 0] − [B = 2 and 2·a0 = k] when L = 1;
+- M(K0 + 1) + L + E_0(a0) when L ≥ 2 and R = 0;
+- M(K0 + 1) + L + E_R(a0) − [a0 ∈ Spec] when L ≥ 2 and R ≠ 0, where Spec contains c, also c + K0 when B = 2 and c + K0 < k, and also a0 itself when E_R(a0) ≥ 1.
+
+For 1 ≤ i ≤ j put r_i = ⌊r / b^{j−i}⌋ and m0 = k·b^{i−1}. Then ε_i = 1 when 0 < r_i < m0 and either r_i has a tier s at m0 with s ≢ M − 1 (mod M), or r_i = c; otherwise ε_i = 0.
+
+- `sc_nc_aligned_zero_digit` (theorem H): sc_b((k·b^j)X_{b,0,M,R} + r) = baseH(a0) + j when R ≠ 0, and baseH(a0) + j + ε_1 + … + ε_j when R = 0.
+
+In Lean the right-hand side is `scH b M R k j r`, and ε_i is `epsH b M k j r i`.
+
+```lean
+def EJC28P12.bPart (b k : ℕ) : ℕ :=
+  (bPartLoop b 2 k 1 (b + 1)).2
+def EJC28P12.stairH (b res kk : ℕ) : Option ℕ :=
+  if res = 0 ∨ kk ≤ res then none else stairAux b res kk 0 1 kk
+def EJC28P12.eCountH (b M R k rr : ℕ) : ℕ :=
+  let L := (Nat.digits b k).length
+  ((List.range (L - 1)).filter (fun ell : ℕ =>
+    let res := rr / b ^ ell
+    decide (res ≠ 0) &&
+      (match stairH b res k with
+       | none => false
+       | some s =>
+           if R = 0 then decide (((ell : ℤ) - (s : ℤ)) % (M : ℤ) ≠ 0)
+           else decide (((ell : ℤ) - (s : ℤ) - (R : ℤ)) % (M : ℤ) = 0)))).length
+def EJC28P12.baseH (b M R k a0 : ℕ) : ℕ :=
+  let B := bPart b k
+  let K0 := k / B
+  let L := (Nat.digits b k).length
+  if L = 1 then
+    M * (K0 + 1) + 2 - (if a0 = 0 then 1 else 0) -
+      (if B = 2 ∧ 2 * a0 = k then 1 else 0)
+  else
+    let e := eCountH b M R k a0
+    let val := M * (K0 + 1) + L + e
+    if R = 0 then val
+    else
+      val - (if (decide (a0 = k / b) ||
+                  (decide (B = 2) && decide (k / b + K0 < k) &&
+                    decide (a0 = k / b + K0)) ||
+                  decide (1 ≤ e)) then 1 else 0)
+def EJC28P12.epsH (b M k j r i : ℕ) : ℕ :=
+  let ri := r / b ^ (j - i)
+  let m0 := k * b ^ (i - 1)
+  if (decide (0 < ri) && decide (ri < m0) &&
+        ((match stairH b ri m0 with
+          | some s => decide (s % M ≠ M - 1)
+          | none => false) ||
+          decide (ri = k / b))) then 1 else 0
+def EJC28P12.scH (b M R k j r : ℕ) : ℕ :=
+  let a0 := r / b ^ j
+  let chain :=
+    if R = 0 then
+      (List.range j).foldl (fun acc t => acc + epsH b M k j r (t + 1)) 0
+    else 0
+  baseH b M R k a0 + j + chain
+theorem EJC28P12.sc_nc_aligned_zero_digit (b M R k j r : ℕ)
+    (hb : 2 ≤ b) (hM : 2 ≤ M) (hR : R < M) (hk : 0 < k)
+    (hbk : ¬ b ∣ k) (hgcd : 1 < Nat.gcd k b)
+    (hB : bPart b k ∣ b) (hr : r < k * b ^ j) :
+    sc (L b 0 M R (k * b ^ j) r) = scH b M R k j r
+```
+
+`bPartLoop` and `stairAux` are fuel-bounded loops; `Bridge` proves that `bPart b k` is the b-part of k and that `stairH` returns the tier.
+
+The 11 modules split the proof as follows. `Defs` fixes the definitions. `Bridge` proves the specifications of `bPart` and `stairH`, rewrites `eCountH`, `epsH` and `scH` as counts and sums, and shows that the subtractions in `baseH` do not truncate. `Layers` proves the tier arithmetic: uniqueness of tiers, tiers at a modulus k·b^h, and the layer structure that B ∣ b gives. `BpBridge` exposes an `nc_`-prefixed interface to existing lemmas and adds the arithmetic of the base block: the `padz` function, the layer sets I_β, and the tier inequalities. `Recur` proves how `scH` changes when j grows by one. `Base1` proves reachability, the window criterion for main triples and the main class count. `F2Aux` and `F2Aux2` prove the transient part of the base block: when a transient merges with a main triple, which transients fail, how many fail, and the assembled base formula. `Base2` states these results under their `nc_` names (`nc_fail_set_iff`, `nc_fail_card`, `nc_base_sc`), together with the L = 1 counts (`nc_main_count_L1`, `nc_fail_L1`). `Chain` proves the multiply-by-base steps, and `Main` assembles theorem H by induction on j.
+
+For b = 4, M = 2, R = 0 and m = 6 (k = 6, j = 0) theorem H gives 10 for every r < 6, the value quoted at the end of the previous subsection. The case B_b(k) ∤ b is not covered.
+
+**How the proof works.** For j = 0 the modulus is m = k and the remainder is a0 = r < k; write T(k, a0) = k·X_{b,0,M,R} + a0. The triples are as in the previous subsection: kM main triples (res, False, x) and k transient triples (res, True, 0), all reachable. Theorem G separated two residues with one suffix because b^ℓ is invertible modulo k; here gcd(k, b) > 1 and that argument is not available. Instead write res = α·K0 + β with 0 ≤ β < K0, and put u1 = b / B. Two main triples lie in the same class exactly when they have the same β, the same window W_β(α, x) = (x + padz(α·u1 + g) mod M)_{g ∈ I_β}, and the same accept bit (`nc_window_eq_iff_qT_eq_main`). Here I_β is the set of values ⌊(β·b + d) / k⌋ for digits d < b, and padz(q) = z(q) + 1 − len_b(q), where z(q) is the number of zero digits of q in base b. For L ≥ 2, counting windows layer by layer gives M(K0 + 1) + E_β main classes, where a0 = α0·K0 + β0, β* = ⌊(K0 − 1) / u1⌋ and E_β = [β0 ≠ β*] + [β0 = β* and α0 ≥ 1 and B ≥ 3] (`nc_main_count` is the lower bound). A transient either merges with a main triple or fails, and a failed transient forms a class of its own. `nc_fail_set_iff` characterizes the failed residues: 0, the proper prefixes ⌊k / b^t⌋ with 2 ≤ t < L, the residues ⌊a0 / b^ℓ⌋ of the layers ℓ counted by E_R(a0) (only ℓ ≥ 1 when R ≠ 0), and, when R = 0, the prefix c if a0 = c or (B = 2 and a0 = c + K0). `nc_fail_card` counts them. The number of classes is the number of main classes plus the number of failed transients. For R = 0 a case analysis on β0 that relates E_β to the terms for c (`nc_Ebeta_complement`), and for R ≠ 0 a separate case analysis (`f2_Rne_settle`), turn this sum into baseH(a0) (`nc_base_sc`). The case L = 1 has its own counts (`nc_main_count_L1`, `nc_fail_L1`). For j ≥ 1 the proof multiplies the modulus by b one step at a time and uses `M6`. When R ≠ 0 every step adds 1 (`nc_sc_step_ne`). When R = 0 the step i, from m0 = k·b^{i−1} to k·b^i with new remainder r_i, adds 1 + ε_i (`nc_sc_step_zero`). The cases are: r_i ≥ m0 gives 1 by `M6`; r_i = 0 gives 1 because its class is a singleton; a proper prefix ⌊k / b^t⌋ with t ≥ 2 gives 1; the prefix c (t = 1) gives 2; and if r_i has a tier s at m0, its class contains at least two triples and equals the class of r_i + m0·b exactly when s ≡ M − 1 (mod M). `nc_scH_succ_ne` and `nc_scH_succ_zero` in `Recur` show that `scH` grows by the same amounts.
 
 ### Group-valued digit sums
 
@@ -1164,6 +1241,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M6<a|b|c>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6379, 6381 and 6383 jobs, and 6385 jobs for `Proofs.Check.EJC_28_3_P12_Long_M6`).
 - `Proofs/EJC_28_3_P12_Long_M7a.lean`, `M7b.lean` and `M7.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M7a`, `M7b` and `M7` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6385, 6387 and 6389 jobs, and 6391 jobs for `Proofs.Check.EJC_28_3_P12_Long_M7`).
 - `Proofs/EJC_28_3_P12_GenM_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `BpBridge`, `Recur`, `G2Aux`, `G2Aux2`, `Base1`, `G4Aux`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_GenM_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6411 jobs, and 6413 jobs for `Proofs.Check.EJC_28_3_P12_GenM`).
+- `Proofs/EJC_28_3_P12_NcA_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `Layers`, `BpBridge`, `Recur`, `Base1`, `F2Aux`, `F2Aux2`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_NcA_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6427 jobs, and 6429 jobs for `Proofs.Check.EJC_28_3_P12_NcA`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1196,6 +1274,7 @@ lake build Proofs.Check.EJC_28_3_P12_Long
 lake build Proofs.Check.EJC_28_3_P12_Long_M6
 lake build Proofs.Check.EJC_28_3_P12_Long_M7
 lake build Proofs.Check.EJC_28_3_P12_GenM
+lake build Proofs.Check.EJC_28_3_P12_NcA
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
