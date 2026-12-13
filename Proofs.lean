@@ -66,3 +66,9 @@ import Proofs.TD_Coord
 import Proofs.TD_Coprime
 import Proofs.TD_Step
 import Proofs.TD_Main
+import Proofs.DD_Defs
+import Proofs.DD_Occ
+import Proofs.DD_Coord
+import Proofs.DD_Coprime
+import Proofs.DD_Step
+import Proofs.DD_Main
