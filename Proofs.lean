@@ -60,3 +60,9 @@ import Proofs.RS_Coord
 import Proofs.RS_Odd
 import Proofs.RS_Step
 import Proofs.RS_Main
+import Proofs.TD_Defs
+import Proofs.TD_Occ
+import Proofs.TD_Coord
+import Proofs.TD_Coprime
+import Proofs.TD_Step
+import Proofs.TD_Main

@@ -33,7 +33,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1. For c ≠ 0, gcd(k, b) > 1 and B_b(k) ∣ b at m = k·b^j (b ∤ k) the value is M(K0 + |D|) + ε' + j with K0 = k / B_b(k) (B_b(k) the b-part of k), D and ε' explicit below. For the Rudin-Shapiro family in base 2 (block 11 counted with overlap, modulo M) at m = k·2^z with k odd, for z = 0 the value is M(k + 1) + 2[r > h] with h = (k − 1)/2, and for z ≥ 1 it is M(k + 1) + e(a) with a = ⌊r / 2^(z−1)⌋ and e(a) ∈ {z − 1, z, 2z, 2z + 2} explicit below, independent of R |
+| É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1. For c ≠ 0, gcd(k, b) > 1 and B_b(k) ∣ b at m = k·b^j (b ∤ k) the value is M(K0 + |D|) + ε' + j with K0 = k / B_b(k) (B_b(k) the b-part of k), D and ε' explicit below. For the Rudin-Shapiro family in base 2 (block 11 counted with overlap, modulo M) at m = k·2^z with k odd, for z = 0 the value is M(k + 1) + 2[r > h] with h = (k − 1)/2, and for z ≥ 1 it is M(k + 1) + e(a) with a = ⌊r / 2^(z−1)⌋ and e(a) ∈ {z − 1, z, 2z, 2z + 2} explicit below, independent of R. For the same block count in base b ≥ 3 (block cc with c = b − 1) at m = k·b^z with gcd(k, b) = 1, for z = 0 the value is M(k + 1) + 2[r > t] with t = ⌊k(b − 1)/b⌋, and for z ≥ 1 it is M(k + 1) + z(1 + [a ≥ k(b − 1)]) + 2[a ≥ b(t + 1)] with a = ⌊r / b^(z−1)⌋, independent of R |
 
 **Communications in Mathematics:**
 
@@ -752,6 +752,51 @@ The 6 modules split the proof as follows. `Defs` fixes `occ11`, `XRS`, `LRS` and
 
 **How the proof works.** `Occ` gives the two parts that the rest uses: an X-automaton presenter (states `xsOf`, transitions `feedDigit`; digit 1 is not injective, since the states (0, c) and (1, c − 1) both map to (1, c); the presenter has 2M + 1 states, and under minimisation the unstarted state (0, 0, 0) merges with (1, 0, 0), so the minimal automaton has 2M states, although no Lean theorem here proves that minimality) and, in the block form `occ11_block`, the concatenation rule with its boundary term. `Coord` turns this into a coordinate DFA for mX + r: the coordinate of a prefix N is (N mod m, xsOf (N / m)), and `qRS_det` says the left quotient depends only on it. For odd modulus, `Odd` sorts the coordinates of each layer β < k by the effective count `effCnt`: the key `oddKey` is a right congruence (`oddKey_suff`), different keys give different quotients (`oddKey_necc`), and every key is reached (`oddKey_reachable`); counting keys gives `sc_odd`. `Step` then handles one multiplication by 2: writing r' = 2r + d0, the increment δ of `sc_step` is 0 when m is odd and r' = (m − 1) / 2, 1 when m is odd and r' < m with r' ≠ (m − 1) / 2, and 2 when r' ≥ m; for even m it is 1 when r' < m and 2 when r' ≥ m. `Main` iterates this step from the odd case and checks that the accumulated increments match the branches of `scRS`. The automaton of X here is not a permutation automaton (digit 1 is not injective, as just noted), so the theorems of the Permutation automata sections below do not apply; the layer classification in `Odd` is where the non-injectivity shows up.
 
+### Block counts in bases b ≥ 3
+
+In base b ≥ 3, let `occTD b n` be the number of (possibly overlapping) occurrences of the block cc, c = b − 1, in the base b expansion of n, so three consecutive digits c contribute 2. `XTD b M R = {n | occTD b n % M = R}` is the associated set, and the language `LTD b M R m r` is `0*` followed by the base b expansions of mX + r, with the same `sc` as above. `Proofs/TD_Defs.lean` fixes these definitions and `Proofs/TD_Main.lean` proves the formula. Throughout, M ≥ 2, 0 ≤ R < M, z ≥ 0, m = k·b^z with gcd(k, b) = 1, and r < k·b^z. Write t = ⌊k(b − 1)/b⌋ and, for z ≥ 1, a = ⌊r / b^(z−1)⌋. The theorem gives `sc (LTD b M R (k * b ^ z) r) = scTD b M k z r`, with no dependence on R, where `scTD b M k z r` is M(k + 1) + 2[r > t] when z = 0, and M(k + 1) + z(1 + [a ≥ k(b − 1)]) + 2[a ≥ b(t + 1)] when z ≥ 1. The two branches are kept separate: the z ≥ 1 formula is not used at z = 0.
+
+- `sc_td` (theorem TD): for z = 0 the value is M(k + 1) + 2[r > t]; for z ≥ 1 it is M(k + 1) + z(1 + [a ≥ k(b − 1)]) + 2[a ≥ b(t + 1)], independent of R.
+
+At b = 2 the z = 0 branch agrees with theorem RS above (t = (k − 1)/2 = h for odd k), but the z ≥ 1 branch differs from it exactly when a = h: theorem RS gives M(k + 1) + z − 1 there, the expression above would give M(k + 1) + z. This is why the theorem assumes b ≥ 3, where a digit strictly between 0 and c is available.
+
+```lean
+def TD.occTDList (c : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | [_] => 0
+  | x :: y :: rest =>
+      (if x = c ∧ y = c then 1 else 0) + occTDList c (y :: rest)
+
+def TD.occTD (b n : ℕ) : ℕ :=
+  occTDList (b - 1) (Nat.digits b n)
+
+def TD.XTD (b M R : ℕ) : Set ℕ := {n | occTD b n % M = R}
+
+def TD.LTD (b M R m r : ℕ) : Set (List (Fin b)) :=
+  {w | ∃ n ∈ XTD b M R, val b w = m * n + r}
+
+def TD.scTD (b M k z r : ℕ) : ℕ :=
+  let t := k * (b - 1) / b
+  if z = 0 then
+    M * (k + 1) + (if t < r then 2 else 0)
+  else
+    let a := r / b ^ (z - 1)
+    M * (k + 1) +
+      (z * (1 + (if k * (b - 1) ≤ a then 1 else 0)) +
+        (if b * (t + 1) ≤ a then 2 else 0))
+
+theorem TD.sc_td (b M R k z r : ℕ)
+    (hb : 3 ≤ b) (hM : 2 ≤ M) (hR : R < M) (hk : Nat.Coprime k b)
+    (hr : r < k * b ^ z) :
+    sc (LTD b M R (k * b ^ z) r) = scTD b M k z r
+```
+
+`occTDList` counts overlapping adjacent pairs in a digit list, `occTD` applies it to `Nat.digits b n`, `XTD` is the set itself, `scTD` is the right-hand side of the formula, and `LTD` is the language.
+
+The 6 modules split the proof as follows. `Defs` fixes `occTDList`, `occTD`, `XTD`, `LTD` and `scTD`, with the membership criterion `mem_LTD_iff`. `Occ` proves the recursions for `occTD` (`occTD_mul_add`, `occTD_mul`), the block concatenation `occTD_block`, the attainability families `Ffam`, `Gfam` and `Hfam` with `occTD_Ffam`, `occTD_Gfam` and `occTD_Hfam`, and introduces the X-automaton state `xsOf` with its one-digit transition `feedDigit`, including reachability (`exists_q_state` and `exists_q_lastdigit`). `Coord` defines the coordinate DFA: a prefix N has coordinate `coord b M m N = (N % m, xsOf b M (N / m))`, two prefixes with the same coordinate have the same quotient (`qTD_det`), and the number of distinct quotients is the cardinality reported by `sc_eq_card_qTD`. `Coprime` classifies the quotients for modulus k coprime to b by layers (`thresh`, `effCnt`, `accBit`, `copKey`): sufficiency (`copKey_suff`), necessity (`copKey_necc`) and reachability (`copKey_reachable`) give `sc_coprime`, the z = 0 case, via the key count `copKey_card`. `Step` proves the one-step multiply-by-b increment `sc_step`: the quotient identity `qTD_step_mem` and the increment δ = 1 + [(b·r + d0) / m = b − 1] below. `Main` assembles theorem TD by induction on z from `sc_coprime` and `sc_step`, with the arithmetic steps `arith_step_zero` and `arith_step_succ`.
+
+**How the proof works.** `Occ` gives the two parts that the rest uses: an X-automaton presenter (states `xsOf`, transitions `feedDigit`; the presenter described here is not claimed to be minimal, and no Lean theorem here proves minimality of this presenter) and, in the block form `occTD_block`, the concatenation rule with its boundary term. `Coord` turns this into a coordinate DFA for mX + r: the coordinate of a prefix N is (N mod m, xsOf (N / m)), and `qTD_det` says the left quotient depends only on it. For modulus k coprime to b, `Coprime` sorts the coordinates of each layer β < k by the effective count `effCnt` at the threshold `thresh b k = ⌊k(b − 1)/b⌋`: the key `copKey` is a right congruence (`copKey_suff`), different keys give different quotients (`copKey_necc`), and every key is reached (`copKey_reachable`); counting keys gives `sc_coprime`. `Step` then handles one multiplication by b: writing r' = b·r + d0, the increment δ of `sc_step` is 1 + [q0 = c] where q0 = ⌊r' / m⌋ and c = b − 1, so δ is 1 when q0 < c and 2 when q0 = c. `Main` iterates this step from the coprime case and checks that the accumulated increments match the branches of `scTD`. The proof of `sc_step` in `TD_Step` uses `set_option maxHeartbeats 1600000 in`. The automaton of X here is not a permutation automaton (digit c is not injective: for any 1 ≤ μ < M, the states (0, μ) and (1, μ − 1) in the counting component both map to (1, μ) under the transition that reads digit c after a started prefix), so the theorems of the Permutation automata sections below do not apply; the layer classification in `Coprime` is where the non-injectivity shows up.
+
 ### Group-valued digit sums
 
 `Proofs/GroupSC_*.lean` (13 modules, and `GroupSC_Joint` for the joint count) replace the digit count by a sum of weights in a finite abelian group. Let `G` be a finite `AddCommGroup`, `b ≥ 2`, `φ : ℕ → G` with `φ 0 = 0`, and `S ⊆ G`. Put `Φ(n) = Σ_{d ∈ rep_b(n)} φ(d)`, `H = ⟨φ(A_b)⟩`, `U = S ∩ H`, `K = {h ∈ H : U + h = U}`, `γ = [H : K]` and `t = |U| / |K|`. In Lean these are `GroupSC.Hgen`, `GroupSC.Utar`, `GroupSC.Kstab`, `GroupSC.cIdx` (for `γ`) and `GroupSC.tCnt`, and the language is `GroupSC.LG b φ S m r = {w | ∃ n, Φ(n) ∈ S ∧ val b w = m * n + r}` with the same `sc` as above. The condition `φ 0 = 0` is the analogue of the condition `c ≠ 0` on the counted digit `c`.
@@ -1331,6 +1376,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/EJC_28_3_P12_NcA_*.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `Layers`, `BpBridge`, `Recur`, `Base1`, `F2Aux`, `F2Aux2`, `Base2`, `Chain`, `Main`) with `lake build Proofs.EJC_28_3_P12_NcA_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6391 to 6427 jobs, and 6429 jobs for `Proofs.Check.EJC_28_3_P12_NcA`).
 - `Proofs/EJC_28_3_P12_NcI_*.lean` (5 modules) were built one module at a time in dependency order (`Defs`, `Bridge`, `CountAux`, `Count`, `Main`) with `lake build Proofs.EJC_28_3_P12_NcI_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6393 to 6473 jobs, and 6475 jobs for `Proofs.Check.EJC_28_3_P12_NcI`).
 - `Proofs/RS_*.lean` (6 modules) were built one module at a time in dependency order (`Defs`, `Occ`, `Coord`, `Odd`, `Step`, `Main`) with `lake build Proofs.RS_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6373 to 6397 jobs, and 6399 jobs for `Proofs.Check.RS`).
+- `Proofs/TD_*.lean` (6 modules) were built one module at a time in dependency order (`Defs`, `Occ`, `Coord`, `Coprime`, `Step`, `Main`) with `lake build Proofs.TD_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6373 to 6389 jobs, and 6391 jobs for `Proofs.Check.TD`).
 - `Proofs/CM_33_2_P5.lean` was built with `lake build Proofs.CM_33_2_P5` under 3.0 GB.
 - `Proofs/CM_33_2_P5_Complement.lean` was built with `lake build Proofs.CM_33_2_P5_Complement` under 3.3 GB.
 - `Proofs/CM_33_2_P5_Depth.lean` and `Proofs/CM_33_2_P5_Upper.lean` were built with `lake build Proofs.CM_33_2_P5_Upper` (6379 jobs) under 3.3 GB.
@@ -1366,6 +1412,7 @@ lake build Proofs.Check.EJC_28_3_P12_GenM
 lake build Proofs.Check.EJC_28_3_P12_NcA
 lake build Proofs.Check.EJC_28_3_P12_NcI
 lake build Proofs.Check.RS
+lake build Proofs.Check.TD
 lake build Proofs.Check.CM_33_2_P5
 lake build Proofs.Check.MBonacciClosedC
 lake build Proofs.Check.FibClosedC
