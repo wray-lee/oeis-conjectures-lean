@@ -54,3 +54,9 @@ import Proofs.PPGen_Count
 import Proofs.PPGen_Main
 import Proofs.PPGen_Sanity
 import Proofs.PPGen_Nec
+import Proofs.RS_Defs
+import Proofs.RS_Occ
+import Proofs.RS_Coord
+import Proofs.RS_Odd
+import Proofs.RS_Step
+import Proofs.RS_Main
