@@ -72,6 +72,12 @@ import Proofs.DD_Coord
 import Proofs.DD_Coprime
 import Proofs.DD_Step
 import Proofs.DD_Main
+import Proofs.DE_Defs
+import Proofs.DE_Occ
+import Proofs.DE_Coord
+import Proofs.DE_Coprime
+import Proofs.DE_Step
+import Proofs.DE_Main
 import Proofs.NCTD_Defs
 import Proofs.NCTD_Arith
 import Proofs.NCTD_Key
