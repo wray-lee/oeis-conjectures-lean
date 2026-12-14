@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science and the International Journal of Algebra and Computation settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation and the Fibonacci Quarterly settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science* and the *International Journal of Algebra and Computation*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation* and the *Fibonacci Quarterly*.
 
 **OEIS:**
 
@@ -58,6 +58,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 1 | "Does there exist a loop (Q, ·, \\, /) satisfying the identities (vR1) and (xx)x = x(xx) = ε, but not (vR2)?" | **Yes.** An explicit loop of order 27 on (ℤ/3ℤ)³ |
+
+**Fibonacci Quarterly:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| L. C. Hsu, P. J.-S. Shiue, Y. Wang, [Fibonacci Quart. 33(5) (1995), 392–397](https://doi.org/10.1080/00150517.1995.12429104), reporting conjectures made by D. Singmaster in 1992 | "namely, N(n)>1 for n>444, N(n)>2 for n>6324, and N(n)>3 for n>11874" | **The second and third are false.** N(27744) = 2 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -1475,6 +1481,32 @@ theorem kw_problem1 :
 
 **How the proof works.** The divisions are explicit: x\\z = (z₁ − x₁, z₂ − x₂, z₃ − x₃ − g(x)(z₁ − x₁)) and z/y = (z₁ − y₁, z₂ − y₂, z₃ − y₃ − g(z₁ − y₁, z₂ − y₂)·y₁). The quasigroup and identity laws are polynomial identities over ℤ/3ℤ, closed coordinatewise by `ring`. For (vR1) the two sides differ coordinatewise by an integer polynomial multiple of 3, closed by `linear_combination` with (3 : ℤ/3ℤ) = 0. Exponent three is a 27-case `decide`, and the (vR2) witness `kw_vR2_witness` is a single `decide`.
 
+## Fibonacci Quarterly 33(5): Singmaster's sum=product conjectures
+
+For n ≥ 2 let N(n) be the number of nondecreasing sequences a₁ ≤ … ≤ aₙ of positive integers with a₁ + … + aₙ = a₁ ⋯ aₙ. L. C. Hsu, P. J.-S. Shiue and Y. Wang, *Notes on a conjecture of Singmaster*, Fibonacci Quart. 33(5) (1995), 392–397, report that David Singmaster conjectured in 1992 that N(n) > 1 for n > 444, N(n) > 2 for n > 6324 and N(n) > 3 for n > 11874.
+
+**Answer: the second and third conjectures are false.** N(27744) = 2: the only solutions of length 27744 are 1²⁷⁷⁴²·(2, 27744) (sum = product = 55488) and 1²⁷⁷³⁶·(2, 2, 2, 2, 2, 2, 5, 87) (sum = product = 27840). Since 27744 > 11874 > 6324, both statements fail. The first conjecture (N(n) > 1 for n > 444) is not settled here.
+
+Lean definitions and statements (`Proofs/Singmaster_Sol.lean`, `Proofs/Singmaster_27744.lean`):
+
+```lean
+def Sol (n : ℕ) : Set (List ℕ) :=
+  {l | l.length = n ∧ l.Pairwise (· ≤ ·) ∧ (∀ a ∈ l, 1 ≤ a) ∧
+    l.sum = l.prod}
+
+/-- The two solutions for n = 27744, as explicit lists. -/
+def solA : List ℕ := List.replicate 27742 1 ++ [2, 27744]
+
+def solB : List ℕ :=
+  List.replicate 27736 1 ++ [2, 2, 2, 2, 2, 2, 5, 87]
+
+theorem sol_eq_pair : Sol 27744 = {solA, solB}
+
+theorem ncard_sol_27744 : (Sol 27744).ncard = 2
+```
+
+**How the proof works.** Deleting the 1's from a solution leaves a core c of entries ≥ 2 with length k, product P and sum S, and the solution has length n = P − S + k. `Proofs/Singmaster_Core.lean` defines a search `coresOf n` that extends nondecreasing prefixes one entry at a time with pruning bounds and solves for the last two entries directly, and proves it complete (`coresOf_complete`) and sound (`finishQ_sound`) for every n. The value `coresOf 27744 = [[2, 27744], [2, 2, 2, 2, 2, 2, 5, 87]]` is checked by the kernel: `Proofs/Singmaster_CertL.lean` lists the prefixes of every search layer explicitly (layer sizes 1, 166, 986, 1700, 1511, 937, 478, 222, 97, 42, 18, 7, 3, 1, 0), `Proofs/Singmaster_Cert1.lean` to `Cert4.lean` check each layer step in chunks of 128 prefixes with `decide +kernel`, and `Proofs/Singmaster_EnumGen.lean` assembles the steps. No `native_decide` is used.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -1518,6 +1550,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
+- `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -1554,9 +1587,10 @@ lake build Proofs.Check.PPGen
 lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
+lake build Proofs.Check.Singmaster
 ```
 
-Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`.
+Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, and `Singmaster.coresOf_27744_enum` uses only `propext`.
 
 To regenerate `Proofs/A262999/*.lean`, run `python scripts/a262999/gen.py`. It needs numpy and about 1.2 GB of memory, and its output is identical to the committed files.
 

@@ -93,3 +93,4 @@ import Proofs.NCTD_Card
 import Proofs.NCTD_Zero
 import Proofs.NCTD_Main
 import Proofs.KW_Problem1
+import Proofs.Singmaster_27744
