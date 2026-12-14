@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve and Theoretical Computer Science settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science and the International Journal of Algebra and Computation settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve* and *Theoretical Computer Science*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science* and the *International Journal of Algebra and Computation*.
 
 **OEIS:**
 
@@ -52,6 +52,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | M. Jahannia, M. Mohammad-noori, N. Rampersad, M. Stipulanti, [Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019) (arXiv:2106.03202), Problem 52 | "Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that \|c_i\| = \|h^m_{i−m+1}\|." | **True** (read with i ≥ 2m − 1). For m ≥ 3 the closed c-factorization equals the c-factorization and is explicit; the threshold 2m − 1 is sharp. For m = 2 both closed c-factorizations (overlap allowed or not) are determined explicitly |
+
+**International Journal of Algebra and Computation:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 1 | "Does there exist a loop (Q, ·, \\, /) satisfying the identities (vR1) and (xx)x = x(xx) = ε, but not (vR2)?" | **Yes.** An explicit loop of order 27 on (ℤ/3ℤ)³ |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -1439,6 +1445,36 @@ theorem PPSpec.sc_genstar_window_mul (b m r : ℕ)
 
 **How the proof works.** Since $B \mid b^{\ell^*}$ and $m_0 = K_0 B$, reading a block of $\ell^*$ digits of value $E$ from $c = \alpha^* K_0 + \beta^*$ gives quotient $\alpha^* \Delta^* + g^*(E)$ and a remainder that depends only on $(\beta^*, E)$ (`PPSpec.genstar_block_runCoord`). Words of length at least $\ell^*$ are split after their first $\ell^*$ digits, so equal window functions give equal states after the block, and shorter words are covered by the accept bit and the short-suffix sets. Conversely, equal left quotients after one block give equal behaviours, hence equal states by minimality. Different classes modulo $K_0$ are separated by an accepted suffix of length $\ell \ge \ell^*$: equal acceptance would give $m_0 \mid (c' - c) b^\ell$, and cancelling $B$ and using $\gcd(K_0, b) = 1$ gives $c \equiv c' \pmod{K_0}$. Counting keys per class is the same disjoint-union argument as before.
 
+## IJAC 25(7): Kinyon-Wanless Problem 1
+
+M. Kinyon and I. M. Wanless, *Loops with exponent three in all isotopes*, Internat. J. Algebra Comput. 25(7) (2015), 1159–1177 (arXiv:1103.0054). A loop is a van Rees loop if every loop isotope of it has exponent three. Theorem 2 there shows that van Rees loops form the variety of loops defined by
+
+- (vR1) x(y\\(xz)) = y(x\\(yz)),
+- (vR2) ((xy)/z)y = ((xz)/y)z.
+
+Problem 1 asks for a loop satisfying (vR1) and (xx)x = x(xx) = ε but not (vR2).
+
+**Answer: yes.** On Q = (ℤ/3ℤ)³ let g(x) = (x₂ + x₂²)(1 + 2x₁²) and x·y = (x₁ + y₁, x₂ + y₂, x₃ + y₃ + g(x)·y₁), with identity ε = (0, 0, 0). This is a loop of order 27 with exponent three that satisfies (vR1). (vR2) fails at x = (0, 1, 0), y = (0, 0, 0), z = (1, 0, 0), where the two sides are (2, 1, 0) and (2, 1, 2). The loop does not satisfy (xy·y)y = x, so it does not answer Problem 2 of the same paper.
+
+Lean statement (`KWmul`, `KWldiv`, `KWrdiv` and `KW_e` are the multiplication, the two divisions and the identity, defined explicitly in `Proofs/KW_Problem1.lean`):
+
+```lean
+theorem kw_problem1 :
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3, KWldiv x (KWmul x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3, KWmul x (KWldiv x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3, KWrdiv (KWmul x y) y = x) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3, KWmul (KWrdiv x y) y = x) ∧
+    (∀ x : ZMod 3 × ZMod 3 × ZMod 3, KWmul KW_e x = x ∧ KWmul x KW_e = x) ∧
+    (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3,
+      KWmul x (KWldiv y (KWmul x z)) = KWmul y (KWldiv x (KWmul y z))) ∧
+    (∀ x : ZMod 3 × ZMod 3 × ZMod 3,
+      KWmul (KWmul x x) x = KW_e ∧ KWmul x (KWmul x x) = KW_e) ∧
+    ¬ (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3,
+      KWmul (KWrdiv (KWmul x y) z) y = KWmul (KWrdiv (KWmul x z) y) z)
+```
+
+**How the proof works.** The divisions are explicit: x\\z = (z₁ − x₁, z₂ − x₂, z₃ − x₃ − g(x)(z₁ − x₁)) and z/y = (z₁ − y₁, z₂ − y₂, z₃ − y₃ − g(z₁ − y₁, z₂ − y₂)·y₁). The quasigroup and identity laws are polynomial identities over ℤ/3ℤ, closed coordinatewise by `ring`. For (vR1) the two sides differ coordinatewise by an integer polynomial multiple of 3, closed by `linear_combination` with (3 : ℤ/3ℤ) = 0. Exponent three is a 27-case `decide`, and the (vR2) witness `kw_vR2_witness` is a single `decide`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -1481,6 +1517,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`; `PPGen_NecMul` is listed below) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
+- `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -1516,9 +1553,10 @@ lake build Proofs.Check.PP
 lake build Proofs.Check.PPGen
 lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
+lake build Proofs.Check.KW_Problem1
 ```
 
-Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples and `PFDyck.pf_spec` use only `propext` and `Quot.sound`.
+Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`.
 
 To regenerate `Proofs/A262999/*.lean`, run `python scripts/a262999/gen.py`. It needs numpy and about 1.2 GB of memory, and its output is identical to the committed files.
 
