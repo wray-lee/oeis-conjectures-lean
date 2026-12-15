@@ -107,3 +107,13 @@ import Proofs.ZSF_Cat
 import Proofs.ZSF_StrongBig
 import Proofs.ZSF_StrongSmall
 import Proofs.ZSF_Main
+import Proofs.Leaper_Defs
+import Proofs.Leaper_Bridge
+import Proofs.Leaper_ListCycle
+import Proofs.Leaper_Row1
+import Proofs.Leaper_OneTwo
+import Proofs.Leaper_DiagEnds
+import Proofs.Leaper_Diag2
+import Proofs.Leaper_DiagBelow
+import Proofs.Leaper_DiagThresh
+import Proofs.Leaper_Main

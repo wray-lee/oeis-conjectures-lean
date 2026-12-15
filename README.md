@@ -71,6 +71,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | M. A. Rashid, S. Ahmad, M. F. Hanif, M. K. Siddiqui, M. Naeem, [Trans. Comb. 9(4) (2020), 181-199](https://doi.org/10.22108/toc.2020.120375.1689), Open Problems 1 and 2 | "Fine the exact value of the zero-sum flow number for the categorical product of path Pn and cycle Cn with complete graph Kn." and the same sentence with "strong product", [sic: "Fine" in the original] | **2 and 3.** For n >= 2, m >= 3, p >= 2 the categorical product P_n x C_m x K_p has flow number 2 and the strong product has flow number 3; n = m = p >= 3 is the case asked for |
 
+**Advances in Combinatorics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 2 | "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [mu, infinity and >= are printed as symbols in the original] | **The three exception families hold**, and the even-`b` row at `a = 1` agrees with the general formula: `muVar 1 2 = infinity`; odd `b >= 3` gives `muVar 1 b = 2b`; even `b >= 4` gives `muVar 1 b = 2b + 2`; and `b = a + 1` with `a >= 2` gives `muVar a (a + 1) = 3(2a + 1)`. The general case is open |
+
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
 ## A262999
@@ -1656,6 +1662,65 @@ The seven modules, in dependency order:
 
 **How the proof works.** The lower bounds come first: k <= 1 admits no flow on a graph with an edge, and the strong product has an endpoint vertex of degree 6p - 1, which is odd, so values +-1 at an odd number of edges cannot sum to zero there; hence no zero-sum 2-flow. For the categorical product the edge label is the product sP * sC * sK of three signs read at the canonical endpoint (`catG`, lifted to `catFlow`): in each path slice the two cycle contributions cancel, and each vertex sum factors as a product of slice sums. For the strong product at p >= 4 the label combines two labellings on the K_p coordinate: a cyclic-distance table `thetaVal` whose rows sum to zero after a diagonal filler `-thetaC p`, and a second table `uVal` with vanishing incident sums, used on the pure-K block. At p = 2 and p = 3 the labels are 36-class tables, and vertex sums are checked by splitting into the same-i block (pure-K plus the two cycle blocks, a constant +2 or +4 at p = 3 and +5 or +10 at p = 2) and the cross-i blocks (-2 at p = 3, -5 at p = 2). `ZSF_Main` then combines each construction with the lower bounds. No `native_decide` is used.
 
+## Advances in Combinatorics 2022:4: exceptional families of Beluhov's Conjecture 2 on leaper tours
+
+Nikolai Beluhov, *Leaper Tours*, Advances in Combinatorics 2022:4 (arXiv:2104.13017). Section 3 of the paper defines the projection graph: for parameters `p` and `q`, the graph `(p, q, I)` has vertex set a finite interval `I` and edges between the vertices that differ by `p` or by `q`; when only the size `n = |I|` matters it writes `(p, q, n)`, with `I = [0, n-1]` for concreteness. A tour is a closed Hamiltonian cycle; the introduction of the paper does not count an empty sequence or a two-move back-and-forth as a tour, so a tour visits at least three cells. Let `muVar` be the smallest positive integer `n` such that `(a, b, n)` admits at least two distinct tours, and set `muVar = infinity` when no such `n` exists. Conjecture 2 there reads, verbatim: "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [The paper prints mu, infinity and >= as mathematical symbols. In family (c), `3(a + b)` with `b = a + 1` is `3(2a + 1)`.]
+
+**Answer for the exception families.** The three exception families (a), (b) and (c) all hold: `muVar 1 2 = infinity`; for odd `b >= 3`, `muVar 1 b = 2b`; and for `a >= 2`, `muVar a (a+1) = 3(2a+1)`. One further line of the row `a = 1` is also settled: for even `b >= 4`, `muVar 1 b = 2b + 2`, which agrees with the general formula `2(a+b)` at `a = 1`. The general case of Conjecture 2 for arbitrary `(a, b)` is not settled here.
+
+Lean definitions and statements (namespace `Leaper`; `Proofs/Leaper_Defs.lean` and `Proofs/Leaper_Main.lean`):
+
+```lean
+def piGraph (a b n : ℕ) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel fun u v => u.val + a = v.val ∨ u.val + b = v.val
+
+def IsTour {n : ℕ} (G : SimpleGraph (Fin n))
+    (E : Finset (Sym2 (Fin n))) : Prop :=
+  ∃ v, ∃ p : G.Walk v v, p.IsHamiltonianCycle ∧ p.edges.toFinset = E
+
+noncomputable def muVar (a b : ℕ) : WithTop ℕ :=
+  sInf {x : WithTop ℕ | ∃ n : ℕ, x = n ∧ ∃ E₁ E₂ : Finset (Sym2 (Fin n)),
+    IsTour (piGraph a b n) E₁ ∧ IsTour (piGraph a b n) E₂ ∧ E₁ ≠ E₂}
+```
+
+```lean
+theorem muVar_one_two : muVar 1 2 = ⊤
+
+theorem muVar_one_odd (b : ℕ) (hb : 3 ≤ b) (hodd : Odd b) :
+    muVar 1 b = ((2 * b : ℕ) : WithTop ℕ)
+
+theorem muVar_one_even (b : ℕ) (hb : 4 ≤ b) (heven : Even b) :
+    muVar 1 b = ((2 * b + 2 : ℕ) : WithTop ℕ)
+
+theorem muVar_self_add_one (a : ℕ) (ha : 2 ≤ a) :
+    muVar a (a + 1) = ((3 * (2 * a + 1) : ℕ) : WithTop ℕ)
+
+theorem muVar_exceptions :
+    muVar 1 2 = ⊤ ∧
+    (∀ b : ℕ, 3 ≤ b → Odd b → muVar 1 b = ((2 * b : ℕ) : WithTop ℕ)) ∧
+    (∀ b : ℕ, 4 ≤ b → Even b →
+      muVar 1 b = ((2 * b + 2 : ℕ) : WithTop ℕ)) ∧
+    (∀ a : ℕ, 2 ≤ a →
+      muVar a (a + 1) = ((3 * (2 * a + 1) : ℕ) : WithTop ℕ))
+```
+
+Here `IsTour` uses Mathlib's `Walk.IsHamiltonianCycle`, so a tour has at least three vertices, in agreement with the paper, which excludes degenerate cycles on at most two cells. The four theorems are assembled in `Proofs/Leaper_Main.lean` and collected in `muVar_exceptions`, checked by `Proofs/Check/Leaper.lean`.
+
+The ten modules, in dependency order:
+
+- `Proofs/Leaper_Defs.lean`: the projection graph `piGraph`, the tour predicate `IsTour`, the threshold `muVar`, and the adjacency unfolding `piGraph_adj`.
+- `Proofs/Leaper_Bridge.lean`: from a tour edge set to degree counts (`degEqTwo_of_tour`), closed sets (`not_closed_of_tour`), and the indicator functions `indA` / `indB` with the sweep equations `row1_sweep_eq` (row `a = 1`) and `diag_sweep_eq` (diagonal `b = a + 1`).
+- `Proofs/Leaper_ListCycle.lean`: the list builder `isTour_of_listCycle` (a vertex list with `List.IsChain` adjacency and a closing edge gives a tour), chain gluing across segment junctions (`isChain_append_of_adj`), and the distinguishing-edge criterion `tour_ne_of_mem_notMem`.
+- `Proofs/Leaper_Row1.lean`: the row `a = 1` analysis. The alternating-sum forcing (`altSum_master`, `row1_odd_unique_below`, `row1_even_unique_below_2b`, `row1_even_unique_at_2b`, `row1_even_unique_at_2b1`), the constructions at the thresholds (`row1_odd_two_at`, `row1_even_two_at`, separated by the long edge `(b, 2b)`), and the `(1,2)` uniqueness induction (`one_two_unique_induction`, `muVar_one_two_aux`). It proves `muVar_one_odd_aux` and `muVar_one_even_aux`.
+- `Proofs/Leaper_OneTwo.lean`: the case `(1,2)` as its own module: the forcing step `one_two_forced_step`, uniqueness `one_two_unique`, and `muVar_one_two_proof` that `muVar 1 2 = top`.
+- `Proofs/Leaper_DiagEnds.lean`: family (c) at the ends. Lemma W (`diag_W_cases`) and its case A disconnection (`diag_W_caseA_not_tour`), the reflection `piGraph_reflIso` with `reflEdges`, Lemma W' by transport (`diag_Wprime_cases`, `diag_Wprime_tour_values`), and the forced block (`diag_forced_block`).
+- `Proofs/Leaper_Diag2.lean`: family (c) at `a = 2`. The computable sweep `sweepFactors` with completeness (`sweep_go_complete`, `mem_sweepFactors_of_factor`) and soundness (`sweep_go_sound`), the kernel check `diag2_check`, uniqueness below the threshold (`diag2_unique_below`), the two tours at `n = 15` (`diag2_two_at`), and `muVar_two_three_aux`.
+- `Proofs/Leaper_DiagBelow.lean`: family (c) below threshold for `a >= 3`. The `B2/B3` transfer table (`diag_B2_run`, `diag_B3_XX`, `diag_B3_XY`, `diag_B3_YX`, `diag_B3_YY`), uniqueness up to `s = 2a+1` (`diag_unique_le_s`), absence between `s` and `2s` (`diag_none_between_s_2s`), the three range kills (`diag_rangeA_kill`, `diag_rangeB_kill`, `diag_rangeC_kill_ge4`, plus `diag_rangeC_a3` and the `a = 4` truncation `diag_a4_truncation`), and uniqueness at `n = 2s` (`diag_unique_at_2s`), assembled in `diag_unique_below`.
+- `Proofs/Leaper_DiagThresh.lean`: family (c) at the threshold `n = 3s = 6a+3` for `a >= 3`. The two explicit tours `T_turn` / `T_straight` from the segments `dSeg`, `mSeg`, `lSeg` (`turnVals`, `straightVals`), separated by the `a`-edge `(3a+1, 4a+1)` (`diag_two_at_threshold`), and the forcing classification of every tour at the threshold (the `(X,X)`, `(Y,Y)`, `(X,Y)`, `(Y,X)` families in `diagThresh_XX_tour`, `diagThresh_YY_tour`, `diagThresh_XY_not_tour`, `diagThresh_YX_not_tour`, with truncations `diagThresh_a3_*` / `diagThresh_a4_*`), assembled in `muVar_diag_aux`. The `a = 4` finite part below threshold is in `Leaper_DiagBelow` (`diag_rangeC_kill_ge4` together with `diag_a4_truncation` and `diag_rangeC_a3`).
+- `Proofs/Leaper_Main.lean`: the four statements above (`muVar_one_two`, `muVar_one_odd`, `muVar_one_even`, `muVar_self_add_one`) and the conjunction `muVar_exceptions`.
+
+**How the proof works.** A tour edge set is first reduced to indicator equations: in `Leaper_Bridge`, `degEqTwo_of_tour` says every vertex has degree two in the edge set, and `not_closed_of_tour` says no proper nonempty vertex set is closed under the edge set, while `row1_sweep_eq` and `diag_sweep_eq` write the degree condition at each vertex as an equation over the short-edge and long-edge indicators. For the row `a = 1`, the alternating-sum machinery (`altSum_master` and its corollaries) forces the indicator row from the left end: below `2b` there is at most one tour (`row1_odd_unique_below` for odd `b`; `row1_even_unique_below_2b` for even `b`). For odd `b >= 3` the threshold `n = 2b` carries two tours, the all-long tour and the perimeter tour (`row1_odd_two_at`), so `muVar 1 b = 2b`. For even `b >= 4` there is exactly one tour at `n = 2b` (the perimeter, `row1_even_unique_at_2b`) and exactly one at `n = 2b+1` (the all-long factor, `row1_even_unique_at_2b1`), and two at `n = 2b+2` (`row1_even_two_at`, separated by the long edge `(b, 2b)`), so `muVar 1 b = 2b + 2`. The case `(1,2)` is a left-to-right forcing induction (`one_two_unique_induction`, `one_two_forced_step`): the tour is unique for every `n >= 3`, so `muVar 1 2 = top`. For family (c) with `b = a+1`, Lemma W (`diag_W_cases`) splits every 2-factor at position `a` into cases A and B; case A disconnects (`diag_W_caseA_not_tour`), and Lemma W' is Lemma W transported by the reflection `reflEdges` (`diag_Wprime_cases`). Below the threshold `3s = 6a+3` for `a >= 3`, the `B2/B3` transfer table propagates the end data across the row, and the ranges are excluded in turn: at most one tour for `n <= s`, none for `s < n < 2s`, one at `n = 2s`, and none in the three ranges `4a+3 <= n <= 5a`, `5a+1 <= n <= 5a+3` and `5a+4 <= n <= 6a+2` (`diag_rangeA_kill`, `diag_rangeB_kill`, `diag_rangeC_kill_ge4`, with `diag_rangeC_a3` at `a = 3` and `diag_a4_truncation` at `a = 4`), assembled in `diag_unique_below`. At the threshold `n = 6a+3` the two listed tours `T_turn` and `T_straight` are tours (`diag_two_at_threshold`), separated by the `a`-edge `(3a+1, 4a+1)`, and the forcing analysis (`diagThresh_XX_tour`, `diagThresh_YY_tour`, `diagThresh_XY_not_tour`, `diagThresh_YX_not_tour`) shows every tour there is one of them; the `a = 3` and `a = 4` truncations where the general ranges collide with low positions are isolated (`diagThresh_a3_*`, `diagThresh_a4_*`). The case `a = 2` is finite: the sweep `sweepFactors` enumerates all indicator rows, completeness and soundness are proved (`sweep_go_complete`, `sweep_go_sound`), and the kernel check `diag2_check` leaves at most one connected row for each `n < 15` and two tours at `n = 15` (`diag2_unique_below`, `diag2_two_at`, `muVar_two_three_aux`). `Leaper_Main` then reads off `muVar a (a+1) = 3(2a+1)` for `a >= 2` (`muVar_self_add_one`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -1701,6 +1766,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
@@ -1741,6 +1807,7 @@ lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
+lake build Proofs.Check.Leaper
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, and `Singmaster.coresOf_27744_enum` uses only `propext`.
