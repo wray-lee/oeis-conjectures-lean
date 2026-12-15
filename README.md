@@ -65,6 +65,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | L. C. Hsu, P. J.-S. Shiue, Y. Wang, [Fibonacci Quart. 33(5) (1995), 392–397](https://doi.org/10.1080/00150517.1995.12429104), reporting conjectures made by D. Singmaster in 1992 | "namely, N(n)>1 for n>444, N(n)>2 for n>6324, and N(n)>3 for n>11874" | **The second and third are false.** N(27744) = 2 |
 
+**Transactions on Combinatorics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| M. A. Rashid, S. Ahmad, M. F. Hanif, M. K. Siddiqui, M. Naeem, [Trans. Comb. 9(4) (2020), 181-199](https://doi.org/10.22108/toc.2020.120375.1689), Open Problems 1 and 2 | "Fine the exact value of the zero-sum flow number for the categorical product of path Pn and cycle Cn with complete graph Kn." and the same sentence with "strong product", [sic: "Fine" in the original] | **2 and 3.** For n >= 2, m >= 3, p >= 2 the categorical product P_n x C_m x K_p has flow number 2 and the strong product has flow number 3; n = m = p >= 3 is the case asked for |
+
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
 ## A262999
@@ -1565,6 +1571,91 @@ theorem ncard_sol_27744 : (Sol 27744).ncard = 2
 
 **How the proof works.** Deleting the 1's from a solution leaves a core c of entries ≥ 2 with length k, product P and sum S, and the solution has length n = P − S + k. `Proofs/Singmaster_Core.lean` defines a search `coresOf n` that extends nondecreasing prefixes one entry at a time with pruning bounds and solves for the last two entries directly, and proves it complete (`coresOf_complete`) and sound (`finishQ_sound`) for every n. The value `coresOf 27744 = [[2, 27744], [2, 2, 2, 2, 2, 2, 5, 87]]` is checked by the kernel: `Proofs/Singmaster_CertL.lean` lists the prefixes of every search layer explicitly (layer sizes 1, 166, 986, 1700, 1511, 937, 478, 222, 97, 42, 18, 7, 3, 1, 0), `Proofs/Singmaster_Cert1.lean` to `Cert4.lean` check each layer step in chunks of 128 prefixes with `decide +kernel`, and `Proofs/Singmaster_EnumGen.lean` assembles the steps. No `native_decide` is used.
 
+## Trans. Comb. 9(4): zero-sum flow numbers of categorical and strong products
+
+M. A. Rashid, S. Ahmad, M. F. Hanif, M. K. Siddiqui and M. Naeem, *Zero-sum flow number of categorical and strong product of graphs*, Trans. Comb. 9(4) (2020), 181-199. A zero-sum flow assigns a nonzero integer to every edge so that the values at every vertex sum to zero, and a zero-sum k-flow has all values of absolute value less than k (Definition 1.1 there). The zero-sum flow number F(G) is the least such k, and F(G) = top if no such k exists (Definition 1.2 there). The categorical product G x H joins two pairs when both coordinates are adjacent (Definition 1.3 there), and the strong product joins distinct pairs when every coordinate is equal or adjacent (Definition 1.4 there).
+
+The paper closes with two open problems. Open Problem 1 reads, verbatim: "Fine the exact value of the zero-sum flow number for the categorical product of path Pn and cycle Cn with complete graph Kn." [sic: "Fine" is in the original; the sense is "Find".] Open Problem 2 reads, verbatim: "Fine the exact value of the zero-sum flow number for the strong product of path Pn and cycle Cn with complete graph Kn." [sic, same remark.]
+
+**Answer.** Here n, m, p are independent. For n >= 2, m >= 3 and p >= 2, the categorical product P_n x C_m x K_p has flow number 2, and the strong product P_n strong-prod C_m strong-prod K_p has flow number 3. The case n = m = p >= 3 is the case asked for in Open Problems 1 and 2.
+
+Lean definitions and statements (namespace `ZSFlow`; `Proofs/ZSF_Defs.lean` and `Proofs/ZSF_Main.lean`):
+
+```lean
+def pathG (n : ℕ) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel fun u v => u.val + 1 = v.val
+
+def cycleG (m : ℕ) : SimpleGraph (Fin m) :=
+  SimpleGraph.fromRel fun u v => u.val + 1 = v.val ∨ v.val + 1 = u.val ∨
+    (u.val = 0 ∧ v.val + 1 = m) ∨ (v.val = 0 ∧ u.val + 1 = m)
+
+def completeG (p : ℕ) : SimpleGraph (Fin p) :=
+  SimpleGraph.fromRel fun _ _ => True
+
+def AdjOrEq {V : Type*} (G : SimpleGraph V) (u v : V) : Prop :=
+  u = v ∨ G.Adj u v
+
+def catProd (n m p : ℕ) : SimpleGraph (Fin n × Fin m × Fin p) :=
+  SimpleGraph.fromRel fun v w => (pathG n).Adj v.1 w.1 ∧ (cycleG m).Adj v.2.1 w.2.1 ∧
+    (completeG p).Adj v.2.2 w.2.2
+
+def strongProd (n m p : ℕ) : SimpleGraph (Fin n × Fin m × Fin p) :=
+  SimpleGraph.fromRel fun v w => AdjOrEq (pathG n) v.1 w.1 ∧
+    AdjOrEq (cycleG m) v.2.1 w.2.1 ∧ AdjOrEq (completeG p) v.2.2 w.2.2
+
+def IsZeroSumFlow {V : Type*} [DecidableEq V] [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (k : ℕ) (f : Sym2 V → ℤ) : Prop :=
+  (∀ v w : V, G.Adj v w → f s(v, w) ≠ 0 ∧ |f s(v, w)| < (k : ℤ)) ∧
+    ∀ v, ∑ u ∈ Finset.univ.filter (G.Adj v), f s(v, u) = 0
+
+noncomputable def flowNumber {V : Type*} [DecidableEq V] [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : WithTop ℕ :=
+  sInf {x : WithTop ℕ | ∃ k : ℕ, x = k ∧ ∃ f : Sym2 V → ℤ, IsZeroSumFlow G k f}
+```
+
+```lean
+theorem flowNumber_catProd (n m p : ℕ) (hn : 2 ≤ n) (hm : 3 ≤ m) (hp : 2 ≤ p) :
+    flowNumber (catProd n m p) = ((2 : ℕ) : WithTop ℕ) :=
+  flowNumber_eq_two_of hn hm hp ⟨catFlow, cat_isFlow hn hm hp⟩
+
+theorem flowNumber_strongProd (n m p : ℕ) (hn : 2 ≤ n) (hm : 3 ≤ m) (hp : 2 ≤ p) :
+    flowNumber (strongProd n m p) = ((3 : ℕ) : WithTop ℕ) := by
+  apply flowNumber_eq_three_of hn hm hp
+  by_cases hp4 : 4 ≤ p
+  · exact ⟨strongBigFlow, strongBig_isFlow hn hm hp4⟩
+  · interval_cases p
+    · exact ⟨smallFlow2, small2_isFlow hn hm⟩
+    · exact ⟨smallFlow3, small3_isFlow hn hm⟩
+
+theorem openProblem1 (n : ℕ) (hn : 3 ≤ n) :
+    flowNumber (catProd n n n) = ((2 : ℕ) : WithTop ℕ) :=
+  flowNumber_catProd n n n (by omega) (by omega) (by omega)
+
+theorem openProblem2 (n : ℕ) (hn : 3 ≤ n) :
+    flowNumber (strongProd n n n) = ((3 : ℕ) : WithTop ℕ) :=
+  flowNumber_strongProd n n n (by omega) (by omega) (by omega)
+
+theorem mainTheorems :
+    (∀ n m p : ℕ, 2 ≤ n → 3 ≤ m → 2 ≤ p →
+      flowNumber (catProd n m p) = ((2 : ℕ) : WithTop ℕ)) ∧
+    (∀ n m p : ℕ, 2 ≤ n → 3 ≤ m → 2 ≤ p →
+      flowNumber (strongProd n m p) = ((3 : ℕ) : WithTop ℕ)) ∧
+    (∀ n : ℕ, 3 ≤ n → flowNumber (catProd n n n) = ((2 : ℕ) : WithTop ℕ)) ∧
+    (∀ n : ℕ, 3 ≤ n → flowNumber (strongProd n n n) = ((3 : ℕ) : WithTop ℕ)) :=
+```
+
+The seven modules, in dependency order:
+
+- `Proofs/ZSF_Defs.lean`: the factor graphs `pathG`, `cycleG`, `completeG`, the equal-or-adjacent predicate `AdjOrEq`, the products `catProd` and `strongProd`, `IsZeroSumFlow`, `flowNumber`, their decidability instances, and one `fromRel_adj` unfolding lemma per definition.
+- `Proofs/ZSF_Nbhd.lean`: coordinatewise neighbour finsets for every vertex, so vertex sums factor; `cat_degree`, `strong_degree` and `strong_degree_endpoint` (degree `6p - 1` at a path endpoint), and `no_two_flow_of_odd_degree`.
+- `Proofs/ZSF_Lower.lean`: no zero-sum k-flow with k <= 1 on a graph with an edge (`no_flow_le_one`), and the lower bounds 2 and 3 for the two products.
+- `Proofs/ZSF_Cat.lean`: the categorical construction `catFlow`, the product of three sign factors sP, sC and sK, with `cat_isFlow`.
+- `Proofs/ZSF_StrongBig.lean`: the strong product at p >= 4, the two labellings `thetaVal` and `uVal` at cyclic distance, combined into `strongBigFlow`, with `strongBig_isFlow`.
+- `Proofs/ZSF_StrongSmall.lean`: the strong product at p = 2 and p = 3, explicit 36-class tables (`tableP2`, `tableP3`) evaluated by `smallG2` and `smallG3`, giving `smallFlow2` and `smallFlow3`, with `small2_isFlow` and `small3_isFlow`.
+- `Proofs/ZSF_Main.lean`: exactness from a construction plus the lower bounds (`flowNumber_eq_two_of`, `flowNumber_eq_three_of`), the four main theorems, and `mainTheorems`, checked by `Proofs/Check/ZSFlow.lean`.
+
+**How the proof works.** The lower bounds come first: k <= 1 admits no flow on a graph with an edge, and the strong product has an endpoint vertex of degree 6p - 1, which is odd, so values +-1 at an odd number of edges cannot sum to zero there; hence no zero-sum 2-flow. For the categorical product the edge label is the product sP * sC * sK of three signs read at the canonical endpoint (`catG`, lifted to `catFlow`): in each path slice the two cycle contributions cancel, and each vertex sum factors as a product of slice sums. For the strong product at p >= 4 the label combines two labellings on the K_p coordinate: a cyclic-distance table `thetaVal` whose rows sum to zero after a diagonal filler `-thetaC p`, and a second table `uVal` with vanishing incident sums, used on the pure-K block. At p = 2 and p = 3 the labels are 36-class tables, and vertex sums are checked by splitting into the same-i block (pure-K plus the two cycle blocks, a constant +2 or +4 at p = 3 and +5 or +10 at p = 2) and the cross-i blocks (-2 at p = 3, -5 at p = 2). `ZSF_Main` then combines each construction with the lower bounds. No `native_decide` is used.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -1609,6 +1700,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
+- `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
@@ -1648,6 +1740,7 @@ lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.Singmaster
+lake build Proofs.Check.ZSFlow
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, and `Singmaster.coresOf_27744_enum` uses only `propext`.

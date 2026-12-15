@@ -100,3 +100,10 @@ import Proofs.NCTD_Zero
 import Proofs.NCTD_Main
 import Proofs.KW_Problem1
 import Proofs.Singmaster_27744
+import Proofs.ZSF_Defs
+import Proofs.ZSF_Nbhd
+import Proofs.ZSF_Lower
+import Proofs.ZSF_Cat
+import Proofs.ZSF_StrongBig
+import Proofs.ZSF_StrongSmall
+import Proofs.ZSF_Main
