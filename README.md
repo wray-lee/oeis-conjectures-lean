@@ -76,6 +76,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 2 | "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [mu, infinity and >= are printed as symbols in the original] | **The three exception families hold**, and the even-`b` row at `a = 1` agrees with the general formula: `muVar 1 2 = infinity`; odd `b >= 3` gives `muVar 1 b = 2b`; even `b >= 4` gives `muVar 1 b = 2b + 2`; and `b = a + 1` with `a >= 2` gives `muVar a (a + 1) = 3(2a + 1)`. The general case is open |
+| N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 1 | "Suppose 2a > b, let d = b - a and alpha = floor(b/d). Then alpha(a + b) < muDiv <= alpha(a + b) + d when d >= 2, and muDiv = (alpha - 1)(a + b) + 1 when d = 1." [muDiv, alpha and the inequality signs are printed as symbols in the original] | **The conjecture holds for the cases proved here.** For `d = 1` and `a >= 2`, `muDiv a (a + 1) = a(2a + 1) + 1`. For `d >= 2`, with `a < b < 2a` and `gcd(a, b) = 1`, `alpha(a + b) < muDiv a b <= alpha(a + b) + d` where `alpha = floor(b / (b - a))` and `d = b - a`. The case `a = 1`, `muDiv 1 2 = 4`, is Lemma 4 of Beluhov and is not formalized here |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -1662,6 +1663,64 @@ The seven modules, in dependency order:
 
 **How the proof works.** The lower bounds come first: k <= 1 admits no flow on a graph with an edge, and the strong product has an endpoint vertex of degree 6p - 1, which is odd, so values +-1 at an odd number of edges cannot sum to zero there; hence no zero-sum 2-flow. For the categorical product the edge label is the product sP * sC * sK of three signs read at the canonical endpoint (`catG`, lifted to `catFlow`): in each path slice the two cycle contributions cancel, and each vertex sum factors as a product of slice sums. For the strong product at p >= 4 the label combines two labellings on the K_p coordinate: a cyclic-distance table `thetaVal` whose rows sum to zero after a diagonal filler `-thetaC p`, and a second table `uVal` with vanishing incident sums, used on the pure-K block. At p = 2 and p = 3 the labels are 36-class tables, and vertex sums are checked by splitting into the same-i block (pure-K plus the two cycle blocks, a constant +2 or +4 at p = 3 and +5 or +10 at p = 2) and the cross-i blocks (-2 at p = 3, -5 at p = 2). `ZSF_Main` then combines each construction with the lower bounds. No `native_decide` is used.
 
+## Advances in Combinatorics 2022:4: Beluhov's Conjecture 1 on the least non-multiple size
+
+Nikolai Beluhov, *Leaper Tours*, Advances in Combinatorics 2022:4 (arXiv:2104.13017). Section 10 of the paper renames the parameters `(a, b)` with `0 < a < b` and `gcd(a, b) = 1`. Let `muDiv` be the smallest positive integer `n` such that `a + b` does not divide `n` and the projection graph `(a, b, n)` is Hamiltonian, as defined in Section 10. Put `d = b - a` and `alpha = floor(b / d)`. Beluhov states Conjecture 1 in Section 10 as follows. Suppose `2a > b`, let `d = b - a` and `alpha = floor(b / d)`. Then `alpha(a + b) < muDiv <= alpha(a + b) + d` when `d >= 2`, and `muDiv = (alpha - 1)(a + b) + 1` when `d = 1`. [The paper prints muDiv and alpha as symbols and the inequalities as mathematical symbols.] The paper reports verification for the coprime pairs `0 < a < b < 2a` with `d <= 7` and `alpha <= 7`.
+
+**What is proved.** For `d = 1` and `a >= 2`, `muDiv a (a + 1) = a(2a + 1) + 1`. For `d >= 2`, with `a < b < 2a` and `gcd(a, b) = 1`, `alpha(a + b) < muDiv a b <= alpha(a + b) + d`, where `alpha = floor(b / (b - a))` and `d = b - a`. The value `muDiv 1 2 = 4` is Lemma 4 of Beluhov (Section 3); it is not formalized here. No claim is made here about `Pi(1, 2, n)` for other `n`.
+
+Lean definitions and statements (namespace `Leaper`; `Proofs/MuDiv_Defs.lean`, `Proofs/MuDiv_Lower.lean`, `Proofs/MuDiv_LowerGen.lean`, `Proofs/MuDiv_Gen.lean`):
+
+```lean
+noncomputable def muDiv (a b : ℕ) : WithTop ℕ :=
+  sInf {x : WithTop ℕ | ∃ n : ℕ, x = n ∧ 0 < n ∧ ¬ (a + b) ∣ n ∧
+    ∃ E : Finset (Sym2 (Fin n)), IsTour (piGraph a b n) E}
+```
+
+```lean
+theorem muDiv_eq_top (a : ℕ) (ha : 2 ≤ a) :
+    muDiv a (a + 1) = ((a * (2 * a + 1) + 1 : ℕ) : WithTop ℕ)
+
+theorem lt_muDiv_gen (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hd : 2 ≤ b - a) :
+    ((b / (b - a) * (a + b) + 1 : ℕ) : WithTop ℕ) ≤ muDiv a b
+
+theorem muDiv_le_gen (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hd : 2 ≤ b - a) :
+    muDiv a b ≤ ((b / (b - a) * (a + b) + (b - a) : ℕ) : WithTop ℕ)
+```
+
+The lower bound `lt_muDiv_gen` gives `alpha(a + b) + 1 <= muDiv a b`, hence `alpha(a + b) < muDiv a b`. The upper bound `muDiv_le_gen` gives `muDiv a b <= alpha(a + b) + d`. Together they are the `d >= 2` case. The `d = 1` theorems are `le_muDiv_top` and `muDiv_le_top` in `Proofs/MuDiv_Lower.lean` and `Proofs/MuDiv_Upper.lean`, assembled as `muDiv_eq_top`. The check files are `Proofs/Check/MuDivUpper.lean`, `Proofs/Check/MuDivEq.lean`, `Proofs/Check/MuDivGen.lean`, `Proofs/Check/MuDivGen2.lean` and `Proofs/Check/MuDivGen3.lean`.
+
+The fifteen modules, in dependency order:
+
+- `Proofs/MuDiv_Defs.lean`: the definition `muDiv` and the interface lemmas connecting a tour at a non-multiple size to an upper bound and absence of tours below a threshold to a lower bound, with the 2-factor bridge.
+- `Proofs/MuDiv_UpperSeg.lean`: value segments for the `d = 1` tour at `n = a(2a + 1) + 1`, with membership, disjointness and length facts.
+- `Proofs/MuDiv_Upper.lean`: the Hamiltonian cycle at `n = a(2a + 1) + 1` for `a >= 2` (`exists_tour_top`, `muDiv_le_top`).
+- `Proofs/MuDiv_LowerCount.lean`: block sums for the sign `thSign` and the pure-B gap count used by the lower-bound certificates.
+- `Proofs/MuDiv_LowerCert.lean`: the splice sign certificate `sgnA` / `sgnB` / `sgnBr` and its gap count.
+- `Proofs/MuDiv_Lower.lean`: the certificate lemma for `d = 1` and `muDiv_eq_top`: `muDiv a (a + 1) = a(2a + 1) + 1` for `a >= 2` (`le_muDiv_top`, `no_twoFactor_below`).
+- `Proofs/MuDiv_LowerGen.lean`: the splice certificate family for `d >= 2` and `lt_muDiv_gen` (`no_twoFactor_below_gen`).
+- `Proofs/MuDiv_UpperA2.lean`: the Hamiltonian cycle at `n = 2(a + b) + d` for `alpha = 2` (`exists_tour_alpha2`, `muDiv_le_alpha2`), with the generic `valRel2` and position machinery.
+- `Proofs/MuDiv_UpperA3.lean`: the Hamiltonian cycle at `n = 3(a + b) + d` for `alpha = 3` (`exists_tour_alpha3`, `muDiv_le_alpha3`).
+- `Proofs/MuDiv_GenSeg.lean`: the general sector base: `GenParams`, the sector coordinates and their bijection, segment definitions with chain, head, last, length, membership and nodup facts, the `JFp` / `JGs` bijections, and the sector covering fact.
+- `Proofs/MuDiv_GenEven.lean`: the general upper bound for even `alpha` (`exists_tour_gen_even`), with its own de-duplicated block variants.
+- `Proofs/MuDiv_GenOddA.lean`: the odd `alpha` seam pieces with de-duplicated blocks (`downPairO`, `upGroupO`, `spiralSectorO`, `bottomOddO`, `excursionO`) and their chain, head, last and length facts.
+- `Proofs/MuDiv_GenOddS.lean`: the odd `alpha` covering and excursion routing on top of `MuDiv_GenOddA`.
+- `Proofs/MuDiv_GenOdd.lean`: the general upper bound for odd `alpha` (`exists_tour_gen_odd`), assembled from the excursion blocks.
+- `Proofs/MuDiv_Gen.lean`: the general upper bound for all `d >= 2` (`exists_tour_gen`, `muDiv_le_gen`), by parity of `alpha`.
+
+`Proofs/MuDiv_GenSeg.lean` also contains composite block definitions from the construction blueprint that the final proof does not use: `upGroup`, `spiralSector`, `spiralSector0`, `bottomOdd`, `excursionEven` and `excursionOdd`. None of the six names is referenced outside comments in `MuDiv_GenEven`, `MuDiv_GenOddA`, `MuDiv_GenOddS`, `MuDiv_GenOdd` or `MuDiv_Gen`. The even and odd layers use de-duplicated variants instead (suffix `T` in `MuDiv_GenEven`, suffix `O` in `MuDiv_GenOddA`).
+
+**How the proof works.** The upper bounds are explicit Hamiltonian cycles. For `d = 1` the cycle at `n = a(2a + 1) + 1` is assembled from value segments (`MuDiv_UpperSeg`, `MuDiv_Upper`). For `alpha = 2` and `alpha = 3` the cycles at `n = 2(a + b) + d` and `n = 3(a + b) + d` are built in position coordinates modulo `a + b` (`MuDiv_UpperA2`, `MuDiv_UpperA3`). For general `alpha` and `d >= 2` the cycle is built sector by sector (`MuDiv_GenSeg`, `MuDiv_GenEven`, `MuDiv_GenOddA`, `MuDiv_GenOddS`, `MuDiv_GenOdd`, `MuDiv_Gen`); consecutive vertices differ by `a` or `b`, the vertex list is a permutation of `[0, n)`, and `isTour_of_listCycle` gives the tour. The lower bounds exclude tours below the stated sizes. A tour would give a 2-factor; the diagonal sweep identity (`Leaper_Bridge`) turns a 2-factor into an inequality for every weight function. The sign certificates in `MuDiv_LowerCert` and `MuDiv_LowerGen` have a positive gap, so the inequality fails and no 2-factor, hence no tour, exists below `a(2a + 1) + 1` for `d = 1` and below `alpha(a + b) + 1` for `d >= 2`.
+
+Extra heartbeat settings in these modules (the default is 200000):
+
+- `Proofs/MuDiv_GenOddA.lean:20`: `set_option maxHeartbeats 800000`
+- `Proofs/MuDiv_GenOddS.lean:8`: `set_option maxHeartbeats 800000`
+- `Proofs/MuDiv_LowerCert.lean:1836`: `set_option maxHeartbeats 1200000 in`
+- `Proofs/MuDiv_UpperA3.lean:786`: `set_option maxHeartbeats 1600000 in`
+
 ## Advances in Combinatorics 2022:4: exceptional families of Beluhov's Conjecture 2 on leaper tours
 
 Nikolai Beluhov, *Leaper Tours*, Advances in Combinatorics 2022:4 (arXiv:2104.13017). Section 3 of the paper defines the projection graph: for parameters `p` and `q`, the graph `(p, q, I)` has vertex set a finite interval `I` and edges between the vertices that differ by `p` or by `q`; when only the size `n = |I|` matters it writes `(p, q, n)`, with `I = [0, n-1]` for concreteness. A tour is a closed Hamiltonian cycle; the introduction of the paper does not count an empty sequence or a two-move back-and-forth as a tour, so a tour visits at least three cells. Let `muVar` be the smallest positive integer `n` such that `(a, b, n)` admits at least two distinct tours, and set `muVar = infinity` when no such `n` exists. Conjecture 2 there reads, verbatim: "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [The paper prints mu, infinity and >= as mathematical symbols. In family (c), `3(a + b)` with `b = a + 1` is `3(2a + 1)`.]
@@ -1767,6 +1826,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/MuDiv_*.lean` (fifteen modules: `Defs`, `UpperSeg`, `Upper`, `LowerCount`, `LowerCert`, `Lower`, `LowerGen`, `UpperA2`, `UpperA3`, `GenSeg`, `GenEven`, `GenOddA`, `GenOddS`, `GenOdd`, `Gen`) were built one module at a time in that order with `lake build Proofs.MuDiv_<name>` under 3.3 GB, in the same setting, after the `Leaper_*` modules they import had been built. The five check files `Proofs/Check/MuDivUpper.lean`, `MuDivEq.lean`, `MuDivGen.lean`, `MuDivGen2.lean` and `MuDivGen3.lean` then build as well; each reported theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
@@ -1808,6 +1868,11 @@ lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
 lake build Proofs.Check.Leaper
+lake build Proofs.Check.MuDivUpper
+lake build Proofs.Check.MuDivEq
+lake build Proofs.Check.MuDivGen
+lake build Proofs.Check.MuDivGen2
+lake build Proofs.Check.MuDivGen3
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, and `Singmaster.coresOf_27744_enum` uses only `propext`.
