@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation and the Fibonacci Quarterly settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation, the Fibonacci Quarterly and the Journal of Combinatorics settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation* and the *Fibonacci Quarterly*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation*, the *Fibonacci Quarterly* and the *Journal of Combinatorics*.
 
 **OEIS:**
 
@@ -77,6 +77,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 2 | "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [mu, infinity and >= are printed as symbols in the original] | **The three exception families hold**, and the even-`b` row at `a = 1` agrees with the general formula: `muVar 1 2 = infinity`; odd `b >= 3` gives `muVar 1 b = 2b`; even `b >= 4` gives `muVar 1 b = 2b + 2`; and `b = a + 1` with `a >= 2` gives `muVar a (a + 1) = 3(2a + 1)`. The general case is open |
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 1 | "Suppose 2a > b, let d = b - a and alpha = floor(b/d). Then alpha(a + b) < muDiv <= alpha(a + b) + d when d >= 2, and muDiv = (alpha - 1)(a + b) + 1 when d = 1." [muDiv, alpha and the inequality signs are printed as symbols in the original] | **The conjecture holds for the cases proved here.** For `d = 1` and `a >= 2`, `muDiv a (a + 1) = a(2a + 1) + 1`. For `d >= 2`, with `a < b < 2a` and `gcd(a, b) = 1`, `alpha(a + b) < muDiv a b <= alpha(a + b) + d` where `alpha = floor(b / (b - a))` and `d = b - a`. The case `a = 1`, `muDiv 1 2 = 4`, is Lemma 4 of Beluhov and is not formalized here |
+
+**Journal of Combinatorics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422), Conjecture 1 | "The shuffling weight function produced by the algorithm is symmetric." | **False.** For (k, n) = (6, 32), φ(0) + φ(191) = 14 but φ(38) + φ(153) = 13 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -1780,6 +1786,23 @@ The ten modules, in dependency order:
 
 **How the proof works.** A tour edge set is first reduced to indicator equations: in `Leaper_Bridge`, `degEqTwo_of_tour` says every vertex has degree two in the edge set, and `not_closed_of_tour` says no proper nonempty vertex set is closed under the edge set, while `row1_sweep_eq` and `diag_sweep_eq` write the degree condition at each vertex as an equation over the short-edge and long-edge indicators. For the row `a = 1`, the alternating-sum machinery (`altSum_master` and its corollaries) forces the indicator row from the left end: below `2b` there is at most one tour (`row1_odd_unique_below` for odd `b`; `row1_even_unique_below_2b` for even `b`). For odd `b >= 3` the threshold `n = 2b` carries two tours, the all-long tour and the perimeter tour (`row1_odd_two_at`), so `muVar 1 b = 2b`. For even `b >= 4` there is exactly one tour at `n = 2b` (the perimeter, `row1_even_unique_at_2b`) and exactly one at `n = 2b+1` (the all-long factor, `row1_even_unique_at_2b1`), and two at `n = 2b+2` (`row1_even_two_at`, separated by the long edge `(b, 2b)`), so `muVar 1 b = 2b + 2`. The case `(1,2)` is a left-to-right forcing induction (`one_two_unique_induction`, `one_two_forced_step`): the tour is unique for every `n >= 3`, so `muVar 1 2 = top`. For family (c) with `b = a+1`, Lemma W (`diag_W_cases`) splits every 2-factor at position `a` into cases A and B; case A disconnects (`diag_W_caseA_not_tour`), and Lemma W' is Lemma W transported by the reflection `reflEdges` (`diag_Wprime_cases`). Below the threshold `3s = 6a+3` for `a >= 3`, the `B2/B3` transfer table propagates the end data across the row, and the ranges are excluded in turn: at most one tour for `n <= s`, none for `s < n < 2s`, one at `n = 2s`, and none in the three ranges `4a+3 <= n <= 5a`, `5a+1 <= n <= 5a+3` and `5a+4 <= n <= 6a+2` (`diag_rangeA_kill`, `diag_rangeB_kill`, `diag_rangeC_kill_ge4`, with `diag_rangeC_a3` at `a = 3` and `diag_a4_truncation` at `a = 4`), assembled in `diag_unique_below`. At the threshold `n = 6a+3` the two listed tours `T_turn` and `T_straight` are tours (`diag_two_at_threshold`), separated by the `a`-edge `(3a+1, 4a+1)`, and the forcing analysis (`diagThresh_XX_tour`, `diagThresh_YY_tour`, `diagThresh_XY_not_tour`, `diagThresh_YX_not_tour`) shows every tour there is one of them; the `a = 3` and `a = 4` truncations where the general ranges collide with low positions are isolated (`diagThresh_a3_*`, `diagThresh_a4_*`). The case `a = 2` is finite: the sweep `sweepFactors` enumerates all indicator rows, completeness and soundness are proved (`sweep_go_complete`, `sweep_go_sound`), and the kernel check `diag2_check` leaves at most one connected row for each `n < 15` and two tours at `n = 15` (`diag2_unique_below`, `diag2_two_at`, `muVar_two_three_aux`). `Leaper_Main` then reads off `muVar a (a+1) = 3(2a+1)` for `a >= 2` (`muVar_self_add_one`).
 
+## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
+
+S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422). Section 2.1 of the paper gives an algorithm that produces a shuffling weight function φ on the subscripts 0, …, N−1 (N = kn), and Conjecture 1 (arXiv p. 6; journal p. 128) reads: "The shuffling weight function produced by the algorithm is symmetric.", where symmetric means that φ(i) + φ(N−1−i) is independent of i. The algorithm builds a directed graph on {0, …, n−1} from the lowest uncrossed cell of each column j, assigns the current weight to every cell lying on a directed cycle, crosses those cells out, and repeats with the weight increased by 1.
+
+**The counterexample.** For (k, n) = (6, 32), N = 192, the algorithm produces φ with φ(0) + φ(191) = 0 + 14 = 14, whereas φ(38) + φ(153) = 3 + 10 = 13. The four indices {38, 76, 115, 153} violate symmetry; at the other 188 indices the sum is 14. The output satisfies Definition 1 of the paper, so it is a valid output of the algorithm, not an illegal output.
+
+```lean
+def BGShuffle.symmetric (k n : Nat) : Prop :=
+  ∀ i : Fin (k * n), (BGShuffle.phi k n)[i.val]! + (BGShuffle.phi k n)[k * n - 1 - i.val]! =
+    (BGShuffle.phi k n)[0]! + (BGShuffle.phi k n)[k * n - 1]!
+theorem BGShuffle.not_symmetric_6_32 : ¬ BGShuffle.symmetric 6 32
+```
+
+`Proofs/BGShuffle.lean` has no imports at all; it uses only the core library, not Mathlib. The definitions `phi` and `symmetric` implement the Section 2.1 algorithm and the paper's notion of symmetry.
+
+**How the proof works.** The theorem specializes the assumed symmetry to i = 38 and i = 0 and closes the goal by `decide +kernel`: the kernel evaluates both sides on the 192-entry list produced by the algorithm and reduces the false equality φ(38) + φ(153) = φ(0) + φ(191), that is 13 = 14. No elaborator evaluation and no compiled code are involved, and no extra axioms are introduced: `BGShuffle.not_symmetric_6_32` depends only on `propext`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -1829,6 +1852,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/MuDiv_*.lean` (fifteen modules: `Defs`, `UpperSeg`, `Upper`, `LowerCount`, `LowerCert`, `Lower`, `LowerGen`, `UpperA2`, `UpperA3`, `GenSeg`, `GenEven`, `GenOddA`, `GenOddS`, `GenOdd`, `Gen`) were built one module at a time in that order with `lake build Proofs.MuDiv_<name>` under 3.3 GB, in the same setting, after the `Leaper_*` modules they import had been built. The five check files `Proofs/Check/MuDivUpper.lean`, `MuDivEq.lean`, `MuDivGen.lean`, `MuDivGen2.lean` and `MuDivGen3.lean` then build as well; each reported theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
+- `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -1873,9 +1897,10 @@ lake build Proofs.Check.MuDivEq
 lake build Proofs.Check.MuDivGen
 lake build Proofs.Check.MuDivGen2
 lake build Proofs.Check.MuDivGen3
+lake build Proofs.Check.BGShuffle
 ```
 
-Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, and `Singmaster.coresOf_27744_enum` uses only `propext`.
+Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
 
 To regenerate `Proofs/A262999/*.lean`, run `python scripts/a262999/gen.py`. It needs numpy and about 1.2 GB of memory, and its output is identical to the committed files.
 

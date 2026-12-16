@@ -132,3 +132,4 @@ import Proofs.MuDiv_GenOddA
 import Proofs.MuDiv_GenOddS
 import Proofs.MuDiv_GenOdd
 import Proofs.MuDiv_Gen
+import Proofs.BGShuffle
