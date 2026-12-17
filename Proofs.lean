@@ -132,4 +132,15 @@ import Proofs.MuDiv_GenOddA
 import Proofs.MuDiv_GenOddS
 import Proofs.MuDiv_GenOdd
 import Proofs.MuDiv_Gen
+import Proofs.Conj3_Bk
+import Proofs.Conj3_Seg
+import Proofs.Conj3_Tour
+import Proofs.Conj3_Main
+import Proofs.Conj3U_Defs
+import Proofs.Conj3U_Bits
+import Proofs.Conj3U_Least
+import Proofs.Conj3U_Good
+import Proofs.Conj3U_Bad
+import Proofs.Conj3U_Tail
+import Proofs.Conj3U_Main
 import Proofs.BGShuffle

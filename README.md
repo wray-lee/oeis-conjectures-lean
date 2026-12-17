@@ -77,6 +77,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 2 | "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [mu, infinity and >= are printed as symbols in the original] | **The three exception families hold**, and the even-`b` row at `a = 1` agrees with the general formula: `muVar 1 2 = infinity`; odd `b >= 3` gives `muVar 1 b = 2b`; even `b >= 4` gives `muVar 1 b = 2b + 2`; and `b = a + 1` with `a >= 2` gives `muVar a (a + 1) = 3(2a + 1)`. The general case is open |
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 1 | "Suppose 2a > b, let d = b - a and alpha = floor(b/d). Then alpha(a + b) < muDiv <= alpha(a + b) + d when d >= 2, and muDiv = (alpha - 1)(a + b) + 1 when d = 1." [muDiv, alpha and the inequality signs are printed as symbols in the original] | **The conjecture holds for the cases proved here.** For `d = 1` and `a >= 2`, `muDiv a (a + 1) = a(2a + 1) + 1`. For `d >= 2`, with `a < b < 2a` and `gcd(a, b) = 1`, `alpha(a + b) < muDiv a b <= alpha(a + b) + d` where `alpha = floor(b / (b - a))` and `d = b - a`. The case `a = 1`, `muDiv 1 2 = 4`, is Lemma 4 of Beluhov and is not formalized here |
+| N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 3 | "Suppose that 2a > b. Let d = b - a and alpha = floor(b/d). Suppose, furthermore, that alpha is even and that a mod d = b mod d > d/2. Then the projection graph (a, b, 2*alpha*b - d) admits a unique tour." [alpha and the inequality signs are printed as symbols in the original; the extracted text drops every alpha sign, and the size 2*alpha*b - d is restored from the construction that follows the conjecture] | **Existence holds for every even `alpha`** (without the condition `a mod d > d/2`): for `a < b < 2a` and `gcd(a, b) = 1`, `Pi(a, b, 2*alpha*b - d)` with `d = b - a` and `alpha = b / d` even has a tour. **Uniqueness is proved only for `alpha = 2`** (`k = 1`, with `a mod d > d/2`). The cases `alpha >= 4` are open |
 
 **Journal of Combinatorics:**
 
@@ -1786,6 +1787,84 @@ The ten modules, in dependency order:
 
 **How the proof works.** A tour edge set is first reduced to indicator equations: in `Leaper_Bridge`, `degEqTwo_of_tour` says every vertex has degree two in the edge set, and `not_closed_of_tour` says no proper nonempty vertex set is closed under the edge set, while `row1_sweep_eq` and `diag_sweep_eq` write the degree condition at each vertex as an equation over the short-edge and long-edge indicators. For the row `a = 1`, the alternating-sum machinery (`altSum_master` and its corollaries) forces the indicator row from the left end: below `2b` there is at most one tour (`row1_odd_unique_below` for odd `b`; `row1_even_unique_below_2b` for even `b`). For odd `b >= 3` the threshold `n = 2b` carries two tours, the all-long tour and the perimeter tour (`row1_odd_two_at`), so `muVar 1 b = 2b`. For even `b >= 4` there is exactly one tour at `n = 2b` (the perimeter, `row1_even_unique_at_2b`) and exactly one at `n = 2b+1` (the all-long factor, `row1_even_unique_at_2b1`), and two at `n = 2b+2` (`row1_even_two_at`, separated by the long edge `(b, 2b)`), so `muVar 1 b = 2b + 2`. The case `(1,2)` is a left-to-right forcing induction (`one_two_unique_induction`, `one_two_forced_step`): the tour is unique for every `n >= 3`, so `muVar 1 2 = top`. For family (c) with `b = a+1`, Lemma W (`diag_W_cases`) splits every 2-factor at position `a` into cases A and B; case A disconnects (`diag_W_caseA_not_tour`), and Lemma W' is Lemma W transported by the reflection `reflEdges` (`diag_Wprime_cases`). Below the threshold `3s = 6a+3` for `a >= 3`, the `B2/B3` transfer table propagates the end data across the row, and the ranges are excluded in turn: at most one tour for `n <= s`, none for `s < n < 2s`, one at `n = 2s`, and none in the three ranges `4a+3 <= n <= 5a`, `5a+1 <= n <= 5a+3` and `5a+4 <= n <= 6a+2` (`diag_rangeA_kill`, `diag_rangeB_kill`, `diag_rangeC_kill_ge4`, with `diag_rangeC_a3` at `a = 3` and `diag_a4_truncation` at `a = 4`), assembled in `diag_unique_below`. At the threshold `n = 6a+3` the two listed tours `T_turn` and `T_straight` are tours (`diag_two_at_threshold`), separated by the `a`-edge `(3a+1, 4a+1)`, and the forcing analysis (`diagThresh_XX_tour`, `diagThresh_YY_tour`, `diagThresh_XY_not_tour`, `diagThresh_YX_not_tour`) shows every tour there is one of them; the `a = 3` and `a = 4` truncations where the general ranges collide with low positions are isolated (`diagThresh_a3_*`, `diagThresh_a4_*`). The case `a = 2` is finite: the sweep `sweepFactors` enumerates all indicator rows, completeness and soundness are proved (`sweep_go_complete`, `sweep_go_sound`), and the kernel check `diag2_check` leaves at most one connected row for each `n < 15` and two tours at `n = 15` (`diag2_unique_below`, `diag2_two_at`, `muVar_two_three_aux`). `Leaper_Main` then reads off `muVar a (a+1) = 3(2a+1)` for `a >= 2` (`muVar_self_add_one`).
 
+## Advances in Combinatorics 2022:4: Beluhov's Conjecture 3 on unique tours at even alpha
+
+Nikolai Beluhov, *Leaper Tours*, Advances in Combinatorics 2022:4 (arXiv:2104.13017). Section 10 of the paper renames the parameters `(a, b)` with `0 < a < b` and `gcd(a, b) = 1`, and writes `d = b - a` and `alpha = floor(b / d)`. The projection graph `Pi(a, b, n)` has vertex set `{0, ..., n-1}` and an edge `{u, v}` whenever `|u - v|` is `a` or `b`; a tour is a Hamiltonian cycle, counted as an edge set (`piGraph`, `IsTour`). Beluhov states Conjecture 3 in Section 10 as follows: "Suppose that 2a > b. Let d = b - a and alpha = floor(b/d). Suppose, furthermore, that alpha is even and that a mod d = b mod d > d/2. Then the projection graph (a, b, 2*alpha*b - d) admits a unique tour." [The paper prints alpha and the inequality signs as mathematical symbols. In the extracted text every alpha sign is missing; the size `2*alpha*b - d` is restored from the construction that follows the conjecture, which splits the vertex interval into blocks of sizes `2ka`, `d, ..., d`, `2ka` with `alpha = 2k`, and `4ka + (4k - 1)d = 2*alpha*b - d`.] The paper reports verification for the 60 admissible pairs with `d <= 10` and `alpha <= 8`.
+
+**What is proved.** Existence holds for every even `alpha` and does not need the condition `a mod d > d/2`: for `a < b < 2a` and `gcd(a, b) = 1`, the graph `Pi(a, b, 2*alpha*b - d)` with `d = b - a`, `alpha = b / d` even and `n = 2*alpha*b - d` has a tour (`exists_tour_conj3`). Uniqueness is proved only in the case `alpha = 2` (`k = 1`, with `a mod d > d/2`): for `a < b < 2a`, `gcd(a, b) = 1`, `b / (b - a) = 2` and `b - a < 2 * (a % (b - a))`, the graph `Pi(a, b, 2*alpha*b - d)` has exactly one tour (`unique_tour_k1`). The cases `alpha >= 4` are open. For `k = 2` the `k = 1` classification does not extend: at `(a, b) = (11, 14)` the graph `Pi(11, 14, 109)` has 35 two-factors, and the 34 other than the explicit tour are disconnected, so a completeness statement for the `k = 1` switch moves is false (a numerical observation, not formalized here).
+
+Lean definitions and statements (namespace `Leaper`; `Proofs/Conj3_Bk.lean`, `Proofs/Conj3_Main.lean`, `Proofs/Conj3U_Defs.lean`, `Proofs/Conj3U_Main.lean`):
+
+```lean
+structure Conj3Params (a b : ℕ) where
+  d : ℕ
+  α : ℕ
+  r : ℕ
+  k : ℕ
+  n : ℕ
+  hd   : d = b - a
+  hα   : α = b / d
+  hk   : α = 2 * k
+  hk1  : 1 ≤ k
+  hα2  : 2 ≤ α
+  hb   : b = α * d + r
+  ha   : a = (α - 1) * d + r
+  hr   : r < d
+  hcop : Nat.Coprime r d
+  hn   : n = 2 * α * b - d
+```
+
+```lean
+theorem exists_tour_conj3 (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hev : b / (b - a) % 2 = 0) :
+    ∃ E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))),
+      IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E
+
+theorem unique_tour_k1 (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hev : b / (b - a) % 2 = 0)
+    (hr : b - a < 2 * (a % (b - a))) (hk1 : b / (b - a) = 2) :
+    ∃! E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))),
+      IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E
+```
+
+Here `2 * (b / (b - a)) * b - (b - a)` is `2*alpha*b - d`, and `b / (b - a) % 2 = 0` says that `alpha` is even. `unique_tour_k1` is stated for `alpha = 2` only. In the uniqueness proof the explicit tour is given by its indicator table in `(d, r)` coordinates, with `a = d + r`, `b = 2d + r`, `n = 7d + 4r` (`Proofs/Conj3U_Defs.lean`):
+
+```lean
+def k1xE (d r v : ℕ) : ℕ :=
+  if v < d + r then 1
+  else if v < 2 * d + r then 0
+  else if v < 2 * d + 2 * r then 0
+  else if v < 3 * d + r then 0
+  else if v < 3 * d + 2 * r then 1
+  else if v < 5 * d + 2 * r then 0
+  else if v < 5 * d + 3 * r then 1
+  else if v < 6 * d + 3 * r then 1
+  else 0
+
+def IsK1Bits (d r : ℕ) (F : Finset (Sym2 (Fin (7 * d + 4 * r)))) (kk : ℕ → ℤ) : Prop :=
+  ∀ v < 7 * d + 4 * r,
+    ((indA F (d + r) v : ℤ) = (k1xE d r v : ℤ) + lagZ kk (2 * d + r) v + kk v) ∧
+    ((indB F (2 * d + r) v : ℤ) = (k1yE d r v : ℤ) - lagZ kk (d + r) v - kk v)
+```
+
+The check files are `Proofs/Check/Conj3Exist.lean` and `Proofs/Check/Conj3U.lean`.
+
+The eleven modules, in dependency order:
+
+- `Proofs/Conj3_Bk.lean`: the parameter structure `Conj3Params` and `conj3_facts`, the descending step `descentStep` / `bkDescent`, and the path system `bkLower` (for `j <= k`) and `bkPath` (with the reverse branch for `j > k`), with length, endpoint, nonempty, chain, bound and nodup facts (`bkPath_chain`, `bkPath_nodup`, `bkPath_mem_lt`, `bkPath_length`).
+- `Proofs/Conj3_Seg.lean`: the covering account `bkPath_cover` / `bkPath_cover_k`, the translated segment `conj3LSeg` and its reflection `conj3RSeg`, their lengths and chain facts, the block start `dStart`, and the pencil difference `pencil_diff` across the seams.
+- `Proofs/Conj3_Tour.lean`: the segment end positions `lSeg_last` / `rSeg_last`, the sum relocation `sum_range_neg_shift`, and the total lengths of the left and right copies (`lSeg_total`, `rSeg_even_total`).
+- `Proofs/Conj3_Main.lean`: the sweep assembly `tourList`; `segOf_*` and `junction_*` for the segment order, `netN_coprime`, `image_affine`, `tourList_chain`, `tourList_lt`, `tourList_length`, `tourList_surj`, `tourList_head`, `tourList_getLast`, `tourList_close`, and `exists_tour_conj3`. The existence modules additionally import the existing `Proofs.Leaper_ListCycle` (`isTour_of_listCycle`) and, for `valRel2`, `Proofs.MuDiv_UpperA2` and `Proofs.MuDiv_GenSeg`.
+- `Proofs/Conj3U_Defs.lean`: the `alpha = 2` indicators `k1xE` / `k1yE` (nine regions), the lag `lagZ`, the defects `k1dx` / `k1dy`, the bits predicate `IsK1Bits`, the parameter conversion `k1_param_eq`, the nine-region pattern lemmas `k1pat_R1` to `k1pat_R9`, and the table degree equation `k1tab_deg`.
+- `Proofs/Conj3U_Bits.lean`: the defect degree equation `defect_eq`, existence of the defect sequence by the `x`-recursion alone (`kk_exists`), both bits equations (`bits_of_kk`), and the local rules `local_interior`, `local_truncB`, `local_R9`.
+- `Proofs/Conj3U_Least.lean`: the least-index sign rule `least_sign` and the region split `least_cases` into the good families `P1`, `P2` and the bad families `C1`, `R6`, `NEG-R5`, `NEG-R8`.
+- `Proofs/Conj3U_Good.lean`: the closed 4-cycles at good least indices (`good_P1_closed`, `good_P2_closed`) and equality of edge sets with the table indicators (`eq_of_kk_zero`).
+- `Proofs/Conj3U_Bad.lean`: exclusion of the bad families `NEG-R8` (`neg_R8_excl`), `NEG-R5` (`neg_R5_excl`), `R6` (`r6_excl`) and the low branch of `C1` (`c1_low_excl`, `c1_common`).
+- `Proofs/Conj3U_Tail.lean`: the `C1` tail relations `kk_zero_tail`, the odd case `c1_tail_odd_excl` and the even case `c1_tail_even_excl`, assembled in `c1_tail_excl` and `c1_excl`.
+- `Proofs/Conj3U_Main.lean`: `kk_eq_zero_of_tour`, the indicator table of any tour `ind_table_of_tour`, two-tour equality `eq_tours_k1`, and `unique_tour_k1`.
+
+**How the proof works.** Existence is proved by a vertex order rather than an edge set. For `alpha = 2k` the paper's construction places a translated copy of the path system `B_k` at one end of `[0, n)` and a reflected copy at the other, joined by pencils across the `2k - 1` middle `d`-blocks. `Conj3_Bk` builds the abstract `B_k` paths as lists by a descent step and its two-edge extensions and proves their endpoints and no repetitions; `Conj3_Seg` and `Conj3_Tour` account for every block and for the segment lengths and seam differences. `Conj3_Main` concatenates `2k` segments per sweep into `tourList`; one sweep shifts the source position by `netN`, congruent to `(-1)^{k+1} r` modulo `d` (`netN_coprime`), so the `d` sweeps visit every position of every segment exactly once. The list has length `n` (`tourList_length`) and contains every value below `n` (`tourList_surj`), hence is nodup; adjacent vertices differ by `a` or `b` (`tourList_chain`) and the last-to-first seam is an edge (`tourList_close`), so `isTour_of_listCycle` yields `exists_tour_conj3`. Uniqueness at `alpha = 2` is a sweep over `Z`. Writing `d = b - a`, `r = a % d`, `a = d + r`, `b = 2d + r`, `n = 7d + 4r` (`k1_param_eq`), the defects of any 2-factor `F` against the indicator table of the explicit tour satisfy the degree equation `defect_eq` (`Conj3U_Bits`), which defines the defect sequence `kk` by the `x`-recursion alone (`kk_exists`, a fuel recursion in place of the paper's `Z[z]` factorisation); `bits_of_kk` then gives both bits equations `IsK1Bits`. If `kk` is not identically zero, let `s` be its least nonzero index. For a tour `F` (so `F` has no proper nonempty closed vertex set, `not_closed_of_tour`), `least_sign` and `least_cases` (`Conj3U_Least`) force `kk s = 1` with table pattern `(0, 1)` or `kk s = -1` with `(1, 0)` and place `s` in one of six regions: the good families `P1`, `P2` and the bad families `C1`, `R6`, `NEG-R5`, `NEG-R8`. In `P1` and `P2` the local rules show that the 4-cycle cut out at `s` is closed under the edges of `F` (`good_P1_closed`, `good_P2_closed`), contradicting `not_closed_of_tour`. In the bad families the local rules at concrete positions propagate forced values of `kk` until two of them collide (`neg_R8_excl`, `neg_R5_excl`, `r6_excl` in `Conj3U_Bad`, `c1_low_excl` for the low branch of `C1`). In `Conj3U_Tail` the tail relations beyond `6d + 3r = n - a` and `5d + 3r = n - a - d` give, for the remaining `C1` branch `kk (s + d) = 1`, either a collision of propagated values or a period and antiperiod of `kk` on the end of `[0, n)` that force `kk` to vanish there (`kk_zero_tail`); both parities of `d` are handled (`c1_tail_odd_excl`, `c1_tail_even_excl`), assembled in `c1_tail_excl` and `c1_excl`. Hence `kk = 0` for every tour (`kk_eq_zero_of_tour`), every tour has the table indicators (`ind_table_of_tour`), and two tours are equal (`eq_tours_k1`); the existence half of `unique_tour_k1` is `exists_tour_conj3`.
+
 ## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
 
 S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422). Section 2.1 of the paper gives an algorithm that produces a shuffling weight function φ on the subscripts 0, …, N−1 (N = kn), and Conjecture 1 (arXiv p. 6; journal p. 128) reads: "The shuffling weight function produced by the algorithm is symmetric.", where symmetric means that φ(i) + φ(N−1−i) is independent of i. The algorithm builds a directed graph on {0, …, n−1} from the lowest uncrossed cell of each column j, assigns the current weight to every cell lying on a directed cycle, crosses those cells out, and repeats with the weight increased by 1.
@@ -1850,6 +1929,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/MuDiv_*.lean` (fifteen modules: `Defs`, `UpperSeg`, `Upper`, `LowerCount`, `LowerCert`, `Lower`, `LowerGen`, `UpperA2`, `UpperA3`, `GenSeg`, `GenEven`, `GenOddA`, `GenOddS`, `GenOdd`, `Gen`) were built one module at a time in that order with `lake build Proofs.MuDiv_<name>` under 3.3 GB, in the same setting, after the `Leaper_*` modules they import had been built. The five check files `Proofs/Check/MuDivUpper.lean`, `MuDivEq.lean`, `MuDivGen.lean`, `MuDivGen2.lean` and `MuDivGen3.lean` then build as well; each reported theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Conj3_*.lean` (four modules: `Bk`, `Seg`, `Tour`, `Main`) and `Proofs/Conj3U_*.lean` (seven modules: `Defs`, `Bits`, `Least`, `Good`, `Bad`, `Tail`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3_<name>` and `lake build Proofs.Conj3U_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (2077 to 2679 jobs). `lake build Proofs.Check.Conj3Exist` (2667 jobs) and `lake build Proofs.Check.Conj3U` (2681 jobs) then end with "Build completed successfully" and report that `Leaper.exists_tour_conj3` and `Leaper.unique_tour_k1` depend only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
@@ -1897,6 +1977,8 @@ lake build Proofs.Check.MuDivEq
 lake build Proofs.Check.MuDivGen
 lake build Proofs.Check.MuDivGen2
 lake build Proofs.Check.MuDivGen3
+lake build Proofs.Check.Conj3Exist
+lake build Proofs.Check.Conj3U
 lake build Proofs.Check.BGShuffle
 ```
 
