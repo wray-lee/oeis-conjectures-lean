@@ -1915,6 +1915,38 @@ The modules `Conj3UK_*` rename the two helper lemmas of `Conj3UK_Bits` to `kindA
 
 Uniqueness for `alpha = 2k >= 4` (`a = (2k - 1)d + r`, `b = 2kd + r`, `n = 4kb - d`, `r > d/2`) starts the same way: the defects of a tour `F` against the explicit tour give a sequence `kk` with both bits equations (`IsKBits`), and `F` equals the explicit tour when `kk = 0`. The proof that `kk = 0` has four steps. G5 (`kG5Prop`): `kk` vanishes off the cells `A(t, j, l)` and `B(t, j, l)` and takes the value `0` or `eps(t)` on them. This is a flow argument. `kk` vanishes on the tail `[Qb, n)` (`kk_tail_zero`); on each state `(w, c)` with `w < Qb` and `c = ±1` a 38-row table picks one of the four moves `w ± a`, `w ± b`; the moves are legal, the rank `krhoT` decreases along them, and the closed-form bound `kwantT` is tight on every row (`kTabTight_all`), which gives G5 (`kG5_of_tab`). G6 and G7: a cell with `kk = eps(t)` forces `kk = eps(t + 1)` at its two children (`kG6_A`, `kG6_B`), so a nonzero cell propagates to the bottom row `t = 2k - 1` (`kup_A`, `kup_B`), and a bottom `A` cell and a bottom `B` cell in paired positions cannot both carry `1` (`kG7`). G9 to G11: take the bottom cell of largest index `j` with `kk = 1`. Every slot that crosses its arc `Z_A(j, l)`, or the mirrored arc `Z_B(j, l)` when the cell is a `B` cell, carries no edge of `F`: the table values on crossing slots are known (`karc_G9x`, `karc_G9y`), and the cells crossing the arc carry `kk = 0` apart from the chosen one (`karc_G10A`, `karc_G10B` with G5 to G7 and the maximality of `j`). So the arc is closed under the edges of `F` (`kG11_A`, `kG11_B`); it contains a vertex and misses a vertex (`karc_P`), which contradicts `not_closed_of_tour`. Hence no bottom cell carries `kk = 1`, so `kk = 0` (`kk_zero_of_tourK`), two tours are equal (`keq_tours`), and with `exists_tour_conj3` this gives `unique_tour_K`. `unique_tour_conj3` uses `unique_tour_k1` for `alpha = 2` and `unique_tour_K` for `alpha >= 4`.
 
+## Leaper Tours beyond Conjecture 3: the number of tours for alpha = 2 and a mod d < d/2
+
+Same setting as the Conjecture 3 section above: `d = b - a`, `alpha = floor(b / d)`, `r = a mod d`. Conjecture 3 assumes `r > d/2`, where the tour of `Pi(a, b, 2*alpha*b - d)` is unique. For `alpha = 2` and `r < d/2` the graph has more than one tour, and we count them exactly. Write `a = d + r`, `b = 2d + r`, `n = 2*alpha*b - d = 7d + 4r` and `T = d - 2r`. The tours correspond one to one with the sets `S` of integers in `[0, T)` that contain no two elements differing by `r`. Their number is the product over the residues `c mod r` of `Fib(L_c + 2)`, where `L_c` is the number of `s < T` with `s = c mod r`. With `T = q r + t` (`0 <= t < r`) this is `Fib(q + 3)^t * Fib(q + 2)^(r - t)`. For example, `(a, b) = (9, 16)` has 6 tours and `(15, 28)` has 104. The boundary case `2r = d` (only `(a, b) = (3, 5)`) has 2 tours and is excluded.
+
+Lean statement (namespace `Leaper`; `Proofs/Conj3V_Main.lean`):
+
+```lean
+theorem tour_count_k1 (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (h2 : b / (b - a) = 2)
+    (hr : 2 * (a % (b - a)) < b - a) :
+    {E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))) |
+        IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E}.ncard
+      = Nat.fib ((b - a - 2 * (a % (b - a))) / (a % (b - a)) + 3)
+          ^ ((b - a - 2 * (a % (b - a))) % (a % (b - a)))
+        * Nat.fib ((b - a - 2 * (a % (b - a))) / (a % (b - a)) + 2)
+          ^ (a % (b - a) - (b - a - 2 * (a % (b - a))) % (a % (b - a)))
+```
+
+The left side is the number of tour edge sets (`Set.ncard`). The check file is `Proofs/Check/Conj3V_Main.lean`; every module also has its own check file `Proofs/Check/Conj3V_<name>.lean`.
+
+Files (seven modules, 1449 lines, reusing `Leaper_*`, `Conj3_Main`, `Conj3U_*` and `Conj3UK_G12`):
+
+- `Proofs/Conj3V_Bits.lean`: the table degree equation and the two bits equations of the `alpha = 2` chain without the hypothesis `d < 2r` (`k1tab_deg'`, `defect_eq'`, `bits_of_kk'`).
+- `Proofs/Conj3V_Count.lean`: the independent sets `indepSets T r` of the graph on `[0, T)` with edges `s ~ s + r`, their count as a product of Fibonacci numbers (`indepSets_card`) and the closed form (`indepSets_card_closed`).
+- `Proofs/Conj3V_Class.lean`: classification of the defect sequence of a 2-factor (`T2_class`): either it is a clean word (zero off `[a, a + m)` and `[2a, 2a + m)`, `m = d - r`, with values in `{0, 1}` and never `1` at both `a + j` and `2a + j`), or `r = 1`, `d` is even and the tail carries an alternating mode.
+- `Proofs/Conj3V_Ghost.lean`: the alternating mode forces one explicit 2-factor, which is not a tour because a 14-vertex set is closed (`T2_force_ghost`, `T2_ghost_not_tour`); hence every tour has a clean word (`tour_clean`).
+- `Proofs/Conj3V_Unpaired.lean`: an unpaired letter gives a closed 4-vertex set, so the word of a tour is paired (`tour_paired`); the starts of the pairs form an independent set, and the map from tours is injective (`tourStarts_injective`, `tour_count_k1_le`).
+- `Proofs/Conj3V_Switch.lean`: for every independent set an explicit vertex list of a tour, built from seven-vertex blocks with a local rearrangement at each start, and injectivity (`sw_injective`, `tour_count_k1_ge`).
+- `Proofs/Conj3V_Main.lean`: `tour_count_k1`, from the two bounds, `indepSets_card_closed` and the parameter conversion `k1_param_eq`.
+
+**How the proof works.** As for Conjecture 3, a tour `F` is compared with the explicit tour through its defect sequence `kk`, which satisfies the bits equations (`IsK1Bits`). On the tail `[4d + 2r, n)` the bits equations say `kk(v + a) = -kk(v)` and `kk(v + b) = -kk(v)` along the cycle of residues generated by `a` modulo `a + b`, which has full length because `gcd(a, a + b) = gcd(r, d) = 1`; so the tail is zero for odd `d` and alternating for even `d`. A two-sided squeeze then propagates zeros downwards: on `[3d + r, 4d + 2r)` the equation at `v + a` gives `kk(v)` in `{0, 1}` and the equation at `v + b` gives `kk(v)` in `{-1, 0}`. The head of the table leaves exactly the clean words. An unpaired letter closes a 4-cycle and cannot occur in a tour; paired letters correspond to independent sets; and each independent set is realized by a tour. Three proofs use a scoped `set_option maxHeartbeats` (`Conj3V_Ghost`, twice, and `tour_paired` in `Conj3V_Unpaired`). No `native_decide` is used.
+
 ## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
 
 S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422). Section 2.1 of the paper gives an algorithm that produces a shuffling weight function φ on the subscripts 0, …, N−1 (N = kn), and Conjecture 1 (arXiv p. 6; journal p. 128) reads: "The shuffling weight function produced by the algorithm is symmetric.", where symmetric means that φ(i) + φ(N−1−i) is independent of i. The algorithm builds a directed graph on {0, …, n−1} from the lowest uncrossed cell of each column j, assigns the current weight to every cell lying on a directed cycle, crosses those cells out, and repeats with the weight increased by 1.
@@ -1980,6 +2012,8 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/MuDiv_*.lean` (fifteen modules: `Defs`, `UpperSeg`, `Upper`, `LowerCount`, `LowerCert`, `Lower`, `LowerGen`, `UpperA2`, `UpperA3`, `GenSeg`, `GenEven`, `GenOddA`, `GenOddS`, `GenOdd`, `Gen`) were built one module at a time in that order with `lake build Proofs.MuDiv_<name>` under 3.3 GB, in the same setting, after the `Leaper_*` modules they import had been built. The five check files `Proofs/Check/MuDivUpper.lean`, `MuDivEq.lean`, `MuDivGen.lean`, `MuDivGen2.lean` and `MuDivGen3.lean` then build as well; each reported theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Conj3_*.lean` (four modules: `Bk`, `Seg`, `Tour`, `Main`) and `Proofs/Conj3U_*.lean` (seven modules: `Defs`, `Bits`, `Least`, `Good`, `Bad`, `Tail`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3_<name>` and `lake build Proofs.Conj3U_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (2077 to 2679 jobs). `lake build Proofs.Check.Conj3Exist` (2667 jobs) and `lake build Proofs.Check.Conj3U` (2681 jobs) then end with "Build completed successfully" and report that `Leaper.exists_tour_conj3` and `Leaper.unique_tour_k1` depend only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Conj3UK_*.lean` (27 modules) and `Proofs/Conj3_Unique.lean` were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, in the same setting; every build ended with "Build completed successfully", and `lake build Proofs.Check.Conj3_Unique` reports that `Leaper.unique_tour_conj3` and `Leaper.exists_tour_conj3` depend only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Conj3V_*.lean` (seven modules: `Bits`, `Count`, `Class`, `Ghost`, `Unpaired`, `Switch`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3V_<name>` under 3.3 GB, in the same setting, followed by their check files; `lake build Proofs.Check.Conj3V_Main` ends with "Build completed successfully (2265 jobs)" and reports that `Leaper.tour_count_k1` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
@@ -2029,6 +2063,8 @@ lake build Proofs.Check.MuDivGen2
 lake build Proofs.Check.MuDivGen3
 lake build Proofs.Check.Conj3Exist
 lake build Proofs.Check.Conj3U
+lake build Proofs.Check.Conj3_Unique
+lake build Proofs.Check.Conj3V_Main
 lake build Proofs.Check.BGShuffle
 ```
 
