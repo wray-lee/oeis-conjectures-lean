@@ -77,7 +77,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 2 | "The identity muVar = 2(a + b) holds for all pairs of parameters a and b with the exception of: (a) a = 1 and b = 2, when muVar = infinity; (b) a = 1 and b odd, when muVar = 2b; and (c) b - a = 1 and a >= 2, when muVar = 3(a + b)." [mu, infinity and >= are printed as symbols in the original] | **The three exception families hold**, and the even-`b` row at `a = 1` agrees with the general formula: `muVar 1 2 = infinity`; odd `b >= 3` gives `muVar 1 b = 2b`; even `b >= 4` gives `muVar 1 b = 2b + 2`; and `b = a + 1` with `a >= 2` gives `muVar a (a + 1) = 3(2a + 1)`. The general case is open |
 | N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 1 | "Suppose 2a > b, let d = b - a and alpha = floor(b/d). Then alpha(a + b) < muDiv <= alpha(a + b) + d when d >= 2, and muDiv = (alpha - 1)(a + b) + 1 when d = 1." [muDiv, alpha and the inequality signs are printed as symbols in the original] | **The conjecture holds for the cases proved here.** For `d = 1` and `a >= 2`, `muDiv a (a + 1) = a(2a + 1) + 1`. For `d >= 2`, with `a < b < 2a` and `gcd(a, b) = 1`, `alpha(a + b) < muDiv a b <= alpha(a + b) + d` where `alpha = floor(b / (b - a))` and `d = b - a`. The case `a = 1`, `muDiv 1 2 = 4`, is Lemma 4 of Beluhov and is not formalized here |
-| N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 3 | "Suppose that 2a > b. Let d = b - a and alpha = floor(b/d). Suppose, furthermore, that alpha is even and that a mod d = b mod d > d/2. Then the projection graph (a, b, 2*alpha*b - d) admits a unique tour." [alpha and the inequality signs are printed as symbols in the original; the extracted text drops every alpha sign, and the size 2*alpha*b - d is restored from the construction that follows the conjecture] | **Existence holds for every even `alpha`** (without the condition `a mod d > d/2`): for `a < b < 2a` and `gcd(a, b) = 1`, `Pi(a, b, 2*alpha*b - d)` with `d = b - a` and `alpha = b / d` even has a tour. **Uniqueness is proved only for `alpha = 2`** (`k = 1`, with `a mod d > d/2`). The cases `alpha >= 4` are open |
+| N. Beluhov, [Leaper Tours, Advances in Combinatorics 2022:4](https://doi.org/10.19086/aic.2022.4) (arXiv:2104.13017), Conjecture 3 | "Suppose that 2a > b. Let d = b - a and alpha = floor(b/d). Suppose, furthermore, that alpha is even and that a mod d = b mod d > d/2. Then the projection graph (a, b, 2*alpha*b - d) admits a unique tour." [alpha and the inequality signs are printed as symbols in the original; the extracted text drops every alpha sign, and the size 2*alpha*b - d is restored from the construction that follows the conjecture] | **Existence holds for every even `alpha`** (without the condition `a mod d > d/2`): for `a < b < 2a` and `gcd(a, b) = 1`, `Pi(a, b, 2*alpha*b - d)` with `d = b - a` and `alpha = b / d` even has a tour. **Uniqueness holds for every even `alpha`** under `a mod d > d/2`, so the conjecture holds as stated (`unique_tour_conj3`) |
 
 **Journal of Combinatorics:**
 
@@ -1791,9 +1791,9 @@ The ten modules, in dependency order:
 
 Nikolai Beluhov, *Leaper Tours*, Advances in Combinatorics 2022:4 (arXiv:2104.13017). Section 10 of the paper renames the parameters `(a, b)` with `0 < a < b` and `gcd(a, b) = 1`, and writes `d = b - a` and `alpha = floor(b / d)`. The projection graph `Pi(a, b, n)` has vertex set `{0, ..., n-1}` and an edge `{u, v}` whenever `|u - v|` is `a` or `b`; a tour is a Hamiltonian cycle, counted as an edge set (`piGraph`, `IsTour`). Beluhov states Conjecture 3 in Section 10 as follows: "Suppose that 2a > b. Let d = b - a and alpha = floor(b/d). Suppose, furthermore, that alpha is even and that a mod d = b mod d > d/2. Then the projection graph (a, b, 2*alpha*b - d) admits a unique tour." [The paper prints alpha and the inequality signs as mathematical symbols. In the extracted text every alpha sign is missing; the size `2*alpha*b - d` is restored from the construction that follows the conjecture, which splits the vertex interval into blocks of sizes `2ka`, `d, ..., d`, `2ka` with `alpha = 2k`, and `4ka + (4k - 1)d = 2*alpha*b - d`.] The paper reports verification for the 60 admissible pairs with `d <= 10` and `alpha <= 8`.
 
-**What is proved.** Existence holds for every even `alpha` and does not need the condition `a mod d > d/2`: for `a < b < 2a` and `gcd(a, b) = 1`, the graph `Pi(a, b, 2*alpha*b - d)` with `d = b - a`, `alpha = b / d` even and `n = 2*alpha*b - d` has a tour (`exists_tour_conj3`). Uniqueness is proved only in the case `alpha = 2` (`k = 1`, with `a mod d > d/2`): for `a < b < 2a`, `gcd(a, b) = 1`, `b / (b - a) = 2` and `b - a < 2 * (a % (b - a))`, the graph `Pi(a, b, 2*alpha*b - d)` has exactly one tour (`unique_tour_k1`). The cases `alpha >= 4` are open. For `k = 2` the `k = 1` classification does not extend: at `(a, b) = (11, 14)` the graph `Pi(11, 14, 109)` has 35 two-factors, and the 34 other than the explicit tour are disconnected, so a completeness statement for the `k = 1` switch moves is false (a numerical observation, not formalized here).
+**What is proved.** Conjecture 3 holds. Existence holds for every even `alpha` and does not need the condition `a mod d > d/2`: for `a < b < 2a` and `gcd(a, b) = 1`, the graph `Pi(a, b, 2*alpha*b - d)` with `d = b - a`, `alpha = b / d` even and `n = 2*alpha*b - d` has a tour (`exists_tour_conj3`). Uniqueness holds for every even `alpha` when `a mod d > d/2`: for `a < b < 2a`, `gcd(a, b) = 1`, `b / (b - a)` even and `b - a < 2 * (a % (b - a))`, the graph `Pi(a, b, 2*alpha*b - d)` has exactly one tour (`unique_tour_conj3`). The case `alpha = 2` is `unique_tour_k1` and the cases `alpha = 2k >= 4` are `unique_tour_K`; the two proofs are different. For `k = 2` the `k = 1` classification does not extend: at `(a, b) = (11, 14)` the graph `Pi(11, 14, 109)` has 35 two-factors, and the 34 other than the explicit tour are disconnected, so a completeness statement for the `k = 1` switch moves is false (a numerical observation, not formalized here). The proof for `alpha >= 4` uses a flow certificate and arcs instead (see below).
 
-Lean definitions and statements (namespace `Leaper`; `Proofs/Conj3_Bk.lean`, `Proofs/Conj3_Main.lean`, `Proofs/Conj3U_Defs.lean`, `Proofs/Conj3U_Main.lean`):
+Lean definitions and statements (namespace `Leaper`; `Proofs/Conj3_Bk.lean`, `Proofs/Conj3_Main.lean`, `Proofs/Conj3U_Defs.lean`, `Proofs/Conj3U_Main.lean`, `Proofs/Conj3UK_Bits.lean`, `Proofs/Conj3UK_TightAll.lean`, `Proofs/Conj3_Unique.lean`):
 
 ```lean
 structure Conj3Params (a b : ℕ) where
@@ -1825,9 +1825,21 @@ theorem unique_tour_k1 (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
     (hr : b - a < 2 * (a % (b - a))) (hk1 : b / (b - a) = 2) :
     ∃! E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))),
       IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E
+
+theorem unique_tour_K (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hev : b / (b - a) % 2 = 0)
+    (hr : b - a < 2 * (a % (b - a))) (hk4 : 4 ≤ b / (b - a)) :
+    ∃! E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))),
+      IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E
+
+theorem unique_tour_conj3 (a b : ℕ) (hab : a < b) (hb2 : b < 2 * a)
+    (hcop : Nat.Coprime a b) (hev : b / (b - a) % 2 = 0)
+    (hr : b - a < 2 * (a % (b - a))) :
+    ∃! E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))),
+      IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E
 ```
 
-Here `2 * (b / (b - a)) * b - (b - a)` is `2*alpha*b - d`, and `b / (b - a) % 2 = 0` says that `alpha` is even. `unique_tour_k1` is stated for `alpha = 2` only. In the uniqueness proof the explicit tour is given by its indicator table in `(d, r)` coordinates, with `a = d + r`, `b = 2d + r`, `n = 7d + 4r` (`Proofs/Conj3U_Defs.lean`):
+Here `2 * (b / (b - a)) * b - (b - a)` is `2*alpha*b - d`, and `b / (b - a) % 2 = 0` says that `alpha` is even. `unique_tour_k1` covers `alpha = 2`, `unique_tour_K` covers `alpha >= 4`, and `unique_tour_conj3` is the statement of the conjecture. In the uniqueness proof the explicit tour is given by its indicator table in `(d, r)` coordinates, with `a = d + r`, `b = 2d + r`, `n = 7d + 4r` (`Proofs/Conj3U_Defs.lean`):
 
 ```lean
 def k1xE (d r v : ℕ) : ℕ :=
@@ -1847,9 +1859,24 @@ def IsK1Bits (d r : ℕ) (F : Finset (Sym2 (Fin (7 * d + 4 * r)))) (kk : ℕ →
     ((indB F (2 * d + r) v : ℤ) = (k1yE d r v : ℤ) - lagZ kk (d + r) v - kk v)
 ```
 
-The check files are `Proofs/Check/Conj3Exist.lean` and `Proofs/Check/Conj3U.lean`.
+For `alpha = 2k >= 4` the explicit tour is given by closed forms `kxE`, `kyE` in `(k, d, r)` with `a = (2k - 1)d + r`, `b = 2kd + r`, `n = 4kb - d` (`Proofs/Conj3UK_Defs.lean`), and the defect sequence satisfies (`Proofs/Conj3UK_Bits.lean`):
 
-The eleven modules, in dependency order:
+```lean
+def lagZK (kk : ℕ → ℤ) (s v : ℕ) : ℤ :=
+  if s ≤ v then kk (v - s) else 0
+
+def IsKBits (k d r : ℕ) (F : Finset (Sym2 (Fin (4 * k * (2 * k * d + r) - d))))
+    (kk : ℕ → ℤ) : Prop :=
+  ∀ v < 4 * k * (2 * k * d + r) - d,
+    ((indA F ((2 * k - 1) * d + r) v : ℤ) =
+        (kxE k d r v : ℤ) + lagZK kk (2 * k * d + r) v + kk v) ∧
+    ((indB F (2 * k * d + r) v : ℤ) =
+        (kyE k d r v : ℤ) - lagZK kk ((2 * k - 1) * d + r) v - kk v)
+```
+
+The check files are `Proofs/Check/Conj3Exist.lean`, `Proofs/Check/Conj3U.lean` and `Proofs/Check/Conj3_Unique.lean` (`unique_tour_conj3`, `exists_tour_conj3`).
+
+The eleven modules for existence and for `alpha = 2`, in dependency order:
 
 - `Proofs/Conj3_Bk.lean`: the parameter structure `Conj3Params` and `conj3_facts`, the descending step `descentStep` / `bkDescent`, and the path system `bkLower` (for `j <= k`) and `bkPath` (with the reverse branch for `j > k`), with length, endpoint, nonempty, chain, bound and nodup facts (`bkPath_chain`, `bkPath_nodup`, `bkPath_mem_lt`, `bkPath_length`).
 - `Proofs/Conj3_Seg.lean`: the covering account `bkPath_cover` / `bkPath_cover_k`, the translated segment `conj3LSeg` and its reflection `conj3RSeg`, their lengths and chain facts, the block start `dStart`, and the pencil difference `pencil_diff` across the seams.
@@ -1863,7 +1890,30 @@ The eleven modules, in dependency order:
 - `Proofs/Conj3U_Tail.lean`: the `C1` tail relations `kk_zero_tail`, the odd case `c1_tail_odd_excl` and the even case `c1_tail_even_excl`, assembled in `c1_tail_excl` and `c1_excl`.
 - `Proofs/Conj3U_Main.lean`: `kk_eq_zero_of_tour`, the indicator table of any tour `ind_table_of_tour`, two-tour equality `eq_tours_k1`, and `unique_tour_k1`.
 
+The twenty-eight modules for `alpha >= 4` and the conjecture, in dependency order:
+
+- `Proofs/Conj3UK_Defs.lean`: parameters for `alpha = 2k`, and the closed forms `kxE`, `kyE` of the explicit tour by region (`kxE_of_lt_J`, `kxE_of_D`, `kxE_of_R`).
+- `Proofs/Conj3UK_Bits.lean`: the lag `lagZK`, the bits predicate `IsKBits`, the defect equation `kdefect_eq`, the defect sequence `kk_existsK` and both bits equations `bits_of_kkK`.
+- `Proofs/Conj3UK_Cells.lean`: the cell positions `kcellA`, `kcellB` and the sign `keps`, the table values at bottom cells, the bottom conflict `kG7`, and G6 on the `A` side (`kG6_A`).
+- `Proofs/Conj3UK_Arcs.lean`: the arc `Z_A(j, l)` (`kinZA`, `kZA`), its literal form (`kinZA_iff_lit`), and `karc_P` (the arc contains a vertex and misses a vertex).
+- `Proofs/Conj3UK_ArcsG9A.lean`, `Proofs/Conj3UK_ArcsG9.lean`, `Proofs/Conj3UK_ArcsG9y.lean`: table values on slots crossing `Z_A` (`karc_G9x`, `kyE_cross_zero`, `karc_G9y`).
+- `Proofs/Conj3UK_ArcsG10.lean`, `Proofs/Conj3UK_ArcsG10b.lean`: the `A` cells (`karc_G10A`) and the `B` cells (`karc_G10B`) whose slots cross `Z_A`.
+- `Proofs/Conj3UK_Mirror.lean`, `Proofs/Conj3UK_ArcsB.lean`: symmetry of the explicit tour under the reflection `v ↦ n - 1 - v` (`kxE_mirror`, `kyE_mirror`) and the mirrored arc `Z_B` (`karcB_G9x`, `karcB_G9y`, `karcB_G10_same`, `karcB_G10_opp`).
+- `Proofs/Conj3UK_Tail.lean`: vanishing of the defect on the tail `[Qb, n)` with `Qb = (4k - 2)b` (`kk_tail_zero`), and G6 on the `B` side (`kG6_B`).
+- `Proofs/Conj3UK_Flow.lean`, `Proofs/Conj3UK_FlowTail.lean`: moves, row weights and the flow bound along a ranked certificate with tail exits (`kflow_bound_of_rank_tail`).
+- `Proofs/Conj3UK_FlowTab.lean`: block coordinates, the 38-row certificate table (`kSRowT`, `kPBpT`, the move `kmvT`, the rank `krhoT`, the bound `kwantT`), legality and rank decrease (`kT_leg`, `kT_rho`), and G5 from the per-row tightness `kTabTight` (`kG5_of_tab`).
+- `Proofs/Conj3UK_Close.lean`, `Proofs/Conj3UK_CloseA.lean`, `Proofs/Conj3UK_CloseB.lean`: up-closure to the bottom row (`kup_A`, `kup_B`), closure from slots (`kclosed_of_slots`), and G11 (`kG11_A`, `kG11_B`).
+- `Proofs/Conj3UK_G12.lean`: `kk_zero_of_tourK`, the indicator table of any tour `kind_table_of_tour`, and two-tour equality `keq_tours`.
+- `Proofs/Conj3UK_TightDefs.lean`, `Proofs/Conj3UK_TightSBm.lean`, `Proofs/Conj3UK_TightSAm.lean`, `Proofs/Conj3UK_TightPBp.lean`, `Proofs/Conj3UK_TightApLo.lean`, `Proofs/Conj3UK_TightApHi.lean`: per-row tightness split by the chosen move (`kTabTight_of_parts`, `kTight_SBm`, `kTight_SAm`, `kTight_PBp`, `kTight_ApLo`, `kTight_ApHi`).
+- `Proofs/Conj3UK_Uniq.lean`: `unique_tour_K_of_tight`.
+- `Proofs/Conj3UK_TightAll.lean`: `kTabTight_all` and `unique_tour_K`.
+- `Proofs/Conj3_Unique.lean`: `unique_tour_conj3`.
+
+The modules `Conj3UK_*` rename the two helper lemmas of `Conj3UK_Bits` to `kindA_zero_of_ge` and `kindB_zero_of_ge`, so that they can be imported together with `Conj3U_Defs`.
+
 **How the proof works.** Existence is proved by a vertex order rather than an edge set. For `alpha = 2k` the paper's construction places a translated copy of the path system `B_k` at one end of `[0, n)` and a reflected copy at the other, joined by pencils across the `2k - 1` middle `d`-blocks. `Conj3_Bk` builds the abstract `B_k` paths as lists by a descent step and its two-edge extensions and proves their endpoints and no repetitions; `Conj3_Seg` and `Conj3_Tour` account for every block and for the segment lengths and seam differences. `Conj3_Main` concatenates `2k` segments per sweep into `tourList`; one sweep shifts the source position by `netN`, congruent to `(-1)^{k+1} r` modulo `d` (`netN_coprime`), so the `d` sweeps visit every position of every segment exactly once. The list has length `n` (`tourList_length`) and contains every value below `n` (`tourList_surj`), hence is nodup; adjacent vertices differ by `a` or `b` (`tourList_chain`) and the last-to-first seam is an edge (`tourList_close`), so `isTour_of_listCycle` yields `exists_tour_conj3`. Uniqueness at `alpha = 2` is a sweep over `Z`. Writing `d = b - a`, `r = a % d`, `a = d + r`, `b = 2d + r`, `n = 7d + 4r` (`k1_param_eq`), the defects of any 2-factor `F` against the indicator table of the explicit tour satisfy the degree equation `defect_eq` (`Conj3U_Bits`), which defines the defect sequence `kk` by the `x`-recursion alone (`kk_exists`, a fuel recursion in place of the paper's `Z[z]` factorisation); `bits_of_kk` then gives both bits equations `IsK1Bits`. If `kk` is not identically zero, let `s` be its least nonzero index. For a tour `F` (so `F` has no proper nonempty closed vertex set, `not_closed_of_tour`), `least_sign` and `least_cases` (`Conj3U_Least`) force `kk s = 1` with table pattern `(0, 1)` or `kk s = -1` with `(1, 0)` and place `s` in one of six regions: the good families `P1`, `P2` and the bad families `C1`, `R6`, `NEG-R5`, `NEG-R8`. In `P1` and `P2` the local rules show that the 4-cycle cut out at `s` is closed under the edges of `F` (`good_P1_closed`, `good_P2_closed`), contradicting `not_closed_of_tour`. In the bad families the local rules at concrete positions propagate forced values of `kk` until two of them collide (`neg_R8_excl`, `neg_R5_excl`, `r6_excl` in `Conj3U_Bad`, `c1_low_excl` for the low branch of `C1`). In `Conj3U_Tail` the tail relations beyond `6d + 3r = n - a` and `5d + 3r = n - a - d` give, for the remaining `C1` branch `kk (s + d) = 1`, either a collision of propagated values or a period and antiperiod of `kk` on the end of `[0, n)` that force `kk` to vanish there (`kk_zero_tail`); both parities of `d` are handled (`c1_tail_odd_excl`, `c1_tail_even_excl`), assembled in `c1_tail_excl` and `c1_excl`. Hence `kk = 0` for every tour (`kk_eq_zero_of_tour`), every tour has the table indicators (`ind_table_of_tour`), and two tours are equal (`eq_tours_k1`); the existence half of `unique_tour_k1` is `exists_tour_conj3`.
+
+Uniqueness for `alpha = 2k >= 4` (`a = (2k - 1)d + r`, `b = 2kd + r`, `n = 4kb - d`, `r > d/2`) starts the same way: the defects of a tour `F` against the explicit tour give a sequence `kk` with both bits equations (`IsKBits`), and `F` equals the explicit tour when `kk = 0`. The proof that `kk = 0` has four steps. G5 (`kG5Prop`): `kk` vanishes off the cells `A(t, j, l)` and `B(t, j, l)` and takes the value `0` or `eps(t)` on them. This is a flow argument. `kk` vanishes on the tail `[Qb, n)` (`kk_tail_zero`); on each state `(w, c)` with `w < Qb` and `c = ±1` a 38-row table picks one of the four moves `w ± a`, `w ± b`; the moves are legal, the rank `krhoT` decreases along them, and the closed-form bound `kwantT` is tight on every row (`kTabTight_all`), which gives G5 (`kG5_of_tab`). G6 and G7: a cell with `kk = eps(t)` forces `kk = eps(t + 1)` at its two children (`kG6_A`, `kG6_B`), so a nonzero cell propagates to the bottom row `t = 2k - 1` (`kup_A`, `kup_B`), and a bottom `A` cell and a bottom `B` cell in paired positions cannot both carry `1` (`kG7`). G9 to G11: take the bottom cell of largest index `j` with `kk = 1`. Every slot that crosses its arc `Z_A(j, l)`, or the mirrored arc `Z_B(j, l)` when the cell is a `B` cell, carries no edge of `F`: the table values on crossing slots are known (`karc_G9x`, `karc_G9y`), and the cells crossing the arc carry `kk = 0` apart from the chosen one (`karc_G10A`, `karc_G10B` with G5 to G7 and the maximality of `j`). So the arc is closed under the edges of `F` (`kG11_A`, `kG11_B`); it contains a vertex and misses a vertex (`karc_P`), which contradicts `not_closed_of_tour`. Hence no bottom cell carries `kk = 1`, so `kk = 0` (`kk_zero_of_tourK`), two tours are equal (`keq_tours`), and with `exists_tour_conj3` this gives `unique_tour_K`. `unique_tour_conj3` uses `unique_tour_k1` for `alpha = 2` and `unique_tour_K` for `alpha >= 4`.
 
 ## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
 
