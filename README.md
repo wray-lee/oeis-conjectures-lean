@@ -27,7 +27,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** (k = 1), proved true whenever k ≡ 0 (mod 3). Also for every multiplicity bound m: Φ_{3^j} ∣ P_N iff 3 ∤ N and P_{3k} ≡ (1 − m)^{⌊k/3^{j−1}⌋} when 3^j ∣ m; the period modulo Φ_9 holds for all k iff m ≡ 1 (mod 9) |
+| W. J. Keith, [INTEGERS 20 (2020), #A78](https://math.colgate.edu/~integers/u78/u78.pdf) | Conjecture 1: "The divisibilities in Theorem 1 are strict, and in fact" P_{3k} ≡ (−2)^{k−1}(3(1−q³)·C(k+1,2) − 2) and P_{3k+1} ≡ (1+q+q²) Σ_{j=0}^{k} (3j+1)(−2)^j (mod (1+q+q²)²). Conjecture 2: "(1+q³+q⁶) ∥ P_N(q) if and only if N ≡ 7 (mod 9), and for any k ≥ 0, P_{3k} ≡ P_{3k+3} ≡ P_{3k+6} (mod (1+q³+q⁶))" | Conjecture 1 **true**. Conjecture 2: first sentence **true**; second sentence **false** as stated, and holds **exactly when 3 ∣ k** (complete classification). Also for every multiplicity bound m: Φ_{3^j} ∣ P_N iff 3 ∤ N and P_{3k} ≡ (1 − m)^{⌊k/3^{j−1}⌋} when 3^j ∣ m; the period modulo Φ_9 holds for all k iff m ≡ 1 (mod 9) |
 
 **Electronic Journal of Combinatorics:**
 
@@ -379,9 +379,12 @@ theorem INT20A78.keith_conjecture2_second_false :
 theorem INT20A78.keith_conjecture2_corrected (j : ℕ) :
     (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (9 * j) - gf (9 * j + 3) ∧
       (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (9 * j + 3) - gf (9 * j + 6)
+theorem INT20A78.keith_conjecture2_second_iff (k : ℕ) :
+    ((1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (3 * k) - gf (3 * k + 3) ∧
+      (1 + X ^ 3 + X ^ 6 : ℤ[X]) ∣ gf (3 * k + 3) - gf (3 * k + 6)) ↔ 3 ∣ k
 ```
 
-The second sentence of Conjecture 2 fails at k = 1: P_3 ≡ P_6 ≡ 1 but P_9 ≡ 7 + 9q − 9q² + 18q⁴ + 9q⁵ (mod 1+q³+q⁶). For k ≤ 100 it holds exactly when 3 ∣ k (a numerical check, not formalized); the case 3 ∣ k is proved for all k.
+The second sentence of Conjecture 2 fails at k = 1: P_3 ≡ P_6 ≡ 1 but P_9 ≡ 7 + 9q − 9q² + 18q⁴ + 9q⁵ (mod 1+q³+q⁶). `keith_conjecture2_second_iff` (in `Proofs/INT_20_A78/Full.lean`) settles every k: the congruences hold exactly when 3 ∣ k. The direction 3 ∣ k ⇒ congruences is `keith_conjecture2_corrected`. For the converse, the only obstruction is the difference P_{9j+9} − P_{9j} (P_{9j} ≡ P_{9j+3} ≡ P_{9j+6} by `corrected_period`), and the Lean proof shows its image under the 𝔽₂ companion-matrix evaluation `Mod2.ev` is nonzero for every j: the state recursion `Mod2.st` is periodic with period 252, which reduces the claim to the finite range 1 ≤ j ≤ 29, checked by `decide +kernel` (30 chunk lemmas), plus j = 0. The file sets `maxHeartbeats 1600000`. (A paper proof via the 9-step transfer matrix, the recursion G_{j+2} = τG_{j+1} + 2G_j and the field 𝔽₂[q]/(1+q³+q⁶) is in the note.)
 
 **How the proof works.** Write Φ₃ = 1+q+q², Φ₉ = 1+q³+q⁶, A_N = 1+q^N+q^{2N} and B_N = q^N+q^{2N}.
 - `Comb.lean` proves `gf N = P N`, where P is defined by the article's recurrence P_N = A_N P_{N−1} − B_N P_{N−3}, by splitting off the multiplicity of the largest part.
@@ -2163,6 +2166,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/JIS_14_8_4.lean` was built with `lake build Proofs.JIS_14_8_4` under 1.9 GB.
 - `Proofs/JIS_13_9_1.lean` was built with `lake build Proofs.JIS_13_9_1` under 1.9 GB.
 - `Proofs/INT_20_A78.lean` and the files in `Proofs/INT_20_A78/` were built one module at a time (`Defs`, `Comb`, `Phi3`, `Phi9`, `Mod2`, then `Proofs.INT_20_A78`), each under 1.9 GB.
+- `Proofs/INT_20_A78/Full.lean` and `Proofs/Check/INT_20_A78_Full.lean` were built after them, one module at a time under 5 GB; the check reported "Build completed successfully (3227 jobs)" and `keith_conjecture2_second_iff` depends only on propext, Classical.choice and Quot.sound.
 - `Proofs/EJC_28_3_P12.lean`, `EJC_28_3_P12_Main.lean` and `EJC_28_3_P12_General.lean` were built with `lake build Proofs.EJC_28_3_P12_General` under 2.5 GB.
 - `Proofs/EJC_28_3_P12_Long*.lean` were built with `lake build Proofs.EJC_28_3_P12_Long` (6395 jobs) under 3.3 GB, after the modules it imports had been built one at a time.
 - `Proofs/EJC_28_3_P12_Long_M6a.lean`, `M6b.lean` and `M6c.lean` were built one module at a time in that order with `lake build Proofs.EJC_28_3_P12_Long_M6<a|b|c>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6379, 6381 and 6383 jobs, and 6385 jobs for `Proofs.Check.EJC_28_3_P12_Long_M6`).
