@@ -1987,6 +1987,46 @@ Files (sixteen modules, 3276 lines, reusing `Leaper_Defs`, `Leaper_Bridge` and M
 
 **How the proof works.** Every edge joins column `u` to column `u + a mod (a + b)`, so the columns form one cycle. Walking along it from a column in `[0, d)`, the next column in `[0, d)` is `u + r mod d`, reached after 5 steps (a short segment S) or 7 steps (a long segment B). After shifting each cut to the start of the segment, the degree states of a 2-factor at the cuts sum to 3 everywhere or alternate between 2 and 4. In a tour they are 3 everywhere: in the alternating case each state of sum 2 starts an S segment whose second step carries no edge, and colouring the stretch between two consecutive such points gives a colouring constant along the edges that is not constant. With all cut states equal to `[1, 1, 1]` the filling of each segment is a letter: one for B and ten for S. The 2-factor is connected iff the port types of consecutive letters (two types, `12` and `01`) are compatible. The positions `x, x + r, x + 2r, ...` form chains that end at a B, and the transfer matrix `[[3, 3], [3, 1]]` on the port types gives `g3(h)` legal strings on a chain of length `h`. One proof uses a scoped `set_option maxRecDepth 8192` (in `Conj3W_Local`). No `native_decide` and no `maxHeartbeats` option are used.
 
+## Leaper Tours beyond Conjecture 3: the number of tours for alpha = 4
+
+Same setting as the alpha = 3 section above. For `alpha = 4` write `a = 3d + r`, `b = 4d + r`, `n = 2*alpha*b - d = 8b - d`, and `d - r = q r + t` with `0 <= t < r`. For coprime `a < b` with `d > 2` the graph `Pi(a, b, n)` has exactly `g4(q + 1)^t * g4(q)^(r - t)` tours, where `g4(0) = 1`, `g4(1) = 1`, `g4(2) = 28` and `g4(h + 3) = 7 g4(h + 2) + 23 g4(h + 1) - 20 g4(h)` (1, 1, 28, 199, 2017, 18136, ...). When `2r > d` the graph has exactly one tour. For example, `(a, b) = (10, 13)` has 28 tours and `(13, 17)` has 199. The two pairs with `alpha = 4` and `d <= 2`, `(3, 4)` and `(7, 9)`, have 7 tours each and are excluded by the hypothesis `d > 2`.
+
+Lean statement (namespace `Leaper`; `Proofs/Conj4W_Main.lean`):
+
+```lean
+theorem tour_count_a4 (a b : ℕ) (hcop : Nat.Coprime a b)
+    (h4 : b / (b - a) = 4) (hd : 2 < b - a) :
+    {E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))) |
+        IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E}.ncard
+      = g4 ((b - a - a % (b - a)) / (a % (b - a)) + 1)
+          ^ ((b - a - a % (b - a)) % (a % (b - a)))
+        * g4 ((b - a - a % (b - a)) / (a % (b - a)))
+          ^ (a % (b - a) - (b - a - a % (b - a)) % (a % (b - a)))
+```
+
+The left side is the number of tour edge sets (`Set.ncard`). The check file is `Proofs/Check/Conj4W_Main.lean`.
+
+Files (sixteen modules, 4350 lines, reusing `Leaper_Defs`, `Leaper_Bridge` and Mathlib; the module structure follows the alpha = 3 proof):
+
+- `Proofs/Conj4W_Defs.lean`: `g4`, the transfer recurrence on port types (`w4State`, `w4_step`), the parameter conversion (`w4_param_eq`) and the case `2r > d` (`w4_large_r`).
+- `Proofs/Conj4W_Cols.lean`: column coordinates `v = u + (a + b) i`, the step `u -> u + a mod (a + b)` with its carry, column heights, and the first return to `[0, d)` after 7 or 9 steps (`w4_first`).
+- `Proofs/Conj4W_Model.lean`: letters (35 for a short segment S, one for a long segment B), words on `[0, d)`, their shape and legality (`w4Legal`), the four port types of a letter with the compatibility `w4Compat`, and the edge masks of each letter.
+- `Proofs/Conj4W_Chain.lean`: the chains `j, j + r, j + 2r, ...` of a word (`w4_bound`, `w4_partition`) and the number of legal letter strings on a chain of length `h`, which is `g4(h)` (`w4_chain_card`).
+- `Proofs/Conj4W_Count.lean`: a legal word is the same as a legal string on every chain (`w4_split`), so the number of legal words is the formula (`w4_count`).
+- `Proofs/Conj4W_Local.lean`: finite tables checked by `decide`: the column-by-column degree states (`w4_rows`, `w4_enum`), the return states (`w4_return`, from 54 per-state tables), the letters as the fillings of a shifted segment (`w4_letters`, `w4_masks_inj`), and the colourings of a letter compatible with its edges (`w4_ports`, `w4_extend`).
+- `Proofs/Conj4W_Edges.lean`: orientation of edges (`w4_orient`), column templates of the segments (`w4_template`), source columns (`w4_sources`), the orbit of `r` modulo `d` (`w4_orbit`), layers (`w4_layer`) and the degree of a vertex split into incoming and outgoing edges (`w4_degree`).
+- `Proofs/Conj4W_Graph.lean`: the predicates shared by the next modules (`w4RepE`, `w4I`, `w4Two`, `w4Mono`).
+- `Proofs/Conj4W_Cycle.lean`: an edge set is a tour iff it is a 2-factor and every 2-colouring that is constant along its edges is constant (`w4_cycle`).
+- `Proofs/Conj4W_Masks.lean`: an edge set read column by column as masks (`w4_read_exists`, `w4_read_unique`), the runs of degree states along the templates (`w4_runs`, `w4_shift_runs`) and the masks of a word (`w4_rep_reads`).
+- `Proofs/Conj4W_Color.lean`: colourings constant along the edges versus local colourings glued along the cuts (`w4_color`); inside a letter, path certificates checked by `decide +kernel` connect every cell to a port.
+- `Proofs/Conj4W_Join.lean`: the edge set of a word is connected iff the word is legal (`w4_join`).
+- `Proofs/Conj4W_Codec.lean`: 2-factors whose cuts carry one edge per layer correspond to words (`w4_decode`, `w4_encode`).
+- `Proofs/Conj4W_Ghost.lean`: every cut of a tour carries one edge per layer (`w4_noGhost`).
+- `Proofs/Conj4W_Glue.lean`: tours correspond to legal words (`w4_bij`).
+- `Proofs/Conj4W_Main.lean`: `tour_count_a4`.
+
+**How the proof works.** As for alpha = 3, the columns form one cycle under `u -> u + a mod (a + b)`, and from a column `x` in `[0, d)` the next column in `[0, d)` is `x + r mod d`, reached after 7 steps (S) or 9 steps (B). The cuts are taken at column `x + d` and have five layers. The degree states of a 2-factor at the returns sum to 3 everywhere or alternate between 2 and 4; in a tour they are 3 everywhere, by the same colouring argument as for alpha = 3, so every cut state is `[1, 1, 1, 1, 1]`. The filling of each segment is then a letter: one for B and 35 for S. The 2-factor is connected iff consecutive letters have compatible port types (four types; type `i` on the right is compatible with type `i + 2 mod 4` on the left). The chains `x, x + r, x + 2r, ...` end at a B, and the transfer recurrence on the port types gives `g4(h)` legal strings on a chain of length `h`. Sixty-one proofs in `Conj4W_Local` use a scoped `set_option maxRecDepth 8192`. No `native_decide` and no `maxHeartbeats` option are used.
+
 ## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
 
 S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422). Section 2.1 of the paper gives an algorithm that produces a shuffling weight function φ on the subscripts 0, …, N−1 (N = kn), and Conjecture 1 (arXiv p. 6; journal p. 128) reads: "The shuffling weight function produced by the algorithm is symmetric.", where symmetric means that φ(i) + φ(N−1−i) is independent of i. The algorithm builds a directed graph on {0, …, n−1} from the lowest uncrossed cell of each column j, assigns the current weight to every cell lying on a directed cycle, crosses those cells out, and repeats with the weight increased by 1.
@@ -2055,6 +2095,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Conj3UK_*.lean` (27 modules) and `Proofs/Conj3_Unique.lean` were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, in the same setting; every build ended with "Build completed successfully", and `lake build Proofs.Check.Conj3_Unique` reports that `Leaper.unique_tour_conj3` and `Leaper.exists_tour_conj3` depend only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Conj3V_*.lean` (seven modules: `Bits`, `Count`, `Class`, `Ghost`, `Unpaired`, `Switch`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3V_<name>` under 3.3 GB, in the same setting, followed by their check files; `lake build Proofs.Check.Conj3V_Main` ends with "Build completed successfully (2265 jobs)" and reports that `Leaper.tour_count_k1` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Conj3W_*.lean` (sixteen modules: `Defs`, `Cols`, `Model`, `Chain`, `Count`, `Local`, `Edges`, `Graph`, `Cycle`, `Masks`, `Color`, `Join`, `Codec`, `Ghost`, `Glue`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3W_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Conj3W_Main` then ends with "Build completed successfully (2657 jobs)" and reports that `Leaper.tour_count_a3` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Conj4W_*.lean` (sixteen modules, same names and order as `Conj3W_*`) were built one module at a time in that order with `lake build Proofs.Conj4W_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.Conj4W_Main` then ends with "Build completed successfully (2669 jobs)" and reports that `Leaper.tour_count_a4` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
@@ -2107,6 +2148,7 @@ lake build Proofs.Check.Conj3U
 lake build Proofs.Check.Conj3_Unique
 lake build Proofs.Check.Conj3V_Main
 lake build Proofs.Check.Conj3W_Main
+lake build Proofs.Check.Conj4W_Main
 lake build Proofs.Check.BGShuffle
 ```
 
