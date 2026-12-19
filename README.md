@@ -58,6 +58,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 1 | "Does there exist a loop (Q, ·, \\, /) satisfying the identities (vR1) and (xx)x = x(xx) = ε, but not (vR2)?" | **Yes.** An explicit loop of order 27 on (ℤ/3ℤ)³ |
+| M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 2 | "Does there exist a loop (Q, ·) satisfying the identities (vRL1), (vRL2) and (vRL3), but not (vRL4)?" | **Yes.** An explicit loop of order 81 on (ℤ/3ℤ)⁴ |
 
 **Fibonacci Quarterly:**
 
@@ -1589,6 +1590,49 @@ theorem kw_problem1 :
 
 **How the proof works.** The divisions are explicit: x\\z = (z₁ − x₁, z₂ − x₂, z₃ − x₃ − g(x)(z₁ − x₁)) and z/y = (z₁ − y₁, z₂ − y₂, z₃ − y₃ − g(z₁ − y₁, z₂ − y₂)·y₁). The quasigroup and identity laws are polynomial identities over ℤ/3ℤ, closed coordinatewise by `ring`. For (vR1) the two sides differ coordinatewise by an integer polynomial multiple of 3, closed by `linear_combination` with (3 : ℤ/3ℤ) = 0. Exponent three is a 27-case `decide`, and the (vR2) witness `kw_vR2_witness` is a single `decide`.
 
+## IJAC 25(7): Kinyon-Wanless Problem 2
+
+Same paper. Theorem 3 there rewrites (vR1) and (vR2) for loops as the magma identities
+
+- (vRL1) x(x(xy)) = y,
+- (vRL2) ((xy)y)y = x,
+- (vRL3) x(y(y(xz))) = y(x(x(yz))),
+- (vRL4) (((xy)z)z)y = (((xz)y)y)z,
+
+where juxtaposition is read as left-associated multiplication. Problem 2 asks whether there is a loop satisfying (vRL1), (vRL2) and (vRL3) but not (vRL4).
+
+**Answer: yes.** On Q = (ℤ/3ℤ)⁴ let
+
+x·y = (x₁ + y₁, x₂ + y₂, x₃ + y₃ + x₁y₂, x₄ + y₄ + x₃y₃ + x₃y₁y₂ + x₁x₃y₂),
+
+with identity ε = (0, 0, 0, 0). This is a loop of order 81 with exponent three that satisfies (vRL1), (vRL2) and (vRL3). (vRL4) fails at x = (0, 0, 0, 0), y = (0, 1, 0, 0), z = (1, 0, 0, 0), where (((xy)z)z)y = (2, 2, 2, 0) and (((xz)y)y)z = (2, 2, 2, 1). The quotient by the last coordinate is the order-27 loop with product (x₁ + y₁, x₂ + y₂, x₃ + y₃ + x₁y₂) (the Heisenberg group of order 27), which satisfies all four identities; the failure comes from the cubic terms of the cocycle in the last coordinate. Since (vRL1) and (vRL2) give x\y = x(xy) and x/y = (xy)y, this loop also satisfies (vR1) and fails (vR2), so it is a second example for Problem 1, one that in addition satisfies (vRL2).
+
+Lean statement (`KW2mul`, `KW2ldiv`, `KW2rdiv` and `KW2_e` are the multiplication, the two divisions x\z := x(xz) and z/y := (zy)y, and the identity, defined in `Proofs/KW_Problem2.lean`):
+
+```lean
+theorem kw_problem2 :
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW2ldiv x (KW2mul x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW2mul x (KW2ldiv x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW2rdiv (KW2mul x y) y = x) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW2mul (KW2rdiv x y) y = x) ∧
+    (∀ x : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW2mul KW2_e x = x ∧ KW2mul x KW2_e = x) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW2mul x (KW2mul x (KW2mul x y)) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW2mul (KW2mul (KW2mul x y) y) y = x) ∧
+    (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW2mul x (KW2mul y (KW2mul y (KW2mul x z))) =
+        KW2mul y (KW2mul x (KW2mul x (KW2mul y z)))) ∧
+    ¬ (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW2mul (KW2mul (KW2mul (KW2mul x y) z) z) y =
+        KW2mul (KW2mul (KW2mul (KW2mul x z) y) y) z)
+
+theorem kw2_exp3 (x : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) :
+    KW2mul x (KW2mul x x) = KW2_e ∧ KW2mul (KW2mul x x) x = KW2_e
+```
+
+**How the proof works.** Every universal identity is checked coordinatewise: the two sides are integer polynomials in the coordinates whose difference is either 0 (closed by `ring`) or 3 times an explicit integer polynomial (closed by `linear_combination` with (3 : ℤ/3ℤ) = 0). No reduction x³ = x is needed. The (vRL4) witness `kw2_vRL4_witness` is a single `decide`. Both theorems depend only on `propext` and `Quot.sound`. The example was found by solving the cocycle equations for central extensions of order-27 loops by ℤ/3ℤ as linear systems over ℤ/3ℤ and then minimizing the cocycles; an independent recomputation of the full 81 × 81 table confirms (vRL1) to (vRL3) for all triples and the failure of (vRL4) for 157464 of the 531441 triples.
+
 ## Fibonacci Quarterly 33(5): Singmaster's sum=product conjectures
 
 For n ≥ 2 let N(n) be the number of nondecreasing sequences a₁ ≤ … ≤ aₙ of positive integers with a₁ + … + aₙ = a₁ ⋯ aₙ. L. C. Hsu, P. J.-S. Shiue and Y. Wang, *Notes on a conjecture of Singmaster*, Fibonacci Quart. 33(5) (1995), 392–397, report that David Singmaster conjectured in 1992 that N(n) > 1 for n > 444, N(n) > 2 for n > 6324 and N(n) > 3 for n > 11874.
@@ -2216,6 +2260,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
+- `Proofs/KW_Problem2.lean` and `Proofs/Check/KW_Problem2.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; the Check build ends with "Build completed successfully (2451 jobs)" and prints `[propext, Quot.sound]` for both `kw_problem2` and `kw2_exp3`.
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_MuVarUp.lean`, `Proofs/Leaper_MuVarLowRing.lean`, `Proofs/Leaper_MuVarLowUniq.lean` and `Proofs/Leaper_Conj2.lean` were built one module at a time in that order with `lake build Proofs.<name>` under 5 GB, in the same setting, after the ten `Leaper_*` modules above; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2573 jobs)" and reports that `Leaper.muVar_exceptions`, `Leaper.muVar_le_conj2`, `Leaper.conj2_unique_below` and `Leaper.muVar_conj2` depend only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -2267,6 +2312,7 @@ lake build Proofs.Check.PPGen
 lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
+lake build Proofs.Check.KW_Problem2
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
 lake build Proofs.Check.Leaper
