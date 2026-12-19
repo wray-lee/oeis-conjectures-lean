@@ -2006,7 +2006,7 @@ theorem tour_count_a4 (a b : ℕ) (hcop : Nat.Coprime a b)
 
 The left side is the number of tour edge sets (`Set.ncard`). The check file is `Proofs/Check/Conj4W_Main.lean`.
 
-Files (sixteen modules, 4350 lines, reusing `Leaper_Defs`, `Leaper_Bridge` and Mathlib; the module structure follows the alpha = 3 proof):
+Files (sixteen modules, 4350 lines, reusing `Leaper_Defs`, `Leaper_Bridge`, `Conj3W_Cycle` and Mathlib; the module structure follows the alpha = 3 proof):
 
 - `Proofs/Conj4W_Defs.lean`: `g4`, the transfer recurrence on port types (`w4State`, `w4_step`), the parameter conversion (`w4_param_eq`) and the case `2r > d` (`w4_large_r`).
 - `Proofs/Conj4W_Cols.lean`: column coordinates `v = u + (a + b) i`, the step `u -> u + a mod (a + b)` with its carry, column heights, and the first return to `[0, d)` after 7 or 9 steps (`w4_first`).
