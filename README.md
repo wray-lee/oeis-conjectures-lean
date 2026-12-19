@@ -91,6 +91,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, Packing patterns in symmetric words, Australas. J. Combin. 84(2) (2022), 238–257, p. 250 | "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal" | **False** for n = 10: p = (1,8,7,6,5,4,3,9,2,10) gives 296 copies of 1423 in pp^r, every layered q at most 294 |
 
+**arXiv preprints:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| E. Lipka, M. Ulas, A Fibonacci type sequence with Prouhet-Thue-Morse coefficients, arXiv:2109.15243v1 (2021), Conjecture 5.5 | "The sequence (a(n))_{n∈ℕ} is 2-automatic", where a(n) = ⌊\|h_n\|/\|h_{n−1}\|⌋ | **True** (the 2-kernel is finite; a(n) is set to 0 at n = 0, 1, 4, where h_{n−1} = 0 or does not exist) |
+
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
 ## A262999
@@ -1359,7 +1365,7 @@ What is formalized here:
 - A counterexample to the second congruence of Conjecture 5.2 as printed in v1: at $n = 2$ it would require $h_{10} \equiv -2 \pmod{h_{29}}$, that is $-5 \equiv -2 \pmod{-45}$, which is false (`LU2109.conjecture_5_2_second_counterexample`).
 - A counterexample to the pointwise lower bound part of Conjecture 5.6 in v1: at $(k,i,n) = (0,0,2)$ the claimed inequality $(2/7)|h_2| \le |h_3|$ reads $2/7 \le 0$ (`LU2109.B_pointwise_counterexample`).
 
-What is not formalized here: Conjecture 5.5 (v1), which asks whether $a(n) = \lfloor |h_n|/|h_{n-1}| \rfloor$ is 2-automatic, and the global and liminf parts of Conjecture 5.6 (v1). The global lower bound, the automaticity statement and the liminf equality are neither proved nor refuted in these files. The counterexamples above refute only the printed second congruence of 5.2 at $n = 2$ and the pointwise bound at one index; they say nothing about the journal version.
+What is not formalized here: the global and liminf parts of Conjecture 5.6 (v1). The global lower bound and the liminf equality are neither proved nor refuted in these files. Conjecture 5.5 is proved below. The counterexamples above refute only the printed second congruence of 5.2 at $n = 2$ and the pointwise bound at one index; they say nothing about the journal version.
 
 Lean statements (excerpts; `h` is the definition above):
 
@@ -1378,6 +1384,21 @@ theorem LU2109.B_pointwise_counterexample :
 ```
 
 **How the proof works.** The signs satisfy $t_{2n} = t_n$ and $t_{2n+1} = -t_n$, so the upper half of a block of length $2^e$ is obtained from the lower half by conjugation with $D = \mathrm{diag}(1,-1)$ up to a sign $(-1)^k$. Writing $U_e$ for the descending product $M(t_{2^e-1}) \cdots M(t_0)$ with $M(x)$ the $2 \times 2$ matrix with rows $(x, 1)$ and $(1, 0)$, this gives $U_{e+1} = D U_e D U_e$ and $\det U_e = 1$ for $e \ge 1$. The entries needed for $h_{2^e-3}$ and $h_{2(2^e-3)}$ are the $(0,0)$ entries of explicit blocks $W_e$ and $V_e$; for $W_e$ one cancels the first two and the last two factors of $U_e$, and for $V_e$ the first five factors $L_e$ and the last two factors of $U_{e+1}$, using explicit inverses of these short products; this writes them as $A_e U_e C$ and $L_e^{-1} (D U_e D U_e) C$, whose $(0,0)$ entries are the polynomials $H$ and $K$ in the four entries of $U_e$. Those entries are kept as values of the polynomials $H_{even}, K_{even}, H_{odd}, K_{odd}$ in `MvPolynomial (Fin 4) ℤ` evaluated at the entries of $U_e$. The ring identities $K_{even} = (p-s) H_{even}$ and $K_{odd} + 2 = (s-p) H_{odd} - 2\Delta$, with $\Delta = ps - qr - 1$, then give $h_{2a} \equiv 0$ in the even case and, using $\det U_e = 1$ (that is, $\Delta = 0$ at the entries), $h_{2a} \equiv -2$ in the odd case. The two counterexamples are finite evaluations of the recurrence at $n \le 29$, closed by `norm_num`.
+
+### Conjecture 5.5: a(n) is 2-automatic
+
+With $a(n) = \lfloor |h_n|/|h_{n-1}| \rfloor$, Conjecture 5.5 in v1 reads: "The sequence $(a(n))_{n\in\mathbb N}$ is 2-automatic." As printed, $a$ is undefined at $n = 0, 1, 4$ ($h_{-1}$ does not exist and $h_0 = h_3 = 0$). The Lean definition divides the absolute values as natural numbers, which gives the value 0 there; changing finitely many terms does not affect 2-automaticity. The conjecture is proved in the form "the 2-kernel is finite" (Allouche and Shallit, *Automatic Sequences*, Theorem 6.6.2):
+
+```lean
+def LU2109.a55 (n : ℕ) : ℕ := (h n).natAbs / (h (n - 1)).natAbs
+
+theorem LU2109.conjecture_5_5 :
+    Set.Finite {f : ℕ → ℕ | ∃ e c : ℕ, c < 2 ^ e ∧ f = fun n => a55 (2 ^ e * n + c)}
+```
+
+Files: `Proofs/LU55_Kernel.lean`, `LU55_Signs.lean`, `LU55_Blocks.lean`, `LU55_Automaton.lean`, `LU55_Main.lean`, and the axiom check `Proofs/Check/LU55.lean`. They import `LU2109_Defs` and `LU2109_Bridge` above unchanged.
+
+**How the proof works.** For $k \ge 3$ put $z_k = h_{2k-1}/h_{2k-2}$. The identity $h_{2n+1} = t_{2n+1} h_{2n-2}$ ($n \ge 2$) gives $z_{k+1} = -1/(z_k + t_k)$, $a(2k) = \lfloor |t_k + 1/z_k| \rfloor$ and $a(2k+1) = \lfloor |z_{k+1}| \rfloor$. Because $t_{32k+j} = t_k t_j$ for $j < 32$, the value $z_{32k+s}$ is the image of $w_k = z_{32k}$ under a fixed Möbius map that depends only on $s$ and $t_k$, and $w_{k+1} = F_{t_k}(w_k)$ with $F_{\pm 1}$ the matrices with rows $(793, \pm 2673)$ and $(\pm 2673, 9010)$. Both maps send each of the rational intervals $J_{+1} = [2761999069/9310000000,\ 18622006277/62770000000]$ and $J_{-1} = -J_{+1}$ into $J_{t_k}$, and $z_{32} = 1880/6337 \in J_{+1}$, so every $w_k$ lies in $J_{t_{k-1}}$. A certificate of 132 exact inequalities between fractions, checked over $\mathbb Z$ by `decide +kernel`, shows that the floors are constant on every image interval. Hence for $n \ge 64$ the value $a(n)$ depends only on $n \bmod 64$ and on the sign $t_{K-1} t_K$ with $K = \lfloor n/64 \rfloor$; the first 64 values are computed directly. So $a$ is the output of a finite automaton that reads $n$ from the least significant bit, and a general lemma (`LU55_Kernel`) shows that such output sequences have finite 2-kernel. `LU55_Signs` uses one `set_option maxRecDepth 100000` (for the exact value of $z_{32}$); there is no `sorry`, `native_decide` or custom `axiom`.
 
 ## Permutation automata in prime-power bases: the complete-power window formula
 
@@ -2190,6 +2211,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/GroupSC_*.lean` (13 modules, not counting `GroupSC_Joint`) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Upper`, `Lower`, `T1`, `Int`, `Suffix`, `AlignedUp`, `AlignedLow`, `MultQ`, `MultC`, `Iter`) with `lake build Proofs.GroupSC_<name>` under 3.3 GB; `Defs` also builds `Proofs.EJC_28_3_P12_General` (6381 jobs), and `Iter` also builds `Proofs.EJC_28_3_P12_Long_M2` if it is not built yet.
 - `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
 - `Proofs/LU2109_*.lean` (five modules) and `Proofs/PP_*.lean` (seven modules, including `PP_Sanity`) were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (1751 to 3261 jobs for the LU2109 modules, 6387 to 6417 jobs for the PP modules, the larger counts being the already built `EJC_28_3_P12` and `PermSC` dependencies).
+- `Proofs/LU55_Kernel.lean`, `LU55_Signs.lean`, `LU55_Blocks.lean`, `LU55_Automaton.lean`, `LU55_Main.lean` and `Proofs/Check/LU55.lean` (Lipka-Ulas Conjecture 5.5) were built in this order, one module at a time, in a clean clone on 2026-12-20 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (2137 jobs for `LU55_Kernel`, 3249 to 3265 jobs for the others), and `#print axioms LU2109.conjecture_5_5` prints `[propext, Classical.choice, Quot.sound]`.
 - `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`; `PPGen_NecMul` is listed below) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
@@ -2239,6 +2261,7 @@ lake build Proofs.Check.GroupSC
 lake build Proofs.Check.GroupSC_Joint
 lake build Proofs.Check.PermSC
 lake build Proofs.Check.LU2109
+lake build Proofs.Check.LU55
 lake build Proofs.Check.PP
 lake build Proofs.Check.PPGen
 lake build Proofs.Check.PPGen_NecMul
