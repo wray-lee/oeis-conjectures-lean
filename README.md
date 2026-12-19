@@ -1,6 +1,6 @@
-# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation, the Fibonacci Quarterly and the Journal of Combinatorics settled in Lean 4
+# Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation, the Fibonacci Quarterly, the Journal of Combinatorics and the Australasian Journal of Combinatorics settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation*, the *Fibonacci Quarterly* and the *Journal of Combinatorics*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation*, the *Fibonacci Quarterly*, the *Journal of Combinatorics* and the *Australasian Journal of Combinatorics*.
 
 **OEIS:**
 
@@ -84,6 +84,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422), Conjecture 1 | "The shuffling weight function produced by the algorithm is symmetric." | **False.** For (k, n) = (6, 32), φ(0) + φ(191) = 14 but φ(38) + φ(153) = 13 |
+
+**Australasian Journal of Combinatorics:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, Packing patterns in symmetric words, Australas. J. Combin. 84(2) (2022), 238–257, p. 250 | "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal" | **False** for n = 10: p = (1,8,7,6,5,4,3,9,2,10) gives 296 copies of 1423 in pp^r, every layered q at most 294 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -2078,6 +2084,39 @@ theorem BGShuffle.not_symmetric_6_32 : ¬ BGShuffle.symmetric 6 32
 
 **How the proof works.** The theorem specializes the assumed symmetry to i = 38 and i = 0 and closes the goal by `decide +kernel`: the kernel evaluates both sides on the 192-entry list produced by the algorithm and reduces the false equality φ(38) + φ(153) = φ(0) + φ(191), that is 13 = 14. No elaborator evaluation and no compiled code are involved, and no extra axioms are introduced: `BGShuffle.not_symmetric_6_32` depends only on `propext`.
 
+## Australas. J. Combin. 84(2): layered 1423-optimal reverse double lists
+
+J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, *Packing patterns in symmetric words*, Australas. J. Combin. 84(2) (2022), 238–257. For a permutation π, ππ^r is the word π followed by its reverse, and a permutation is layered if it avoids 231 and 312 (equivalently, it is a direct sum of decreasing blocks). On p. 250 the authors write: "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal", that is, some layered π maximizes the number of occurrences of 1423 in ππ^r over all permutations of size n.
+
+**The counterexample.** For n = 10, p = (1, 8, 7, 6, 5, 4, 3, 9, 2, 10) gives 296 occurrences of 1423 in pp^r, while each of the 512 layered permutations q of size 10 gives at most 294 occurrences in qq^r.
+
+```lean
+def rdl (p : List ℕ) : List ℕ := p ++ p.reverse
+def occ1423 (w : List ℕ) : ℕ :=
+  ((List.range w.length).sublistsLen 4).countP fun q =>
+    decide (w.getD (q.getD 0 0) 0 < w.getD (q.getD 2 0) 0 ∧
+            w.getD (q.getD 2 0) 0 < w.getD (q.getD 3 0) 0 ∧
+            w.getD (q.getD 3 0) 0 < w.getD (q.getD 1 0) 0)
+def Contains (p σ : List ℕ) : Prop :=
+  ∃ q ∈ (List.range p.length).sublistsLen σ.length,
+    ∀ s < σ.length, ∀ t < σ.length,
+      (σ.getD s 0 < σ.getD t 0 ↔ p.getD (q.getD s 0) 0 < p.getD (q.getD t 0) 0)
+def Layered (p : List ℕ) : Prop := ¬ Contains p [2, 3, 1] ∧ ¬ Contains p [3, 1, 2]
+
+theorem not_layered_optimal_ten :
+    ∃ p : List ℕ, p.Perm (List.range' 1 10) ∧
+      ∀ q : List ℕ, q.Perm (List.range' 1 10) → Layered q → occ1423 (rdl q) < occ1423 (rdl p)
+```
+
+All in namespace `KrullPudwell`. Files (615 lines, Mathlib only):
+
+- `Proofs/KrullPudwell_Defs.lean`: the definitions above, `occ1423_eq` (occurrences as an explicit list of index quadruples), `contains231_iff` and `contains312_iff` (triple forms of the two patterns), and `layeredWords n`, the concatenations of decreasing blocks, with `(layeredWords 10).length = 512`.
+- `Proofs/KrullPudwell_Layered.lean`: `layered_mem_layeredFrom` and `layered_mem_layeredWords`: every layered permutation of `[1, 10]` is in `layeredWords 10`.
+- `Proofs/KrullPudwell_Count.lean`: `occFast`, a recursive count proved equal to `occ1423` for every word (`occ1423_fast`), `witness_count` (296) and `layered_count` (at most 294 for all 512 words).
+- `Proofs/KrullPudwell_Main.lean`: `not_layered_optimal_ten`.
+
+**How the proof works.** If a permutation of an interval with minimum s avoids 231 and 312 and starts with k, every value below k comes before every value above k (otherwise k, y, x is a 231) and the values below k come in decreasing order (otherwise k, x₁, x₂ is a 312); so it starts with the block k, k−1, …, s and the rest is layered on the upper interval. Induction places every layered permutation of size 10 in `layeredWords 10`. The count `occFast` walks the suffixes of the word instead of listing index quadruples; after `occ1423_fast`, `decide +kernel` evaluates it on p_B p_B^r and, in one `List.all` test, on all 512 layered words. `KrullPudwell_Count` sets `maxHeartbeats 8000000` and `maxRecDepth 4096`, and `KrullPudwell_Defs` uses one local `maxHeartbeats 2000000`. No `native_decide` is used.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2134,6 +2173,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
+- `Proofs/KrullPudwell_*.lean` (four modules: `Defs`, `Layered`, `Count`, `Main`) were built one module at a time in that order with `lake build Proofs.KrullPudwell_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.KrullPudwell` then ends with "Build completed successfully (1741 jobs)" and reports that `KrullPudwell.not_layered_optimal_ten` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2186,6 +2226,7 @@ lake build Proofs.Check.Conj3W_Main
 lake build Proofs.Check.Conj4W_Main
 lake build Proofs.Check.Conj5W_Main
 lake build Proofs.Check.BGShuffle
+lake build Proofs.Check.KrullPudwell
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
