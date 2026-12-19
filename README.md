@@ -2027,6 +2027,40 @@ Files (sixteen modules, 4350 lines, reusing `Leaper_Defs`, `Leaper_Bridge`, `Con
 
 **How the proof works.** As for alpha = 3, the columns form one cycle under `u -> u + a mod (a + b)`, and from a column `x` in `[0, d)` the next column in `[0, d)` is `x + r mod d`, reached after 7 steps (S) or 9 steps (B). The cuts are taken at column `x + d` and have five layers. The degree states of a 2-factor at the returns sum to 3 everywhere or alternate between 2 and 4; in a tour they are 3 everywhere, by the same colouring argument as for alpha = 3, so every cut state is `[1, 1, 1, 1, 1]`. The filling of each segment is then a letter: one for B and 35 for S. The 2-factor is connected iff consecutive letters have compatible port types (four types; type `i` on the right is compatible with type `i + 2 mod 4` on the left). The chains `x, x + r, x + 2r, ...` end at a B, and the transfer recurrence on the port types gives `g4(h)` legal strings on a chain of length `h`. Sixty-one proofs in `Conj4W_Local` use a scoped `set_option maxRecDepth 8192`. No `native_decide` and no `maxHeartbeats` option are used.
 
+## Leaper Tours beyond Conjecture 3: the number of tours for alpha = 5
+
+Same setting as the alpha = 3 and alpha = 4 sections above. For `alpha = 5` write `a = 4d + r`, `b = 5d + r`, `n = 2*alpha*b - d = 10b - d`, and `d - r = q r + t` with `0 <= t < r`. For coprime `a < b` with `d > 2` the graph `Pi(a, b, n)` has exactly `g5(q + 1)^t * g5(q)^(r - t)` tours, where `g5(0) = 1`, `g5(1) = 5`, `g5(2) = 325` and `g5(h + 3) = 26 g5(h + 2) + 225 g5(h + 1) - 350 g5(h)` (1, 5, 325, 9225, 311225, ...). When `2r > d` this is `5^(d - r)`. For example, `(a, b) = (13, 16)` has 325 tours and `(17, 21)` has 9225. The two pairs with `alpha = 5` and `d <= 2`, `(4, 5)` with 26 tours and `(9, 11)` with 9 tours, are excluded by the hypothesis `d > 2`.
+
+Lean statement (namespace `Leaper`; `Proofs/Conj5W_Main.lean`):
+
+```lean
+theorem tour_count_a5 (a b : ℕ) (hcop : Nat.Coprime a b)
+    (h5 : b / (b - a) = 5) (hd : 2 < b - a) :
+    {E : Finset (Sym2 (Fin (2 * (b / (b - a)) * b - (b - a)))) |
+        IsTour (piGraph a b (2 * (b / (b - a)) * b - (b - a))) E}.ncard
+      = g5 ((b - a - a % (b - a)) / (a % (b - a)) + 1)
+          ^ ((b - a - a % (b - a)) % (a % (b - a)))
+        * g5 ((b - a - a % (b - a)) / (a % (b - a)))
+          ^ (a % (b - a) - (b - a - a % (b - a)) % (a % (b - a)))
+```
+
+The left side is the number of tour edge sets (`Set.ncard`). The check file is `Proofs/Check/Conj5W_Main.lean`.
+
+Files (22 modules, 5085 lines, reusing `Leaper_Defs`, `Leaper_Bridge`, `Conj3W_Cycle` and Mathlib). The structure follows the alpha = 4 proof; the finite return table is split over six modules so that each kernel check stays small:
+
+- `Proofs/Conj5W_Defs.lean`: `g5`, the transfer recurrence (`w5State`, `w5_step`), `w5_param_eq`, `w5_large_r`.
+- `Proofs/Conj5W_Cols.lean`: columns, heights, the walk (`w5_col_vals`) and the first return to `[0, d)` after 9 or 11 steps (`w5_first`).
+- `Proofs/Conj5W_Model.lean`: 126 letters for a short segment S and one for a long segment B (`Fin 127`), words, shape, legality (`w5Legal`), the four port types (`w5Left`, `w5Right`, `w5Compat`), step lists, the shifted cut and the letter masks.
+- `Proofs/Conj5W_Chain.lean`, `Proofs/Conj5W_Count.lean`: chains (`w5_chain_card`: `g5(h)` legal strings on a chain of length `h`), the split into chains (`w5_split`) and the count of legal words (`w5_count`).
+- `Proofs/Conj5W_Local.lean`: column-by-column degree states and the letters as the fillings of a shifted segment (`w5_letters`, `w5_masks_inj`).
+- `Proofs/Conj5W_Routes.lean`, `Proofs/Conj5W_ReturnBase.lean`, `Proofs/Conj5W_ReturnF.lean`, `Proofs/Conj5W_ReturnT.lean`, `Proofs/Conj5W_Return.lean`: the return table over the unshifted segments (`w5_return`: totals add to 6, a total 2 forces a short segment whose second mask is empty, a total 3 gives the all-one cut), checked by start state and total, layer by layer, in 94 and 112 `decide +kernel` pieces.
+- `Proofs/Conj5W_Extend.lean`: port pairings of a letter and their extension to the segment (`w5_ports`, `w5_extend`).
+- `Proofs/Conj5W_Edges.lean`, `Proofs/Conj5W_Graph.lean`: orientation, templates, source columns, layers, degrees and the shared predicates (`w5RepE`, `w5I`, `w5Two`, `w5Mono`).
+- `Proofs/Conj5W_Cycle.lean`, `Proofs/Conj5W_Masks.lean`, `Proofs/Conj5W_Color.lean`, `Proofs/Conj5W_Join.lean`, `Proofs/Conj5W_Codec.lean`, `Proofs/Conj5W_Ghost.lean`, `Proofs/Conj5W_Glue.lean`: cycle criterion, readings and runs, patched colourings, connectivity iff legality (`w5_join`), decoding and encoding, no ghost in a tour (`w5_noGhost`), tours correspond to legal words (`w5_bij`).
+- `Proofs/Conj5W_Main.lean`: `tour_count_a5`.
+
+**How the proof works.** As for alpha = 4: from a column `x` in `[0, d)` the next column in `[0, d)` is `x + r mod d`, reached after 9 steps (S) or 11 steps (B); the cut is moved three columns forward and has five levels. The return totals add to 6 along the residue cycle, and in a tour they are 3 everywhere, so every cut state is `[1, 1, 1, 1, 1]` and the filling of each segment is a letter (126 for S, one for B). The port types and their compatibility are those of alpha = 4, and the merged transfer matrix `[[20, 5, 10], [10, 1, 10], [20, 10, 5]]` gives `g5(h)` legal strings on a chain of length `h`. `Conj5W_Chain` uses one scoped `set_option maxRecDepth 4096`. No `native_decide` and no `maxHeartbeats` option are used.
+
 ## J. Comb. 1(2): Butler-Graham Conjecture 1 on shuffling weight functions
 
 S. Butler, R. Graham, [J. Comb. 1(2) (2010), 121–139](https://doi.org/10.4310/joc.2010.v1.n2.a3) (arXiv:1003.4422). Section 2.1 of the paper gives an algorithm that produces a shuffling weight function φ on the subscripts 0, …, N−1 (N = kn), and Conjecture 1 (arXiv p. 6; journal p. 128) reads: "The shuffling weight function produced by the algorithm is symmetric.", where symmetric means that φ(i) + φ(N−1−i) is independent of i. The algorithm builds a directed graph on {0, …, n−1} from the lowest uncrossed cell of each column j, assigns the current weight to every cell lying on a directed cycle, crosses those cells out, and repeats with the weight increased by 1.
@@ -2096,6 +2130,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Conj3V_*.lean` (seven modules: `Bits`, `Count`, `Class`, `Ghost`, `Unpaired`, `Switch`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3V_<name>` under 3.3 GB, in the same setting, followed by their check files; `lake build Proofs.Check.Conj3V_Main` ends with "Build completed successfully (2265 jobs)" and reports that `Leaper.tour_count_k1` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Conj3W_*.lean` (sixteen modules: `Defs`, `Cols`, `Model`, `Chain`, `Count`, `Local`, `Edges`, `Graph`, `Cycle`, `Masks`, `Color`, `Join`, `Codec`, `Ghost`, `Glue`, `Main`) were built one module at a time in that order with `lake build Proofs.Conj3W_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Conj3W_Main` then ends with "Build completed successfully (2657 jobs)" and reports that `Leaper.tour_count_a3` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Conj4W_*.lean` (sixteen modules, same names and order as `Conj3W_*`) were built one module at a time in that order with `lake build Proofs.Conj4W_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.Conj4W_Main` then ends with "Build completed successfully (2669 jobs)" and reports that `Leaper.tour_count_a4` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/Conj5W_*.lean` (22 modules) were built one module at a time in dependency order (`Defs`, `Cols`, `Model`, `Chain`, `Edges`, `Graph`, `Local`, `Routes`, `ReturnBase`, `Extend`, `ReturnF`, `ReturnT`, `Return`, `Masks`, `Codec`, `Color`, `Count`, `Cycle`, `Ghost`, `Join`, `Glue`, `Main`) with `lake build Proofs.Conj5W_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.Conj5W_Main` then ends with "Build completed successfully (2689 jobs)" and reports that `Leaper.tour_count_a5` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Singmaster_*.lean` were built one module at a time in dependency order (`Core`, `CertL`, `Cert1` to `Cert4`, `EnumGen`, `Enum`, `Sol`, `27744`) with `lake build Proofs.Singmaster_<name>` under 3.3 GB, in the same setting, each in under two minutes; `lake build Proofs.Check.Singmaster` then ends with "Build completed successfully (6393 jobs)".
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
@@ -2149,6 +2184,7 @@ lake build Proofs.Check.Conj3_Unique
 lake build Proofs.Check.Conj3V_Main
 lake build Proofs.Check.Conj3W_Main
 lake build Proofs.Check.Conj4W_Main
+lake build Proofs.Check.Conj5W_Main
 lake build Proofs.Check.BGShuffle
 ```
 
