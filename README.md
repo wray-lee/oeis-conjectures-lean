@@ -97,6 +97,9 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | E. Lipka, M. Ulas, A Fibonacci type sequence with Prouhet-Thue-Morse coefficients, arXiv:2109.15243v1 (2021), Conjecture 5.5 | "The sequence (a(n))_{n∈ℕ} is 2-automatic", where a(n) = ⌊\|h_n\|/\|h_{n−1}\|⌋ | **True** (the 2-kernel is finite; a(n) is set to 0 at n = 0, 1, 4, where h_{n−1} = 0 or does not exist) |
+| M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.6 | "Does there exist an AIP loop with left nuclear and commuting squares but without endomorphic squaring?" | **Yes.** An explicit loop of order 24 |
+| M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.8 | "Does there exist a left nuclear square loop with endomorphic squaring but not satisfying the AIP?" | **Yes.** An explicit loop of order 12 |
+| M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.11 | "Does there exist a loop with left nuclear and commuting squares, endomorphic squaring and the AIP, but without middle nuclear squares?" | **Yes.** An explicit loop of order 16 |
 
 All theorems depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. The source has no `sorry`, no `native_decide` and no custom `axiom`. The large computations use `decide +kernel`; a few small finite checks use plain `decide`. Both forms are checked by the kernel.
 
@@ -1605,7 +1608,7 @@ where juxtaposition is read as left-associated multiplication. Problem 2 asks wh
 
 x·y = (x₁ + y₁, x₂ + y₂, x₃ + y₃ + x₁y₂, x₄ + y₄ + x₃y₃ + x₃y₁y₂ + x₁x₃y₂),
 
-with identity ε = (0, 0, 0, 0). This is a loop of order 81 with exponent three that satisfies (vRL1), (vRL2) and (vRL3). (vRL4) fails at x = (0, 0, 0, 0), y = (0, 1, 0, 0), z = (1, 0, 0, 0), where (((xy)z)z)y = (2, 2, 2, 0) and (((xz)y)y)z = (2, 2, 2, 1). The quotient by the last coordinate is the order-27 loop with product (x₁ + y₁, x₂ + y₂, x₃ + y₃ + x₁y₂) (the Heisenberg group of order 27), which satisfies all four identities; the failure comes from the cubic terms of the cocycle in the last coordinate. Since (vRL1) and (vRL2) give x\y = x(xy) and x/y = (xy)y, this loop also satisfies (vR1) and fails (vR2), so it is a second example for Problem 1, one that in addition satisfies (vRL2).
+with identity ε = (0, 0, 0, 0). This is a loop of order 81 with exponent three that satisfies (vRL1), (vRL2) and (vRL3). (vRL4) fails at x = (0, 0, 0, 0), y = (0, 1, 0, 0), z = (1, 0, 0, 0), where (((xy)z)z)y = (2, 2, 2, 0) and (((xz)y)y)z = (2, 2, 2, 1). The quotient by the last coordinate is the order-27 loop with product (x₁ + y₁, x₂ + y₂, x₃ + y₃ + x₁y₂) (the Heisenberg group of order 27), which satisfies all four identities; the failure is in the last coordinate and needs the whole cocycle x₃y₃ + x₃y₁y₂ + x₁x₃y₂ (with only the quadratic term, or only the two cubic terms, each of (vRL1) to (vRL4) fails). Since (vRL1) and (vRL2) give x\y = x(xy) and x/y = (xy)y, this loop also satisfies (vR1) and fails (vR2), so it is a second example for Problem 1, one that in addition satisfies (vRL2).
 
 Lean statement (`KW2mul`, `KW2ldiv`, `KW2rdiv` and `KW2_e` are the multiplication, the two divisions x\z := x(xz) and z/y := (zy)y, and the identity, defined in `Proofs/KW_Problem2.lean`):
 
@@ -1632,6 +1635,81 @@ theorem kw2_exp3 (x : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) :
 ```
 
 **How the proof works.** Every universal identity is checked coordinatewise: the two sides are integer polynomials in the coordinates whose difference is either 0 (closed by `ring`) or 3 times an explicit integer polynomial (closed by `linear_combination` with (3 : ℤ/3ℤ) = 0). No reduction x³ = x is needed. The (vRL4) witness `kw2_vRL4_witness` is a single `decide`. Both theorems depend only on `propext` and `Quot.sound`. The example was found by solving the cocycle equations for central extensions of order-27 loops by ℤ/3ℤ as linear systems over ℤ/3ℤ and then minimizing the cocycles; an independent recomputation of the full 81 × 81 table confirms (vRL1) to (vRL3) for all triples and the failure of (vRL4) for 157464 of the 531441 triples.
+
+## arXiv:2510.19961: Kinyon-Phillips Problems 5.6, 5.8 and 5.11
+
+M. Kinyon and J. D. Phillips, *Loops with squares in two nuclei*, arXiv:2510.19961v2 (2025), end their Section 5 with three existence questions. For a loop with identity e write x^r = x\e for the right inverse. The properties involved are
+
+- LNS (left nuclear squares): (xx)(yz) = ((xx)y)z,
+- MNS (middle nuclear squares): (x(yy))z = x((yy)z),
+- CS (commuting squares): (xx)y = y(xx),
+- ES (endomorphic squaring): (xy)(xy) = (xx)(yy),
+- AIP (automorphic inverse property): (xy)^r = x^r y^r.
+
+**Answer: yes to all three.** Each example is a central extension E = A × ℤ/pℤ with (a, s)·(b, t) = (a + b, s + t + f(a, b)) for an abelian group A and an explicit function f with f(0, b) = f(a, 0) = 0.
+
+- Problem 5.6 (LNS, CS and AIP, not ES): A = ℤ/4ℤ × ℤ/2ℤ, p = 3, order 24. f(a, b) = 2 if a ∈ {(0, 1), (2, 1)} and b = (1, 0); f(a, b) = 1 if a ∈ {(0, 1), (2, 1)} and b = (3, 0); f = 0 otherwise. ES fails at x = (0, 1, 0), y = (1, 0, 0): (xx)(yy) = (2, 0, 0) but (xy)(xy) = (2, 0, 1).
+- Problem 5.8 (LNS and ES, not AIP): A = ℤ/6ℤ, p = 2, order 12. f(a, b) = 1 if a is odd and b = 4, f = 0 otherwise. AIP fails at x = (1, 0), y = (2, 0): (xy)^r = (3, 0) but x^r y^r = (3, 1).
+- Problem 5.11 (LNS, CS, ES and AIP, not MNS): A = ℤ/4ℤ × ℤ/2ℤ, p = 2, order 16. f(a, b) = 1 if a ∈ {(1, 1), (3, 1)} and b = (0, 1), f = 0 otherwise. MNS fails at x = (1, 1, 0), y = (1, 0, 0), z = (0, 1, 0): (x(yy))z = (3, 0, 1) but x((yy)z) = (3, 0, 0).
+
+Elements are written (a₁, a₂, s) for A = ℤ/4ℤ × ℤ/2ℤ and (a, s) for A = ℤ/6ℤ.
+
+Lean statements (`kp56mul`, `kp56ldiv`, `kp56rdiv`, `kp56_one`, `kp56rinv` and the analogous names for 5.8 and 5.11 are the multiplication, the two divisions, the identity and x^r := x\e, defined in `Proofs/KP_TwoNuclei.lean`):
+
+```lean
+abbrev KP56 := ZMod 4 × ZMod 2 × ZMod 3
+theorem kp_problem56 :
+    (∀ x y : KP56, kp56ldiv x (kp56mul x y) = y) ∧
+    (∀ x y : KP56, kp56mul x (kp56ldiv x y) = y) ∧
+    (∀ x y : KP56, kp56rdiv (kp56mul x y) y = x) ∧
+    (∀ x y : KP56, kp56mul (kp56rdiv x y) y = x) ∧
+    (∀ x : KP56, kp56mul kp56_one x = x ∧ kp56mul x kp56_one = x) ∧
+    (∀ x y z : KP56,
+      kp56mul (kp56mul x x) (kp56mul y z) = kp56mul (kp56mul (kp56mul x x) y) z) ∧
+    (∀ x y : KP56, kp56mul (kp56mul x x) y = kp56mul y (kp56mul x x)) ∧
+    (∀ x y : KP56,
+      kp56rinv (kp56mul x y) = kp56mul (kp56rinv x) (kp56rinv y)) ∧
+    ¬ (∀ x y : KP56,
+      kp56mul (kp56mul x y) (kp56mul x y) =
+        kp56mul (kp56mul x x) (kp56mul y y))
+
+abbrev KP58 := ZMod 6 × ZMod 2
+theorem kp_problem58 :
+    (∀ x y : KP58, kp58ldiv x (kp58mul x y) = y) ∧
+    (∀ x y : KP58, kp58mul x (kp58ldiv x y) = y) ∧
+    (∀ x y : KP58, kp58rdiv (kp58mul x y) y = x) ∧
+    (∀ x y : KP58, kp58mul (kp58rdiv x y) y = x) ∧
+    (∀ x : KP58, kp58mul kp58_one x = x ∧ kp58mul x kp58_one = x) ∧
+    (∀ x y z : KP58,
+      kp58mul (kp58mul x x) (kp58mul y z) = kp58mul (kp58mul (kp58mul x x) y) z) ∧
+    (∀ x y : KP58,
+      kp58mul (kp58mul x y) (kp58mul x y) =
+        kp58mul (kp58mul x x) (kp58mul y y)) ∧
+    ¬ (∀ x y : KP58,
+      kp58rinv (kp58mul x y) = kp58mul (kp58rinv x) (kp58rinv y))
+
+abbrev KP511 := ZMod 4 × ZMod 2 × ZMod 2
+theorem kp_problem511 :
+    (∀ x y : KP511, kp511ldiv x (kp511mul x y) = y) ∧
+    (∀ x y : KP511, kp511mul x (kp511ldiv x y) = y) ∧
+    (∀ x y : KP511, kp511rdiv (kp511mul x y) y = x) ∧
+    (∀ x y : KP511, kp511mul (kp511rdiv x y) y = x) ∧
+    (∀ x : KP511, kp511mul kp511_one x = x ∧ kp511mul x kp511_one = x) ∧
+    (∀ x y z : KP511,
+      kp511mul (kp511mul x x) (kp511mul y z) =
+        kp511mul (kp511mul (kp511mul x x) y) z) ∧
+    (∀ x y : KP511, kp511mul (kp511mul x x) y = kp511mul y (kp511mul x x)) ∧
+    (∀ x y : KP511,
+      kp511mul (kp511mul x y) (kp511mul x y) =
+        kp511mul (kp511mul x x) (kp511mul y y)) ∧
+    (∀ x y : KP511,
+      kp511rinv (kp511mul x y) = kp511mul (kp511rinv x) (kp511rinv y)) ∧
+    ¬ (∀ x y z : KP511,
+      kp511mul (kp511mul x (kp511mul y y)) z =
+        kp511mul x (kp511mul (kp511mul y y) z))
+```
+
+**How the proof works.** The divisions are explicit: for x = (a, s), y = (b, t) and z = (c, u), x\z = (c − a, u − s − f(a, c − a)) and z/y = (c − b, u − t − f(c − b, b)). Every universal statement is a finite check over at most 24³ = 13824 triples, closed by plain `decide` and checked by the kernel; each of the three main theorems sets `maxHeartbeats 1600000` for this. The three failures are single `decide` witnesses (`kp56_es_witness`, `kp58_aip_witness`, `kp511_mns_witness`). The examples were found by solving the cocycle equations of central extensions as linear systems over ℤ/pℤ and then taking a cocycle with the fewest nonzero values (4, 3 and 2 values, minimal within the given A and p by exhaustive enumeration); an independent recomputation of the three Cayley tables confirms all five properties as stated. The paper is formalized in [google-deepmind/formal-papers-2025](https://github.com/google-deepmind/formal-papers-2025), whose README lists these three problems as open.
 
 ## Fibonacci Quarterly 33(5): Singmaster's sum=product conjectures
 
@@ -2261,6 +2339,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
 - `Proofs/KW_Problem2.lean` and `Proofs/Check/KW_Problem2.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; the Check build ends with "Build completed successfully (2451 jobs)" and prints `[propext, Quot.sound]` for both `kw_problem2` and `kw2_exp3`.
+- `Proofs/KP_TwoNuclei.lean` and `Proofs/Check/KP_TwoNuclei.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kp_problem56`, `kp_problem58` and `kp_problem511`.
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_MuVarUp.lean`, `Proofs/Leaper_MuVarLowRing.lean`, `Proofs/Leaper_MuVarLowUniq.lean` and `Proofs/Leaper_Conj2.lean` were built one module at a time in that order with `lake build Proofs.<name>` under 5 GB, in the same setting, after the ten `Leaper_*` modules above; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2573 jobs)" and reports that `Leaper.muVar_exceptions`, `Leaper.muVar_le_conj2`, `Leaper.conj2_unique_below` and `Leaper.muVar_conj2` depend only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -2313,6 +2392,7 @@ lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.KW_Problem2
+lake build Proofs.Check.KP_TwoNuclei
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
 lake build Proofs.Check.Leaper

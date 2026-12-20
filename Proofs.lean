@@ -99,6 +99,8 @@ import Proofs.NCTD_Card
 import Proofs.NCTD_Zero
 import Proofs.NCTD_Main
 import Proofs.KW_Problem1
+import Proofs.KW_Problem2
+import Proofs.KP_TwoNuclei
 import Proofs.Singmaster_27744
 import Proofs.ZSF_Defs
 import Proofs.ZSF_Nbhd
