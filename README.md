@@ -65,7 +65,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Question (verbatim excerpt) | Result |
 |---|---|---|
-| M. Kinyon, J. D. Phillips, P. Vojtěchovský, [J. Algebra Appl. 6 (2007), 1–20](https://doi.org/10.1142/S0219498807001990) (arXiv:math/0412390), Problem 5.8 | "For which abelian groups K and Steiner loops Q does there exist a nonflexible C-loop C with nucleus K and C/K = Q?" | **一个剩余情形中的 32 阶例子。** K ≅ (ℤ/2ℤ)²，Q ≅ (ℤ/2ℤ)³。一般分类与最小性未在这里形式化。 |
+| M. Kinyon, J. D. Phillips, P. Vojtěchovský, [J. Algebra Appl. 6 (2007), 1–20](https://doi.org/10.1142/S0219498807001990) (arXiv:math/0412390), Problem 5.8 | "For which abelian groups K and Steiner loops Q does there exist a nonflexible C-loop C with nucleus K and C/K = Q?" | **初等交换 2-群情形的完整 iff 判据，另附一个 32 阶例子。** 判据见下文 CLoop58.Criterion 小节；K ≅ (ℤ/2ℤ)²，Q ≅ (ℤ/2ℤ)³ 的例子见 32 阶例子小节。 |
 
 **arXiv 预印本**
 
@@ -1701,7 +1701,7 @@ theorem kw_problem6 :
 
 ## Kinyon–Phillips–Vojtěchovský Problem 5.8 的一个 32 阶例子
 
-M. Kinyon、J. D. Phillips、P. Vojtěchovský 的 *C-loops: extensions and constructions*，J. Algebra Appl. 6 (2007), 1–20，arXiv:math/0412390，Problem 5.8 询问哪些交换群 K 与 Steiner loop Q 可以实现为非 flexible C-loop C 的核与商 C/K。这里形式化其中 K ≅ (ℤ/2ℤ)²、Q ≅ (ℤ/2ℤ)³ 的一个例子。一般 iff 判据及最小性均未形式化。
+M. Kinyon、J. D. Phillips、P. Vojtěchovský 的 *C-loops: extensions and constructions*，J. Algebra Appl. 6 (2007), 1–20，arXiv:math/0412390，Problem 5.8 询问哪些交换群 K 与 Steiner loop Q 可以实现为非 flexible C-loop C 的核与商 C/K。这里形式化其中 K ≅ (ℤ/2ℤ)²、Q ≅ (ℤ/2ℤ)³ 的一个例子。一般 iff 判据（限初等交换 2-群情形）另见下文 CLoop58.Criterion 小节；最小性未在这里形式化。
 
 载体为 `Fin 8 × (ZMod 2 × ZMod 2)`，乘法由 `CLoop58.cmul` 给出，即
 
@@ -1717,6 +1717,37 @@ M. Kinyon、J. D. Phillips、P. Vojtěchovský 的 *C-loops: extensions and cons
 - 奇偶性映射 h 为非零同态 Q → ℤ/2ℤ。
 
 证明分为四个模块。`CLoop58Defs` 定义运算与基本性质，`CLoop58Loop` 证明 loop 性质、C 恒等式及非 flexible 见证，`CLoop58Nuc` 证明核、正规性和投影性质，`CLoop_Problem58` 组装主定理。有限检查使用内核核验的 `decide`，较大的检查按第一坐标拆分。没有使用 `native_decide`。公理检查文件为 [`Proofs/Check/CLoop_Problem58.lean`](Proofs/Check/CLoop_Problem58.lean)。
+
+### 一般 iff 判据（初等交换 2-群情形）
+
+除上述 32 阶例子外，本仓库还形式化了 Problem 5.8 在初等交换 2-群情形下的一般判据，主定理为 `CLoop58.Criterion.criterion`，其目标命题为 `CLoop58.Criterion.Target`，定义与陈述见 [`Proofs/CLoop58CriterionCore.lean`](Proofs/CLoop58CriterionCore.lean) 与 [`Proofs/CLoop58Criterion.lean`](Proofs/CLoop58Criterion.lean)：
+
+```lean
+def Target (K : Type u) [AddCommGroup K] (e : Q) (q : Q → Q → Q) : Prop :=
+  (∀ a : K, a + a = 0) → MoreThanTwo (0 : K) → Steiner e q → MoreThanTwo e →
+    (Realized K e q ↔ HasCharacter e q)
+
+theorem criterion {Q : Type v} (K : Type u) [AddCommGroup K] (e : Q) (q : Q → Q → Q) :
+    Target K e q
+```
+
+即：对任意（有限或无限）初等交换 2-群 K（即加法交换群且每个元满足 a+a=0，并满足 |K|>2，形式上为 `MoreThanTwo (0 : K)`）与 Steiner 环 Q（`Steiner e q`，并满足 |Q|>2，形式上为 `MoreThanTwo e`），有 `Realized K e q ↔ HasCharacter e q`。这里 `Realized K e q` 字面要求存在非 flexible C-loop C、单射 i : K → C 与满射 π : C → Q 使得左核、中核、右核分别精确等于 ker π（三个核各自判别式同为 π x = e），`HasCharacter e q` 要求存在非零 Bool 特征 h（h e = false，某点取值为 true，且 h(q x y) 为 h x 与 h y 的异或）。
+
+范围注：`Realized` 的三核分别等于 ker π 是字面定义。C-loop 的三核彼此相等（从而可取单一核 K）属于文献结果（Phillips–Vojtěchovský, *C-loops: an introduction*, arXiv:math/0701711, Cor. 2.5，Kinyon–Phillips–Vojtěchovský, J. Algebra Appl. 6 (2007), Prop. 2.2 证明引用），本仓库未形式化该三核相等命题，判据不依赖它。判据仅覆盖初等交换 2-群 K（每个元自逆）与 Steiner 环 Q；不覆盖一般交换群 K，一般分类与最小性问题也不在本次形式化范围内。`HasCharacter` 中的 h 以 Bool 编码 ZMod 2 特征。
+
+模块构成（六个库模块加一个检查文件）：`CLoop58CriterionCore` 定义 Steiner、Realized、HasCharacter、Target 与像群、扩张 C 恒等式、混合块核排除等基础引理；`CLoop58CriterionAction` 由 Realized 数据构造核与商作用；`CLoop58CriterionLinear` 给出两项线性代数构造（交换子群的分离泛函与交换 A/B 的对合自同构，允许无限维）；`CLoop58CriterionBlocks` 定义全局 factor set 并证明单位行列、对角值、I1、I2 与混合块边条件；`CLoop58CriterionExtension` 在 Q × K 上组装扩张并得 `HasCharacter → Realized`；`CLoop58Criterion` 合成完整 iff 判据。检查文件 [`Proofs/Check/CLoop58Criterion.lean`](Proofs/Check/CLoop58Criterion.lean) 打印判据与五条定理的公理依赖，并以 K = Q = F₂²、q x y = x + y 的显式实例验证接口前提可满足。
+
+构建命令（按依赖顺序逐模块）：
+
+```sh
+lake build Proofs.CLoop58CriterionCore
+lake build Proofs.CLoop58CriterionAction
+lake build Proofs.CLoop58CriterionLinear
+lake build Proofs.CLoop58CriterionBlocks
+lake build Proofs.CLoop58CriterionExtension
+lake build Proofs.CLoop58Criterion
+lake build Proofs.Check.CLoop58Criterion
+```
 
 ## Mella-Pasotti Crazy Knight: the eight residual values in (6.1)
 
@@ -2450,6 +2481,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/KW_Problem6.lean` and `Proofs/Check/KW_Problem6.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kw_problem6` and the five supporting theorems listed in the check file.
 - `Proofs/KP_TwoNuclei.lean` and `Proofs/Check/KP_TwoNuclei.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kp_problem56`, `kp_problem58` and `kp_problem511`.
 - `Proofs/CLoop58Defs.lean`、`CLoop58Loop.lean`、`CLoop58Nuc.lean`、`CLoop_Problem58.lean` 及 `Proofs/Check/CLoop_Problem58.lean` 于 2026-12-20 在干净副本中依次单模块构建，内存硬上限为 5 GB，全部 exit 0。Check 文件列出的八条定理公理均为 `[propext, Classical.choice, Quot.sound]`。
+- `Proofs/CLoop58CriterionCore.lean`、`CLoop58CriterionAction.lean`、`CLoop58CriterionLinear.lean`、`CLoop58CriterionBlocks.lean`、`CLoop58CriterionExtension.lean`、`CLoop58Criterion.lean` 及 `Proofs/Check/CLoop58Criterion.lean` 于 2026-12-20 在独立公开副本中按 import 拓扑依次单模块构建（复核时删除 `Check/CLoop58Criterion.olean` 强制重编），内存硬上限为 5 GB，全部 exit 0。Check 文件列出的 criterion、hasCharacter_of_realized、realized_of_hasCharacter 与 F₂² 实例定理公理均为 `[propext, Classical.choice, Quot.sound]`。
 - `Proofs/Crazy205_Spec.lean`、`Proofs/Crazy205_Reduce.lean`、`Proofs/Crazy205_Return.lean`、`Proofs/Crazy205_Meets.lean`、`Proofs/Crazy205_Prop.lean`、`Proofs/Crazy_Probe.lean`、`Proofs/Crazy205_Base.lean`、`Proofs/Crazy205_Bridge.lean`、`Proofs/Crazy205_Final.lean`、`Proofs/Crazy_Residual_Spec.lean`、`Proofs/Crazy_Gen.lean`、基点模块 `Proofs/Crazy_K<Unit>_Base*.lean`、`Proofs/Crazy_K211.lean`、`Proofs/Crazy_K217.lean`、`Proofs/Crazy_K221.lean`、`Proofs/Crazy_K225.lean`、`Proofs/Crazy_K229.lean`、`Proofs/Crazy_K237.lean`、`Proofs/Crazy_K241.lean`、`Proofs/Crazy_Residual.lean` 及 `Proofs/Check/Crazy205.lean`、`Proofs/Check/Crazy_Residual.lean` 于 2026-12-20 在干净副本中按 import 拓扑依次单模块构建，内存硬上限为 5 GB，全部 exit 0。Check 文件列出的定理公理均为 `[propext, Classical.choice, Quot.sound]`（基点 `decide` 证书无公理）。
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -2507,6 +2539,7 @@ lake build Proofs.Check.KW_Problem2
 lake build Proofs.Check.KW_Problem6
 lake build Proofs.Check.KP_TwoNuclei
 lake build Proofs.Check.CLoop_Problem58
+lake build Proofs.Check.CLoop58Criterion
 lake build Proofs.Check.Crazy205
 lake build Proofs.Check.Crazy_Residual
 lake build Proofs.Check.Singmaster

@@ -103,6 +103,12 @@ import Proofs.KW_Problem2
 import Proofs.KW_Problem6
 import Proofs.KP_TwoNuclei
 import Proofs.CLoop_Problem58
+import Proofs.CLoop58CriterionCore
+import Proofs.CLoop58CriterionAction
+import Proofs.CLoop58CriterionLinear
+import Proofs.CLoop58CriterionBlocks
+import Proofs.CLoop58CriterionExtension
+import Proofs.CLoop58Criterion
 import Proofs.Crazy_Residual
 import Proofs.Singmaster_27744
 import Proofs.ZSF_Defs
