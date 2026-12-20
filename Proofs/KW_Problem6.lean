@@ -48,7 +48,7 @@ component 4 the difference is an explicit combination
 the `Aᵢ`), closed by `linear_combination` with `kw6_cube` and `kw6_three`.
 The failure of (vR1) for `o_c` is shown at the explicit witness
 `x = (0,0,0,0)`, `y = (0,1,0,0)`, `z = (1,0,0,0)`, which works for the 54 values
-of `c` with `c₁ = 0`; in particular for `c = (0,0,0,0)` the two sides are
+of `c` with `c₂ ≠ 1`; in particular for `c = (0,0,0,0)` the two sides are
 `(2,1,0,0)` and `(2,1,0,1)` (checked by `decide`, no `native_decide`; the same
 triple witnesses the failure of (vR2), with sides `(1,1,2,2)` and `(1,1,2,1)`). -/
 
@@ -244,7 +244,7 @@ theorem kw6_st_inv2 (c x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) :
 `x = (0,0,0,0)`, `y = (0,1,0,0)`, `z = (1,0,0,0)`:
 `x o_c (y o_c (x o_c z)) = (2,1,0,0)` but `y o_c (x o_c (y o_c z)) = (2,1,0,1)`.
 (Checked by `decide`; more generally the same triple witnesses the failure for
-the 54 values of `c` with `c₁ = 0`.) -/
+the 54 values of `c` with `c₂ ≠ 1`.) -/
 theorem kw6_st_vR1_witness :
     KW6st (0, 0, 0, 0) (0, 0, 0, 0)
         (KW6st (0, 0, 0, 0) (0, 1, 0, 0)
