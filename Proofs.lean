@@ -184,3 +184,4 @@ import Proofs.Conj3UK_Uniq
 import Proofs.Conj3UK_TightAll
 import Proofs.Conj3_Unique
 import Proofs.BGShuffle
+import Proofs.ConjAW_Main
