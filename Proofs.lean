@@ -120,6 +120,7 @@ import Proofs.Leaper_Diag2
 import Proofs.Leaper_DiagBelow
 import Proofs.Leaper_DiagThresh
 import Proofs.Leaper_Main
+import Proofs.Leaper_DiagClassify
 import Proofs.MuDiv_Defs
 import Proofs.MuDiv_UpperSeg
 import Proofs.MuDiv_Upper
