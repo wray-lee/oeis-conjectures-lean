@@ -103,7 +103,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, Packing patterns in symmetric words, Australas. J. Combin. 84(2) (2022), 238–257, p. 250 | "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal" | **False** for n = 10: p = (1,8,7,6,5,4,3,9,2,10) gives 296 copies of 1423 in pp^r, every layered q at most 294 |
+| J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, Packing patterns in symmetric words, Australas. J. Combin. 84(2) (2022), 238–257, p. 250 | "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal" | **False for every n ≥ 10** (`not_layered_optimal_all`, `exists_better_of_layered`). Explicit n = 10 counterexample: p = (1,8,7,6,5,4,3,9,2,10) gives 296 copies of 1423 in pp^r, every layered q at most 294 |
 
 **arXiv preprints:**
 
@@ -2528,6 +2528,32 @@ All in namespace `KrullPudwell`. Files (615 lines, Mathlib only):
 
 **How the proof works.** If a permutation of an interval with minimum s avoids 231 and 312 and starts with k, every value below k comes before every value above k (otherwise k, y, x is a 231) and the values below k come in decreasing order (otherwise k, x₁, x₂ is a 312); so it starts with the block k, k−1, …, s and the rest is layered on the upper interval. Induction places every layered permutation of size 10 in `layeredWords 10`. The count `occFast` walks the suffixes of the word instead of listing index quadruples; after `occ1423_fast`, `decide +kernel` evaluates it on p_B p_B^r and, in one `List.all` test, on all 512 layered words. `KrullPudwell_Count` sets `maxHeartbeats 8000000` and `maxRecDepth 4096`, and `KrullPudwell_Defs` uses one local `maxHeartbeats 2000000`. No `native_decide` is used.
 
+### Universal disproof for every n ≥ 10
+
+The conjecture fails for every `n ≥ 10`: for each such `n`, no layered permutation `q` of `[1, ..., n]` maximizes `occ1423 (rdl q)`.
+
+```lean
+theorem KrullPudwell.not_layered_optimal_all (n : ℕ) (hn : 10 ≤ n) :
+    ∃ p : List ℕ, p.Perm (List.range' 1 n) ∧
+      ∀ q : List ℕ, q.Perm (List.range' 1 n) → Layered q →
+        occ1423 (rdl q) < occ1423 (rdl p)
+
+theorem KrullPudwell.exists_better_of_layered (n : ℕ) (hn : 10 ≤ n) (q : List ℕ)
+    (hp : q.Perm (List.range' 1 n)) (hl : Layered q) :
+    ∃ p : List ℕ, p.Perm (List.range' 1 n) ∧ occ1423 (rdl q) < occ1423 (rdl p)
+```
+
+Files (1,695 lines across 6 new modules, reusing `KrullPudwell_Defs` and `KrullPudwell_Layered` unchanged, with no `set_option` overrides and no `native_decide`):
+
+- `Proofs/KrullPudwell_UnivComp.lean`: `compPerm` (direct sum of decreasing blocks from a composition), `comp_of_mem`, and `bestComposition` (extracting a composition attaining the maximum over `layeredWords n`).
+- `Proofs/KrullPudwell_UnivCount.lean`: recursive pattern counters `c1423`, `c312`, `c12`, `c12W`, the equivalence `occ1423_eq_c1423`, general sandwich decompositions (`c312_sandwich`, `c1423_sandwich`) for `P ++ W ++ Q` with `P, Q < W`, adjacent-swap identities (`c12_swap`, `c12Gt_swap`, `c312_swap`, `c1423_swap`), and single-block evaluations on `List.range' s b`.
+- `Proofs/KrullPudwell_UnivScore.lean`: exact block-score formula `occ1423_rdl_compPerm` showing `occ1423 (rdl (compPerm s c)) = 2 * halfScore c` where each block of length `b` with `l` smaller and `r = n - l - b` larger letters contributes `2 * (l * r * C(b, 2) + (l + r) * C(b, 3))`, plus reversal symmetry `halfScore_reverse`.
+- `Proofs/KrullPudwell_UnivSwap.lean`: `swap_boundary_gain` showing that swapping the adjacent boundary entries between consecutive blocks `a` and `b` in `c₁ ++ [a, b] ++ c₂` (with `l = c₁.sum`, `r = c₂.sum`) changes `occ1423 (rdl ·)` by `2 * l * (b - 1 + r) - (b - 1) * (b - 2)`.
+- `Proofs/KrullPudwell_UnivMain.lean`: six-case analysis on `c` with `c.sum ≥ 10` (`exists_better_of_comp`) and the two exported theorems `not_layered_optimal_all` and `exists_better_of_layered`.
+- `Proofs/Check/KrullPudwell_Univ.lean`: `#print axioms` check for both theorems.
+
+**How the universal proof works.** By `bestComposition`, it suffices to strictly beat `compPerm 1 c` for every composition `c` of `n ≥ 10`. Peeling off the smallest block gives a sandwich `P ++ W ++ P^r` with `P < W`, yielding both the closed block score `2 * halfScore c` (and hence reversal invariance `halfScore c.reverse = halfScore c`) and the exact adjacent-boundary swap formula via two single-swap steps on the two-block core. Any composition of `n ≥ 10` then admits either a strictly better composition (splitting a trailing block `b ≥ 4` into `[b - 1, 1]`, replacing `[1, m, 1]` by `[1, m - 1, 2]` for `m ≥ 8`, replacing `[1, a, b, 1]` by `[2, a - 1, b, 1]` for `a ≥ 14`, or by `[1, 2, a + b - 4, 2, 1]` for the 45 finite cases `5 ≤ b ≤ a ≤ 13` checked by `decide`) or a strictly improving adjacent-boundary swap (after reversing `c` if needed).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2597,6 +2623,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/A262999/C0` to `C5` took about 3 minutes each and `Main` about 1 minute.
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
 - `Proofs/KrullPudwell_*.lean` (four modules: `Defs`, `Layered`, `Count`, `Main`) were built one module at a time in that order with `lake build Proofs.KrullPudwell_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.KrullPudwell` then ends with "Build completed successfully (1741 jobs)" and reports that `KrullPudwell.not_layered_optimal_ten` depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- `Proofs/KrullPudwell_Univ*.lean` (five modules: `UnivComp`, `UnivCount`, `UnivScore`, `UnivSwap`, `UnivMain`) and `Proofs/Check/KrullPudwell_Univ.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (`1743`, `1753`, `1765`, `1767`, `1769`, and `1771` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for both `KrullPudwell.not_layered_optimal_all` and `KrullPudwell.exists_better_of_layered`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2660,6 +2687,7 @@ lake build Proofs.Check.Conj5W_Main
 lake build Proofs.Check.ConjAW_Main
 lake build Proofs.Check.BGShuffle
 lake build Proofs.Check.KrullPudwell
+lake build Proofs.Check.KrullPudwell_Univ
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
