@@ -105,6 +105,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | J. Krull, L. Pudwell, E. Redmon, A. Reimer-Berg, Packing patterns in symmetric words, Australas. J. Combin. 84(2) (2022), 238–257, p. 250 | "We conjecture that for all n there exists a layered π such that ππ^r is 1423-optimal" | **False for every n ≥ 10** (`not_layered_optimal_all`, `exists_better_of_layered`). Explicit n = 10 counterexample: p = (1,8,7,6,5,4,3,9,2,10) gives 296 copies of 1423 in pp^r, every layered q at most 294 |
 
+**Journal of Combinatorial Theory, Series A:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| I. Aedo, U. Grimm, N. Mañibo, Y. Nagai, P. Staynova, [Monochromatic arithmetic progressions in automatic sequences with group structure, J. Combin. Theory Ser. A 203 (2024), 105831](https://doi.org/10.1016/j.jcta.2023.105831) (arXiv:2302.12908), §3.4.1 (after Proposition 30) | "We conjecture that the lower bounds given in Proposition 30 are actually exact values." (Namely `A(L^n − 1) = L^n + 2L` if `L ∣ n` and `L^n` otherwise, for every fixed point of the length-`L` generalized Thue–Morse substitution.) | **True for every integer `L ≥ 2` and `n ≥ 1`** (`GTMAP.gtm_ap_exact`, extending Parshina's prime-alphabet theorem to all composite alphabets `L`) |
+
 **arXiv preprints:**
 
 | Article | Conjecture (verbatim excerpt) | Result |
@@ -2554,6 +2560,27 @@ Files (1,695 lines across 6 new modules, reusing `KrullPudwell_Defs` and `KrullP
 
 **How the universal proof works.** By `bestComposition`, it suffices to strictly beat `compPerm 1 c` for every composition `c` of `n ≥ 10`. Peeling off the smallest block gives a sandwich `P ++ W ++ P^r` with `P < W`, yielding both the closed block score `2 * halfScore c` (and hence reversal invariance `halfScore c.reverse = halfScore c`) and the exact adjacent-boundary swap formula via two single-swap steps on the two-block core. Any composition of `n ≥ 10` then admits either a strictly better composition (splitting a trailing block `b ≥ 4` into `[b - 1, 1]`, replacing `[1, m, 1]` by `[1, m - 1, 2]` for `m ≥ 8`, replacing `[1, a, b, 1]` by `[2, a - 1, b, 1]` for `a ≥ 14`, or by `[1, 2, a + b - 4, 2, 1]` for the 45 finite cases `5 ≤ b ≤ a ≤ 13` checked by `decide`) or a strictly improving adjacent-boundary swap (after reversing `c` if needed).
 
+## Generalized Thue–Morse monochromatic arithmetic progressions (JCTA 203 (2024), 105831)
+
+I. Aedo, U. Grimm, N. Mañibo, Y. Nagai and P. Staynova ([Monochromatic arithmetic progressions in automatic sequences with group structure](https://doi.org/10.1016/j.jcta.2023.105831), J. Combin. Theory Ser. A **203** (2024), 105831; arXiv:2302.12908, Section 3.4.1, Proposition 30) showed that for any fixed point of the length-`L` cyclic generalized Thue–Morse substitution `u ↦ (u + 0)(u + 1)⋯(u + L - 1) (mod L)`, the maximum length `A(L^n - 1)` of a monochromatic arithmetic progression of difference `L^n - 1` satisfies `A(L^n - 1) ≥ L^n + 2L` if `L ∣ n` and `A(L^n - 1) ≥ L^n` otherwise, and conjectured that these lower bounds are exact for all `L ≥ 2` and `n ≥ 1`. (Parshina settled the prime-alphabet case `L = q` in 2017/2018; composite alphabets `L` remained open.)
+
+```lean
+def GTMAP.maxAPLen (L n : ℕ) : ℕ :=
+  if L ∣ n then L ^ n + 2 * L else L ^ n
+
+theorem GTMAP.gtm_ap_exact (L n a : ℕ) (hL : 2 ≤ L) (hn : 1 ≤ n)
+    (w : ℕ → ℕ) (hw : IsGTMFixedPoint L a w) :
+    (∃ c : ℕ, MonoAP w c (L ^ n - 1) (maxAPLen L n)) ∧
+    (∀ c k : ℕ, MonoAP w c (L ^ n - 1) k → k ≤ maxAPLen L n)
+```
+
+Files (`361` lines in `GTMAP.lean` plus `7` lines in `Check/GTMAP.lean`, zero `set_option` overrides, zero `native_decide`):
+
+- `Proofs/GTMAP.lean`: base-`L` digit-sum `digitSum`, canonical fixed point `gtmFixed`, fixed-point predicate `IsGTMFixedPoint` and uniqueness (`gtmFixed_isFixedPoint`, `isGTMFixedPoint_eq`), lower-bound attainment (`gtm_ap_lower`), universal upper bound (`gtm_ap_upper`), and combined exactness theorem (`gtm_ap_exact`).
+- `Proofs/Check/GTMAP.lean`: `#print axioms` check for all five exported theorems.
+
+**How the proof works.** Every fixed point starting at `a % L` equals `i ↦ (a + digitSum L i) % L`. Writing `Q = L^n` and `d = Q - 1`, stepping by `d` decrements the residue modulo `Q` by `1` while incrementing the quotient by `1`, except at a zero-crossing `x = b * Q` where `digitSum L (b * Q + (Q - 1)) = digitSum L b + n * (L - 1) ≡ digitSum L b - n (mod L)`. Thus when `¬(L ∣ n)` no zero-crossing preserves color, giving `k ≤ Q`, attained at `c = Q - 1`. When `L ∣ n` (so `n ≥ L ≥ 2` and `Q > L`), any zero-crossing `c + j * d = b * Q` with `j ≥ L` and `j + L + 1 < k` forces a single-carry step at `j - L` (`(b - L) % L = L - 1`) and at `j + L` (`(b + L - 1) % L = L - 1`), which contradict modulo `L`. Applying this barrier to `j₀ = c % Q` (if `j₀ ≥ L`) or to `j₀ + Q` (if `j₀ < L`) immediately yields `k ≤ Q + 2L`. The lower bound is attained uniformly at `c = (L^L - 1) * Q^2 - (L - 1) * (Q - 1)`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2624,6 +2651,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/BGShuffle.lean` was built with `lake build Proofs.BGShuffle` (3 jobs, 9.0s for the module) under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The file has no imports and does not import Mathlib; `lake build Proofs.Check.BGShuffle` then ends with "Build completed successfully (5 jobs)".
 - `Proofs/KrullPudwell_*.lean` (four modules: `Defs`, `Layered`, `Count`, `Main`) were built one module at a time in that order with `lake build Proofs.KrullPudwell_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.KrullPudwell` then ends with "Build completed successfully (1741 jobs)" and reports that `KrullPudwell.not_layered_optimal_ten` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/KrullPudwell_Univ*.lean` (five modules: `UnivComp`, `UnivCount`, `UnivScore`, `UnivSwap`, `UnivMain`) and `Proofs/Check/KrullPudwell_Univ.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (`1743`, `1753`, `1765`, `1767`, `1769`, and `1771` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for both `KrullPudwell.not_layered_optimal_all` and `KrullPudwell.exists_better_of_layered`.
+- `Proofs/GTMAP.lean` and `Proofs/Check/GTMAP.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1743` jobs for `Check.GTMAP`), and `#print axioms` prints `[propext, Quot.sound]` for `GTMAP.gtmFixed_isFixedPoint` and `GTMAP.isGTMFixedPoint_eq`, and `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_ap_lower`, `GTMAP.gtm_ap_upper`, and `GTMAP.gtm_ap_exact`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2688,6 +2716,7 @@ lake build Proofs.Check.ConjAW_Main
 lake build Proofs.Check.BGShuffle
 lake build Proofs.Check.KrullPudwell
 lake build Proofs.Check.KrullPudwell_Univ
+lake build Proofs.Check.GTMAP
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
