@@ -61,6 +61,18 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 2 | "Does there exist a loop (Q, ·) satisfying the identities (vRL1), (vRL2) and (vRL3), but not (vRL4)?" | **Yes.** An explicit loop of order 81 on (ℤ/3ℤ)⁴ |
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 6 | "Let (Q, ·) be a van Rees loop and fix c ∈ Q. Is (Q, ∘_c) a van Rees quasigroup?" | **No.** An explicit van Rees loop of order 81 on (ℤ/3ℤ)⁴ |
 
+**Journal of Algebra and its Applications**
+
+| Article | Question (verbatim excerpt) | Result |
+|---|---|---|
+| M. Kinyon, J. D. Phillips, P. Vojtěchovský, [J. Algebra Appl. 6 (2007), 1–20](https://doi.org/10.1142/S0219498807001990) (arXiv:math/0412390), Problem 5.8 | "For which abelian groups K and Steiner loops Q does there exist a nonflexible C-loop C with nucleus K and C/K = Q?" | **一个剩余情形中的 32 阶例子。** K ≅ (ℤ/2ℤ)²，Q ≅ (ℤ/2ℤ)³。一般分类与最小性未在这里形式化。 |
+
+**arXiv 预印本**
+
+| 来源 | 先行结果摘要 | 本仓库结果 |
+|---|---|---|
+| L. Mella, A. Pasotti, [A conjecture on the Crazy Knight's Tour Problem](https://arxiv.org/abs/2311.09054v2) (arXiv:2311.09054v2), 式 (6.1) | 式 (6.1) 给出 k ≤ 245 中除 {205, 211, 217, 221, 225, 229, 237, 241} 外的可容许奇参数，并覆盖每个奇 n ≥ k。这里是该式的摘要。 | **八个残留参数的充分性成立。** 对这八个 k 及每个奇 n ≥ k，均存在 E 型解。必要性、其他 k 及完整猜想均不在本次形式化范围内。 |
+
 **Fibonacci Quarterly:**
 
 | Article | Conjecture (verbatim excerpt) | Result |
@@ -1687,6 +1699,36 @@ theorem kw_problem6 :
 
 **How the proof works.** The four division laws show that x(xz) and (zy)y are the two divisions of the loop. Every universal identity is checked coordinatewise: in the first three coordinates the difference of the two sides is 0 or 3 times an integer polynomial; in the fourth coordinate it is an explicit combination Σ Aᵢ(vᵢ³ − vᵢ) + 3B, closed by `linear_combination` with t³ = t in ℤ/3ℤ (`kw6_cube`) and (3 : ℤ/3ℤ) = 0 (`kw6_three`). The two failures for ∘_0 are single `decide` witnesses (`kw6_st_vR1_witness`, `kw6_st_vR2_witness`). The loop was found as a two-step central extension (ℤ/3ℤ² by ℤ/3ℤ, then by ℤ/3ℤ again) by solving the identities as linear systems over ℤ/3ℤ and then minimizing a polynomial presentation of the cocycles.
 
+## Kinyon–Phillips–Vojtěchovský Problem 5.8 的一个 32 阶例子
+
+M. Kinyon、J. D. Phillips、P. Vojtěchovský 的 *C-loops: extensions and constructions*，J. Algebra Appl. 6 (2007), 1–20，arXiv:math/0412390，Problem 5.8 询问哪些交换群 K 与 Steiner loop Q 可以实现为非 flexible C-loop C 的核与商 C/K。这里形式化其中 K ≅ (ℤ/2ℤ)²、Q ≅ (ℤ/2ℤ)³ 的一个例子。一般 iff 判据及最小性均未形式化。
+
+载体为 `Fin 8 × (ZMod 2 × ZMod 2)`，乘法由 `CLoop58.cmul` 给出，即
+
+`(x,a)(y,b) = (x xor y, a + P^{h(x)}b + f(x,y))`。
+
+其中 h 是 x 的奇偶性，P 交换 K 的两个坐标，f 的完整定义见 [`Proofs/CLoop58Defs.lean`](Proofs/CLoop58Defs.lean)。[`CLoop58.cloop_problem58_example`](Proofs/CLoop_Problem58.lean) 的逐字 Lean 陈述同时给出以下结论。
+
+- `(0,(0,0))` 为双侧单位元，左右平移均为单射。在此有限载体上，这给出 loop 性质。
+- C 恒等式 `x(y(yz)) = ((xy)y)z` 对全部三元组成立。
+- flexible 恒等式在 `x=(1,(0,0))`、`y=(2,(0,0))` 失败，具体见证另见 `CLoop58.c_nonflexible`。
+- 左核、中核、右核均精确等于 `K = {0} × (ZMod 2 × ZMod 2)`。主定理分别证明 K 中每个元素属于三核，以及 K 外每个元素均不属于三核。
+- `CLoop58.normalK` 的三条平移条件成立，第一坐标投影为同态，其核恰为 K。投影的商运算是 `Fin 8` 上的 XOR，即 Q ≅ (ℤ/2ℤ)³，且满足三条 Steiner 恒等式。
+- 奇偶性映射 h 为非零同态 Q → ℤ/2ℤ。
+
+证明分为四个模块。`CLoop58Defs` 定义运算与基本性质，`CLoop58Loop` 证明 loop 性质、C 恒等式及非 flexible 见证，`CLoop58Nuc` 证明核、正规性和投影性质，`CLoop_Problem58` 组装主定理。有限检查使用内核核验的 `decide`，较大的检查按第一坐标拆分。没有使用 `native_decide`。公理检查文件为 [`Proofs/Check/CLoop_Problem58.lean`](Proofs/Check/CLoop_Problem58.lean)。
+
+## Mella-Pasotti Crazy Knight: the eight residual values in (6.1)
+
+In *A conjecture on the Crazy Knight's Tour Problem* (Mella-Pasotti, arXiv:2311.09054v2), display (6.1) lists k ≤ 245 with a solution for every odd n ≥ k, and omits eight values: 205, 211, 217, 221, 225, 229, 237, 241. Here those eight values are settled in E-type form. The definitions are in [`Proofs/Crazy205_Spec.lean`](Proofs/Crazy205_Spec.lean) and [`Proofs/Crazy_Residual_Spec.lean`](Proofs/Crazy_Residual_Spec.lean); the final statement is `CrazyResidual.crazyResidualTarget` in [`Proofs/Crazy_Residual.lean`](Proofs/Crazy_Residual.lean): for each of the eight k and every n with n % 2 = 1 and k ≤ n, some list E gives `SolvesE n k E`.
+
+This is sufficiency only, in E-type form (C ≡ 1, R determined by E). Necessity is not part of the statement, other k are not claimed, and the full conjecture is not formalized here.
+
+**How the proof works.** Write each odd n ≥ k as n = (k-1) + r + λ(k-1) with r odd in [1, k-2]. If gcd(n, k-1) = 1, the list E = [1] works: this direction is proved in Lean (`single_one_of_coprime` for k = 205, `single_one_of_coprime_gen` in general). The converse direction for E = [1] is not proved in Lean and is not claimed here. For the remaining residue classes, 277 base points (38 for k = 205, then 57, 36, 30, 16, 42, 2, 56 for k = 211, 217, 221, 225, 229, 237, 241) give an initial segment E = List.range' 1 m with `Single` at the smallest n0 = (k-1) + r in the class; `decide` certificates for these finite walks are checked by the kernel (no `native_decide`). Same-E propagation along λ, the return law and the Meets property then extend each base point to all n in its class. The general assembly theorem is `CrazyGen.crazyKTarget_of_bases` in [`Proofs/Crazy_Gen.lean`](Proofs/Crazy_Gen.lean); the k = 205 assembly is in [`Proofs/Crazy205_Final.lean`](Proofs/Crazy205_Final.lean). The theorem `Crazy205Spec.crazy205Target` is the k = 205 case.
+
+Axiom checks: [`Proofs/Check/Crazy205.lean`](Proofs/Check/Crazy205.lean) and [`Proofs/Check/Crazy_Residual.lean`](Proofs/Check/Crazy_Residual.lean). Every theorem checked there depends only on `propext`, `Classical.choice` and `Quot.sound` (the `decide` base certificates depend on no axioms).
+
+
 ## arXiv:2510.19961: Kinyon-Phillips Problems 5.6, 5.8 and 5.11
 
 M. Kinyon and J. D. Phillips, *Loops with squares in two nuclei*, arXiv:2510.19961v2 (2025), end their Section 5 with three existence questions. For a loop with identity e write x^r = x\e for the right inverse. The properties involved are
@@ -2407,6 +2449,8 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/KW_Problem2.lean` and `Proofs/Check/KW_Problem2.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; the Check build ends with "Build completed successfully (2451 jobs)" and prints `[propext, Quot.sound]` for both `kw_problem2` and `kw2_exp3`.
 - `Proofs/KW_Problem6.lean` and `Proofs/Check/KW_Problem6.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kw_problem6` and the five supporting theorems listed in the check file.
 - `Proofs/KP_TwoNuclei.lean` and `Proofs/Check/KP_TwoNuclei.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kp_problem56`, `kp_problem58` and `kp_problem511`.
+- `Proofs/CLoop58Defs.lean`、`CLoop58Loop.lean`、`CLoop58Nuc.lean`、`CLoop_Problem58.lean` 及 `Proofs/Check/CLoop_Problem58.lean` 于 2026-12-20 在干净副本中依次单模块构建，内存硬上限为 5 GB，全部 exit 0。Check 文件列出的八条定理公理均为 `[propext, Classical.choice, Quot.sound]`。
+- `Proofs/Crazy205_Spec.lean`、`Proofs/Crazy205_Reduce.lean`、`Proofs/Crazy205_Return.lean`、`Proofs/Crazy205_Meets.lean`、`Proofs/Crazy205_Prop.lean`、`Proofs/Crazy_Probe.lean`、`Proofs/Crazy205_Base.lean`、`Proofs/Crazy205_Bridge.lean`、`Proofs/Crazy205_Final.lean`、`Proofs/Crazy_Residual_Spec.lean`、`Proofs/Crazy_Gen.lean`、基点模块 `Proofs/Crazy_K<Unit>_Base*.lean`、`Proofs/Crazy_K211.lean`、`Proofs/Crazy_K217.lean`、`Proofs/Crazy_K221.lean`、`Proofs/Crazy_K225.lean`、`Proofs/Crazy_K229.lean`、`Proofs/Crazy_K237.lean`、`Proofs/Crazy_K241.lean`、`Proofs/Crazy_Residual.lean` 及 `Proofs/Check/Crazy205.lean`、`Proofs/Check/Crazy_Residual.lean` 于 2026-12-20 在干净副本中按 import 拓扑依次单模块构建，内存硬上限为 5 GB，全部 exit 0。Check 文件列出的定理公理均为 `[propext, Classical.choice, Quot.sound]`（基点 `decide` 证书无公理）。
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_DiagClassify.lean` (1714 lines) was built with `lake build Proofs.Leaper_DiagClassify` in a clean clone on 2026-12-20 under a 5 GB memory cap; `lake build Proofs.Check.Leaper` then reports that `Leaper.diagThresh_classify_genuine` and `Leaper.diagThresh_exactly_two_tours` depend only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -2462,6 +2506,9 @@ lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.KW_Problem2
 lake build Proofs.Check.KW_Problem6
 lake build Proofs.Check.KP_TwoNuclei
+lake build Proofs.Check.CLoop_Problem58
+lake build Proofs.Check.Crazy205
+lake build Proofs.Check.Crazy_Residual
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
 lake build Proofs.Check.Leaper

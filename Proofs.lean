@@ -102,6 +102,8 @@ import Proofs.KW_Problem1
 import Proofs.KW_Problem2
 import Proofs.KW_Problem6
 import Proofs.KP_TwoNuclei
+import Proofs.CLoop_Problem58
+import Proofs.Crazy_Residual
 import Proofs.Singmaster_27744
 import Proofs.ZSF_Defs
 import Proofs.ZSF_Nbhd
