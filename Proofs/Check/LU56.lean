@@ -1,0 +1,8 @@
+import Proofs.LU56_Main
+
+#print axioms LU2109.conjecture_5_6_global_lower
+#print axioms LU2109.conjecture_5_6_global_lower_eq_iff
+#print axioms LU2109.conjecture_5_6_pointwise_k1_false
+#print axioms LU2109.conjecture_5_6_pointwise_listed
+#print axioms LU2109.conjecture_5_6_tail_strict
+#print axioms LU2109.conjecture_5_6_liminf_listed_false

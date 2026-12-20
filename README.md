@@ -110,6 +110,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | E. Lipka, M. Ulas, A Fibonacci type sequence with Prouhet-Thue-Morse coefficients, arXiv:2109.15243v1 (2021), Conjecture 5.5 | "The sequence (a(n))_{n∈ℕ} is 2-automatic", where a(n) = ⌊\|h_n\|/\|h_{n−1}\|⌋ | **True** (the 2-kernel is finite; a(n) is set to 0 at n = 0, 1, 4, where h_{n−1} = 0 or does not exist) |
+| E. Lipka, M. Ulas, A Fibonacci type sequence with Prouhet-Thue-Morse coefficients, arXiv:2109.15243v1 (2021), Conjecture 5.6 | Global bound \|h_n\| ≥ (2/7)\|h_{n−1}\| for n ≥ 4; pointwise bounds \|h_{2^k n+i+1}\| ≥ C_{k,i}\|h_{2^k n+i}\| with listed constants C_{0,0}=C_{1,0}=2/7, C_{2,0}=C_{3,0}=2/3, C_{4,0}=C_{5,0}=64/83, C_{6,0}=C_{7,0}=52071130/67519091; and liminf_{n→∞} \|h_{2^k n+i+1}\|/\|h_{2^k n+i}\| = C_{k,i} for k ≥ 1 | **Global bound true** (equality iff n = 15). **Pointwise part false** at (k,i,n)=(0,0,2) and (1,0,1), and **true** for all n ≥ 0 at all six remaining listed constants C_{2,0}–C_{7,0}. **Liminf equality false** for all seven listed k = 1, …, 7 at i = 0 (strict rational tail bounds B_k > C_{k,0}) |
 | M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.6 | "Does there exist an AIP loop with left nuclear and commuting squares but without endomorphic squaring?" | **Yes.** An explicit loop of order 24 |
 | M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.8 | "Does there exist a left nuclear square loop with endomorphic squaring but not satisfying the AIP?" | **Yes.** An explicit loop of order 12 |
 | M. Kinyon, J. D. Phillips, Loops with squares in two nuclei, arXiv:2510.19961v2 (2025), Problem 5.11 | "Does there exist a loop with left nuclear and commuting squares, endomorphic squaring and the AIP, but without middle nuclear squares?" | **Yes.** An explicit loop of order 16 |
@@ -1382,7 +1383,7 @@ What is formalized here:
 - A counterexample to the second congruence of Conjecture 5.2 as printed in v1: at $n = 2$ it would require $h_{10} \equiv -2 \pmod{h_{29}}$, that is $-5 \equiv -2 \pmod{-45}$, which is false (`LU2109.conjecture_5_2_second_counterexample`).
 - A counterexample to the pointwise lower bound part of Conjecture 5.6 in v1: at $(k,i,n) = (0,0,2)$ the claimed inequality $(2/7)|h_2| \le |h_3|$ reads $2/7 \le 0$ (`LU2109.B_pointwise_counterexample`).
 
-What is not formalized here: the global and liminf parts of Conjecture 5.6 (v1). The global lower bound and the liminf equality are neither proved nor refuted in these files. Conjecture 5.5 is proved below. The counterexamples above refute only the printed second congruence of 5.2 at $n = 2$ and the pointwise bound at one index; they say nothing about the journal version.
+Conjecture 5.5 and Conjecture 5.6 (v1) are treated in the two subsections below. The counterexamples above refute only the printed second congruence of 5.2 at $n = 2$ and the pointwise bound at $(0, 0, 2)$; no claim is made about the journal version.
 
 Lean statements (excerpts; `h` is the definition above):
 
@@ -1416,6 +1417,70 @@ theorem LU2109.conjecture_5_5 :
 Files: `Proofs/LU55_Kernel.lean`, `LU55_Signs.lean`, `LU55_Blocks.lean`, `LU55_Automaton.lean`, `LU55_Main.lean`, and the axiom check `Proofs/Check/LU55.lean`. They import `LU2109_Defs` and `LU2109_Bridge` above unchanged.
 
 **How the proof works.** For $k \ge 3$ put $z_k = h_{2k-1}/h_{2k-2}$. The identity $h_{2n+1} = t_{2n+1} h_{2n-2}$ ($n \ge 2$) gives $z_{k+1} = -1/(z_k + t_k)$, $a(2k) = \lfloor |t_k + 1/z_k| \rfloor$ and $a(2k+1) = \lfloor |z_{k+1}| \rfloor$. Because $t_{32k+j} = t_k t_j$ for $j < 32$, the value $z_{32k+s}$ is the image of $w_k = z_{32k}$ under a fixed Möbius map that depends only on $s$ and $t_k$, and $w_{k+1} = F_{t_k}(w_k)$ with $F_{\pm 1}$ the matrices with rows $(793, \pm 2673)$ and $(\pm 2673, 9010)$. Both maps send each of the rational intervals $J_{+1} = [2761999069/9310000000,\ 18622006277/62770000000]$ and $J_{-1} = -J_{+1}$ into $J_{t_k}$, and $z_{32} = 1880/6337 \in J_{+1}$, so every $w_k$ lies in $J_{t_{k-1}}$. A certificate of 132 exact inequalities between fractions, checked over $\mathbb Z$ by `decide +kernel`, shows that the floors are constant on every image interval. Hence for $n \ge 64$ the value $a(n)$ depends only on $n \bmod 64$ and on the sign $t_{K-1} t_K$ with $K = \lfloor n/64 \rfloor$; the first 64 values are computed directly. So $a$ is the output of a finite automaton that reads $n$ from the least significant bit, and a general lemma (`LU55_Kernel`) shows that such output sequences have finite 2-kernel. `LU55_Signs` uses one `set_option maxRecDepth 100000` (for the exact value of $z_{32}$); there is no `sorry`, `native_decide` or custom `axiom`.
+
+### Conjecture 5.6: global lower bound, listed pointwise bounds and liminf refutations
+
+Conjecture 5.6 in v1 has three parts: (1) $|h_n| \ge \frac27 |h_{n-1}|$ for all $n \ge 4$; (2) for every $k \in \mathbb N$ and $i \in \{0, \dots, 2^k - 1\}$ a constant $C_{k,i} \in \mathbb Q$ with $|h_{2^k n + i + 1}| \ge C_{k,i} |h_{2^k n + i}|$ for all $n \in \mathbb N$, with listed values $C_{0,0} = C_{1,0} = 2/7$, $C_{2,0} = C_{3,0} = 2/3$, $C_{4,0} = C_{5,0} = 64/83$, $C_{6,0} = C_{7,0} = 52071130/67519091$; and (3) for every $k \in \mathbb N_+$, $\liminf_{n \to \infty} |h_{2^k n + i + 1}| / |h_{2^k n + i}| = C_{k,i}$.
+
+What is formalized here (`namespace LU2109`, files `Proofs/LU56_Bounds.lean`, `Proofs/LU56_Main.lean`, axiom check `Proofs/Check/LU56.lean`, importing `LU2109_Defs`, `LU55_Signs` and `LU55_Blocks` unchanged):
+
+- Part 1 holds for all $n \ge 4$ (`LU2109.conjecture_5_6_global_lower`), with equality if and only if $n = 15$ (`LU2109.conjecture_5_6_global_lower_eq_iff`, where $|h_{15}|/|h_{14}| = 2/7$).
+- Part 2 fails at $(k, i, n) = (0, 0, 2)$ (`LU2109.B_pointwise_counterexample` above) and at $(1, 0, 1)$ (`LU2109.conjecture_5_6_pointwise_k1_false`), where $h_2 = -1$ and $h_3 = 0$, and holds for all $n \in \mathbb N$ at all six remaining listed constants $C_{2,0}, C_{3,0}, C_{4,0}, C_{5,0}, C_{6,0}, C_{7,0}$ (`LU2109.conjecture_5_6_pointwise_listed`).
+- Part 3 is false for all seven listed $k \in \{1, \dots, 7\}$ at $i = 0$: explicit rational tail bounds $B_k > C_{k,0}$ hold for all $n \ge N_k$ (`LU2109.conjecture_5_6_tail_strict`), and over `EReal` the `Filter.liminf` along `Filter.atTop` is strictly greater than $C_{k,0}$ and hence unequal to $C_{k,0}$ (`LU2109.conjecture_5_6_liminf_listed_false`). Unlisted pairs $(k, i)$ and the exact values of the $\liminf$s are not formalized.
+
+```lean
+def LU2109.Ck (k : Nat) : Rat :=
+  if k = 1 then 2 / 7
+  else if k = 2 ∨ k = 3 then 2 / 3
+  else if k = 4 ∨ k = 5 then 64 / 83
+  else if k = 6 ∨ k = 7 then 52071130 / 67519091
+  else 0
+
+def LU2109.Bk (k : Nat) : Rat :=
+  if k = 1 then 153016959022339 / 515781077221579
+  else if k = 2 ∨ k = 3 then 153016959022339 / 209747159176901
+  else if k = 4 ∨ k = 5 then 5209275830521 / 6755089780305
+  else if k = 6 ∨ k = 7 then 4238173174299714643 / 5495513545208280483
+  else 0
+
+def LU2109.Nk (k : Nat) : Nat :=
+  if k = 1 then 32 else if k = 2 then 16 else if k = 3 then 8
+  else if k = 4 then 4 else if k = 5 then 2 else if k = 6 then 3
+  else if k = 7 then 2 else 0
+
+theorem LU2109.conjecture_5_6_global_lower :
+    ∀ n : Nat, 4 <= n -> (2 : Rat) / 7 * |(h (n - 1) : Rat)| <= |(h n : Rat)|
+
+theorem LU2109.conjecture_5_6_global_lower_eq_iff :
+    ∀ n : Nat, 4 <= n -> ((2 : Rat) / 7 * |(h (n - 1) : Rat)| = |(h n : Rat)| ↔ n = 15)
+
+theorem LU2109.conjecture_5_6_pointwise_k1_false :
+    ¬ ((Ck 1 : Rat) * |(h (2 ^ 1 * (1 : Nat) + 0) : Rat)| <=
+      |(h (2 ^ 1 * (1 : Nat) + 0 + 1) : Rat)|)
+
+theorem LU2109.conjecture_5_6_pointwise_listed :
+    ∀ k : Nat, k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ->
+      ∀ n : Nat, (Ck k : Rat) * |(h (2 ^ k * n + 0) : Rat)| <=
+        |(h (2 ^ k * n + 0 + 1) : Rat)|
+
+theorem LU2109.conjecture_5_6_tail_strict :
+    ∀ k : Nat, 1 <= k -> k <= 7 ->
+      (Ck k : Rat) < (Bk k : Rat) ∧
+      ∀ n : Nat, Nk k <= n ->
+        (Bk k : Rat) * |(h (2 ^ k * n) : Rat)| <= |(h (2 ^ k * n + 1) : Rat)|
+
+theorem LU2109.conjecture_5_6_liminf_listed_false :
+    ∀ k : Nat, 1 <= k -> k <= 7 ->
+      (((Ck k : Real) : EReal) <
+        Filter.liminf (fun n : Nat =>
+          ((|(h (2 ^ k * n + 1) : Real)| / |(h (2 ^ k * n) : Real)|) : EReal))
+          Filter.atTop) ∧
+      (Filter.liminf (fun n : Nat =>
+          ((|(h (2 ^ k * n + 1) : Real)| / |(h (2 ^ k * n) : Real)|) : EReal))
+          Filter.atTop ≠ ((Ck k : Real) : EReal))
+```
+
+**How the proof works.** Reusing the 32-step block matrices $F_{6,\pm 1}$, invariant intervals $J_{\pm 1}$ and `zQ_block_mem` from `LU55_Blocks`, the integer cross-product certificates `cert56Z`, `cert56TwoZ` and `cert56DenZ` (closed by `decide +kernel` in `LU56_Bounds`) bound $|z_{32k+s}|$ and $|t_{32k+s} + 1/z_{32k+s}|$ on every block image interval. One-step block bounds give $|z_{m+1}| \ge B_1$ and $|t_m + 1/z_m| \ge B_2$ for all $m \ge 32$ (hence the global bound $> 2/7$ for $n \ge 64$, as well as the strict tail bounds for $k = 1, \dots, 5$). For $k = 6, 7$ and $64m \ge 192$, if $t_{m-1} \ne t_m$ then $|z_{32m} + t_m| < 1$ so $|z_{32m+1}| > 1 > B_6$; if $t_{m-1} = t_m$ then the cube-free property `t_no_three_eq` forces $t_{m-2} = -t_m$, so $z_{32m+1}$ lies in the two-step image of $J_{t_{m-3}}$ under $R_{t_m} F_{6,t_m} F_{6,-t_m}$, whose four combinations all satisfy $|z_{32m+1}| \ge B_6 > C_{6,0}$. Finite segments below the thresholds are checked in integer form by `decide` / `decide +kernel`, and `Filter.le_liminf_of_le` lifts the rational tail bounds to `EReal`. `LU56_Bounds` and `LU56_Main` use local `maxHeartbeats` / `maxRecDepth` options for the finite segments and two-step algebra; there is no `sorry`, `admit`, `native_decide` or custom `axiom`.
 
 ## Permutation automata in prime-power bases: the complete-power window formula
 
@@ -2505,6 +2570,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PermSC_Defs.lean` through `Proofs/PermSC_Bridge.lean` (11 modules) were built one module at a time in dependency order (`Defs`, `Block`, `Quot`, `Nerode`, `Suffix`, `ZUpper`, `ZLower`, `MultQ`, `MultC`, `Iter`, `Bridge`) with `lake build Proofs.PermSC_<name>` under 3.3 GB (about 240 seconds in total for the 11 modules plus `lake build Proofs.Check.PermSC` on Windows 11 x86-64 with one Lean process at a time).
 - `Proofs/LU2109_*.lean` (five modules) and `Proofs/PP_*.lean` (seven modules, including `PP_Sanity`) were built one module at a time in dependency order with `lake build Proofs.<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (1751 to 3261 jobs for the LU2109 modules, 6387 to 6417 jobs for the PP modules, the larger counts being the already built `EJC_28_3_P12` and `PermSC` dependencies).
 - `Proofs/LU55_Kernel.lean`, `LU55_Signs.lean`, `LU55_Blocks.lean`, `LU55_Automaton.lean`, `LU55_Main.lean` and `Proofs/Check/LU55.lean` (Lipka-Ulas Conjecture 5.5) were built in this order, one module at a time, in a clean clone on 2026-12-20 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (2137 jobs for `LU55_Kernel`, 3249 to 3265 jobs for the others), and `#print axioms LU2109.conjecture_5_5` prints `[propext, Classical.choice, Quot.sound]`.
+- `Proofs/LU56_Bounds.lean`, `LU56_Main.lean` and `Proofs/Check/LU56.lean` (Lipka-Ulas Conjecture 5.6) were built in this order, one module at a time, in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (`3253`, `3319` and `3321` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all six theorems in `Proofs/Check/LU56.lean`.
 - `Proofs/PPGen_*.lean` (six modules: `Window`, `Layers`, `Count`, `Main`, `Sanity`, `Nec`; `PPGen_NecMul` is listed below) were built one module at a time in that order with `lake build Proofs.PPGen_<name>` under 3.3 GB, on Windows 11 x86-64 with one Lean process at a time and the Mathlib packages reused from a local build. The builds end with "Build completed successfully" (6389 to 6421 jobs, and 6423 jobs for `Proofs.Check.PPGen`).
 - `Proofs/PPGenStar_*.lean` (four modules: `Basic`, `Window`, `Layers`, `Main`) were built one module at a time in that order with `lake build Proofs.PPGenStar_<name>` under 3.3 GB, in the same setting. The builds end with "Build completed successfully" (6423 to 6429 jobs, and 6431 jobs for `Proofs.Check.PPGenStar`).
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
@@ -2563,6 +2629,7 @@ lake build Proofs.Check.GroupSC_Joint
 lake build Proofs.Check.PermSC
 lake build Proofs.Check.LU2109
 lake build Proofs.Check.LU55
+lake build Proofs.Check.LU56
 lake build Proofs.Check.PP
 lake build Proofs.Check.PPGen
 lake build Proofs.Check.PPGen_NecMul
