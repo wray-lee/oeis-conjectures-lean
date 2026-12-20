@@ -59,6 +59,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 1 | "Does there exist a loop (Q, ·, \\, /) satisfying the identities (vR1) and (xx)x = x(xx) = ε, but not (vR2)?" | **Yes.** An explicit loop of order 27 on (ℤ/3ℤ)³ |
 | M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 2 | "Does there exist a loop (Q, ·) satisfying the identities (vRL1), (vRL2) and (vRL3), but not (vRL4)?" | **Yes.** An explicit loop of order 81 on (ℤ/3ℤ)⁴ |
+| M. Kinyon, I. M. Wanless, [Internat. J. Algebra Comput. 25(7) (2015), 1159–1177](https://doi.org/10.1142/S0218196715500356) (arXiv:1103.0054), Problem 6 | "Let (Q, ·) be a van Rees loop and fix c ∈ Q. Is (Q, ∘_c) a van Rees quasigroup?" | **No.** An explicit van Rees loop of order 81 on (ℤ/3ℤ)⁴ |
 
 **Fibonacci Quarterly:**
 
@@ -1636,6 +1637,56 @@ theorem kw2_exp3 (x : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) :
 
 **How the proof works.** Every universal identity is checked coordinatewise: the two sides are integer polynomials in the coordinates whose difference is either 0 (closed by `ring`) or 3 times an explicit integer polynomial (closed by `linear_combination` with (3 : ℤ/3ℤ) = 0). No reduction x³ = x is needed. The (vRL4) witness `kw2_vRL4_witness` is a single `decide`. Both theorems depend only on `propext` and `Quot.sound`. The example was found by solving the cocycle equations for central extensions of order-27 loops by ℤ/3ℤ as linear systems over ℤ/3ℤ and then minimizing the cocycles; an independent recomputation of the full 81 × 81 table confirms (vRL1) to (vRL3) for all triples and the failure of (vRL4) for 157464 of the 531441 triples.
 
+## IJAC 25(7): Kinyon-Wanless Problem 6
+
+Same paper. Theorem 11 there shows that for a van Rees loop (Q, ·) and c ∈ Q the operation x ∘_c y = (x/c)((y/c)\x) makes Q a Steiner quasigroup (commutative, idempotent, x ∘ (x ∘ y) = y). Problem 6 asks whether (Q, ∘_c) is always a van Rees quasigroup, i.e. satisfies (vR1) x(y\(xz)) = y(x\(yz)) and (vR2) ((xy)/z)y = ((xz)/y)z of Theorem 2. For a Steiner quasigroup both divisions equal the operation itself, so (vR1) reads x ∘ (y ∘ (x ∘ z)) = y ∘ (x ∘ (y ∘ z)). The authors note that an affirmative answer, together with the Steiner case of their Conjecture 1, would settle Conjecture 1.
+
+**Answer: no.** On Q = (ℤ/3ℤ)⁴ let
+
+x·y = (x₁ + y₁, x₂ + y₂, x₃ + y₃ + f(x, y), x₄ + y₄ + g(x, y)),
+
+f = x₂y₁ + x₁y₂ + 2x₂y₁²y₂ + 2x₁y₁y₂² + 2x₁x₂²y₁ + 2x₁²x₂y₂,
+
+g = x₃y₂² + 2x₂y₂y₃ + x₂x₃y₂ + 2x₂²y₃ + x₂y₁y₂² + x₂y₁²y₂ + x₂²y₁y₂ + 2x₂²y₁² + 2x₁x₂y₂² + x₁x₂y₁y₂ + 2x₁x₂²y₂ + x₁x₂²y₁,
+
+with identity 0. This is a non-associative loop of order 81 satisfying (vRL1)–(vRL4), hence a van Rees loop. For c = 0, (vR1) for ∘_c fails at x = (0, 0, 0, 0), y = (0, 1, 0, 0), z = (1, 0, 0, 0), with sides (2, 1, 0, 0) and (2, 1, 0, 1), and (vR2) fails at the same triple, with sides (1, 1, 2, 2) and (1, 1, 2, 1). A computer check of the full table (not formalized) shows that (vR1) and (vR2) fail for ∘_c for every one of the 81 keys c, each for 157464 of the 531441 triples.
+
+Lean statement (`KW6mul`, `KW6ldiv`, `KW6rdiv`, `KW6_e` and `KW6st` are the multiplication, the two divisions x\z := x(xz) and z/y := (zy)y, the identity, and c, x, y ↦ x ∘_c y, defined in `Proofs/KW_Problem6.lean`):
+
+```lean
+theorem kw_problem6 :
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW6ldiv x (KW6mul x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW6mul x (KW6ldiv x y) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW6rdiv (KW6mul x y) y = x) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW6mul (KW6rdiv x y) y = x) ∧
+    (∀ x : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, KW6mul KW6_e x = x ∧ KW6mul x KW6_e = x) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6mul x (KW6mul x (KW6mul x y)) = y) ∧
+    (∀ x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6mul (KW6mul (KW6mul x y) y) y = x) ∧
+    (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6mul x (KW6mul y (KW6mul y (KW6mul x z))) =
+        KW6mul y (KW6mul x (KW6mul x (KW6mul y z)))) ∧
+    (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6mul (KW6mul (KW6mul (KW6mul x y) z) z) y =
+        KW6mul (KW6mul (KW6mul (KW6mul x z) y) y) z) ∧
+    (∀ c x y : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6st c x (KW6st c x y) = y ∧ KW6st c (KW6st c y x) x = y ∧
+        KW6st c x y = KW6st c y x ∧ KW6st c x x = x) ∧
+    ¬ (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6st (0, 0, 0, 0) x
+          (KW6st (0, 0, 0, 0) y (KW6st (0, 0, 0, 0) x z)) =
+        KW6st (0, 0, 0, 0) y
+          (KW6st (0, 0, 0, 0) x (KW6st (0, 0, 0, 0) y z))) ∧
+    ¬ (∀ x y z : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3,
+      KW6st (0, 0, 0, 0)
+          (KW6st (0, 0, 0, 0) (KW6st (0, 0, 0, 0) x y) z) y =
+        KW6st (0, 0, 0, 0)
+          (KW6st (0, 0, 0, 0) (KW6st (0, 0, 0, 0) x z) y) z)
+```
+
+**How the proof works.** The four division laws show that x(xz) and (zy)y are the two divisions of the loop. Every universal identity is checked coordinatewise: in the first three coordinates the difference of the two sides is 0 or 3 times an integer polynomial; in the fourth coordinate it is an explicit combination Σ Aᵢ(vᵢ³ − vᵢ) + 3B, closed by `linear_combination` with t³ = t in ℤ/3ℤ (`kw6_cube`) and (3 : ℤ/3ℤ) = 0 (`kw6_three`). The two failures for ∘_0 are single `decide` witnesses (`kw6_st_vR1_witness`, `kw6_st_vR2_witness`). The loop was found as a two-step central extension (ℤ/3ℤ² by ℤ/3ℤ, then by ℤ/3ℤ again) by solving the identities as linear systems over ℤ/3ℤ and then minimizing a polynomial presentation of the cocycles.
+
 ## arXiv:2510.19961: Kinyon-Phillips Problems 5.6, 5.8 and 5.11
 
 M. Kinyon and J. D. Phillips, *Loops with squares in two nuclei*, arXiv:2510.19961v2 (2025), end their Section 5 with three existence questions. For a loop with identity e write x^r = x\e for the right inverse. The properties involved are
@@ -2339,6 +2390,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/PPGen_NecMul.lean` and `Proofs/GroupSC_Joint.lean` were built with `lake build Proofs.PPGen_NecMul` and `lake build Proofs.GroupSC_Joint` under 3.3 GB, in the same setting, after the `PPGen_*` and `GroupSC_*` modules they import. The builds end with "Build completed successfully" (6425 and 6405 jobs, and 6427 and 6407 jobs for `Proofs.Check.PPGen_NecMul` and `Proofs.Check.GroupSC_Joint`).
 - `Proofs/KW_Problem1.lean` was built with `lake build Proofs.KW_Problem1` under 3.3 GB, in the same setting, in under 10 seconds; `lake build Proofs.Check.KW_Problem1` then ends with "Build completed successfully (2451 jobs)".
 - `Proofs/KW_Problem2.lean` and `Proofs/Check/KW_Problem2.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; the Check build ends with "Build completed successfully (2451 jobs)" and prints `[propext, Quot.sound]` for both `kw_problem2` and `kw2_exp3`.
+- `Proofs/KW_Problem6.lean` and `Proofs/Check/KW_Problem6.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kw_problem6` and the five supporting theorems listed in the check file.
 - `Proofs/KP_TwoNuclei.lean` and `Proofs/Check/KP_TwoNuclei.lean` were built one at a time in a clean clone on 2026-12-20 under a 5 GB memory cap; `#print axioms` gives `[propext, Classical.choice, Quot.sound]` for `kp_problem56`, `kp_problem58` and `kp_problem511`.
 - `Proofs/ZSF_*.lean` (seven modules: `Defs`, `Nbhd`, `Lower`, `Cat`, `StrongBig`, `StrongSmall`, `Main`) were built one module at a time in that order with `lake build Proofs.ZSF_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.ZSFlow` then ends with "Build completed successfully (2607 jobs)" and reports that `ZSFlow.mainTheorems` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/Leaper_*.lean` (ten modules: `Defs`, `Bridge`, `ListCycle`, `Row1`, `OneTwo`, `DiagEnds`, `Diag2`, `DiagBelow`, `DiagThresh`, `Main`) were built one module at a time in that order with `lake build Proofs.Leaper_<name>` under 3.3 GB, in the same setting; `lake build Proofs.Check.Leaper` then ends with "Build completed successfully (2253 jobs)" and reports that `Leaper.muVar_exceptions` depends only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -2392,6 +2444,7 @@ lake build Proofs.Check.PPGen_NecMul
 lake build Proofs.Check.PPGenStar
 lake build Proofs.Check.KW_Problem1
 lake build Proofs.Check.KW_Problem2
+lake build Proofs.Check.KW_Problem6
 lake build Proofs.Check.KP_TwoNuclei
 lake build Proofs.Check.Singmaster
 lake build Proofs.Check.ZSFlow
