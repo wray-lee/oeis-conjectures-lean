@@ -44,8 +44,8 @@ Why the proofs close: on `ZMod 3` every element satisfies `t³ = t`
 identities (vRL1)–(vRL4) and the Steiner laws for `o_c` are, componentwise,
 ring identities or characteristic-3 identities in components 1–3, and in
 component 4 the difference is an explicit combination
-`Σ Aᵢ·(vᵢ³ - vᵢ) + 3B` (only the second coordinates `x₂, y₂, z₂, c₂` occur in
-the `Aᵢ`), closed by `linear_combination` with `kw6_cube` and `kw6_three`.
+`Σ Aᵢ·(vᵢ³ - vᵢ) + 3B` (each `vᵢ` is one of the second coordinates
+`x₂, y₂, z₂, c₂`), closed by `linear_combination` with `kw6_cube` and `kw6_three`.
 The failure of (vR1) for `o_c` is shown at the explicit witness
 `x = (0,0,0,0)`, `y = (0,1,0,0)`, `z = (1,0,0,0)`, which works for the 54 values
 of `c` with `c₂ ≠ 1`; in particular for `c = (0,0,0,0)` the two sides are
