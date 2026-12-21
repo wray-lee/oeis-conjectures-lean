@@ -109,7 +109,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
-| I. Aedo, U. Grimm, N. Mañibo, Y. Nagai, P. Staynova, [Monochromatic arithmetic progressions in automatic sequences with group structure, J. Combin. Theory Ser. A 203 (2024), 105831](https://doi.org/10.1016/j.jcta.2023.105831) (arXiv:2302.12908), §3.4.1 (after Proposition 30) | "We conjecture that the lower bounds given in Proposition 30 are actually exact values." (Namely `A(L^n − 1) = L^n + 2L` if `L ∣ n` and `L^n` otherwise, for every fixed point of the length-`L` generalized Thue–Morse substitution.) | **True for every integer `L ≥ 2` and `n ≥ 1`** (`GTMAP.gtm_ap_exact`, extending Parshina's prime-alphabet theorem to all composite alphabets `L`) |
+| I. Aedo, U. Grimm, N. Mañibo, Y. Nagai, P. Staynova, [Monochromatic arithmetic progressions in automatic sequences with group structure, J. Combin. Theory Ser. A 203 (2024), 105831](https://doi.org/10.1016/j.jcta.2023.105831) (arXiv:2302.12908), §3.4.1 (after Proposition 30); and O. G. Parshina, [On arithmetic index in the generalized Thue–Morse word, WORDS 2017](https://arxiv.org/abs/1811.03884), Theorem 1 | "We conjecture that the lower bounds given in Proposition 30 are actually exact values." (Namely `A(L^n − 1) = L^n + 2L` if `L ∣ n` and `L^n` otherwise, and `max_{1 ≤ d < L^n} A(d) = A(L^n − 1)`, for every fixed point of the length-`L` generalized Thue–Morse substitution.) | **True for every integer `L ≥ 2` and `n ≥ 1`** (`GTMAP.gtm_ap_exact`, `GTMAP.gtm_ap_upper_lt`, `GTMAP.gtm_ap_max_all_diff`, plus overlap-freeness `GTMAP.gtm_overlap_free`, extending Parshina's prime-alphabet Theorem 1 to all composite alphabets `L`) |
 
 **arXiv preprints:**
 
@@ -2572,14 +2572,32 @@ theorem GTMAP.gtm_ap_exact (L n a : ℕ) (hL : 2 ≤ L) (hn : 1 ≤ n)
     (w : ℕ → ℕ) (hw : IsGTMFixedPoint L a w) :
     (∃ c : ℕ, MonoAP w c (L ^ n - 1) (maxAPLen L n)) ∧
     (∀ c k : ℕ, MonoAP w c (L ^ n - 1) k → k ≤ maxAPLen L n)
+
+theorem GTMAP.gtm_overlap_free (L a : ℕ) (hL : 2 ≤ L)
+    (w : ℕ → ℕ) (hw : IsGTMFixedPoint L a w)
+    (x₀ u : ℕ) (hu : 1 ≤ u) :
+    ¬ ∀ t : ℕ, t ≤ u → w (x₀ + t + u) = w (x₀ + t)
+
+theorem GTMAP.gtm_ap_upper_lt (L n a : ℕ) (hL : 2 ≤ L) (hn : 1 ≤ n)
+    (w : ℕ → ℕ) (hw : IsGTMFixedPoint L a w)
+    (d : ℕ) (hd1 : 1 ≤ d) (hd2 : d < L ^ n - 1)
+    (c k : ℕ) (h : MonoAP w c d k) :
+    k ≤ L ^ n
+
+theorem GTMAP.gtm_ap_max_all_diff (L n a : ℕ) (hL : 2 ≤ L) (hn : 1 ≤ n)
+    (w : ℕ → ℕ) (hw : IsGTMFixedPoint L a w) :
+    (∃ c : ℕ, MonoAP w c (L ^ n - 1) (maxAPLen L n)) ∧
+    (∀ d : ℕ, 1 ≤ d → d < L ^ n → ∀ c k : ℕ, MonoAP w c d k → k ≤ maxAPLen L n)
 ```
 
-Files (`361` lines in `GTMAP.lean` plus `7` lines in `Check/GTMAP.lean`, zero `set_option` overrides, zero `native_decide`):
+Files (`361` lines in `GTMAP.lean`, `7` lines in `Check/GTMAP.lean`, `733` lines in `GTMAPAll.lean`, `12` lines in `Check/GTMAPAll.lean`, zero `set_option` overrides, zero `native_decide`):
 
 - `Proofs/GTMAP.lean`: base-`L` digit-sum `digitSum`, canonical fixed point `gtmFixed`, fixed-point predicate `IsGTMFixedPoint` and uniqueness (`gtmFixed_isFixedPoint`, `isGTMFixedPoint_eq`), lower-bound attainment (`gtm_ap_lower`), universal upper bound (`gtm_ap_upper`), and combined exactness theorem (`gtm_ap_exact`).
-- `Proofs/Check/GTMAP.lean`: `#print axioms` check for all five exported theorems.
+- `Proofs/Check/GTMAP.lean`: `#print axioms` check for all five exported theorems in `GTMAP.lean`.
+- `Proofs/GTMAPAll.lean`: overlap-freeness (`gtm_overlap_free`), universal upper bound `k ≤ L^n` for all smaller differences `1 ≤ d < L^n - 1` (`gtm_ap_upper_lt`), and full composite-alphabet generalization of Parshina's Theorem 1 (`gtm_ap_max_all_diff`).
+- `Proofs/Check/GTMAPAll.lean`: `#print axioms` check for `gtm_overlap_free`, `gtm_ap_upper_lt`, and `gtm_ap_max_all_diff`.
 
-**How the proof works.** Every fixed point starting at `a % L` equals `i ↦ (a + digitSum L i) % L`. Writing `Q = L^n` and `d = Q - 1`, stepping by `d` decrements the residue modulo `Q` by `1` while incrementing the quotient by `1`, except at a zero-crossing `x = b * Q` where `digitSum L (b * Q + (Q - 1)) = digitSum L b + n * (L - 1) ≡ digitSum L b - n (mod L)`. Thus when `¬(L ∣ n)` no zero-crossing preserves color, giving `k ≤ Q`, attained at `c = Q - 1`. When `L ∣ n` (so `n ≥ L ≥ 2` and `Q > L`), any zero-crossing `c + j * d = b * Q` with `j ≥ L` and `j + L + 1 < k` forces a single-carry step at `j - L` (`(b - L) % L = L - 1`) and at `j + L` (`(b + L - 1) % L = L - 1`), which contradict modulo `L`. Applying this barrier to `j₀ = c % Q` (if `j₀ ≥ L`) or to `j₀ + Q` (if `j₀ < L`) immediately yields `k ≤ Q + 2L`. The lower bound is attained uniformly at `c = (L^L - 1) * Q^2 - (L - 1) * (Q - 1)`.
+**How the proof works.** Every fixed point starting at `a % L` equals `i ↦ (a + digitSum L i) % L`. For `d = Q - 1` (`Q = L^n`), stepping by `d` decrements the residue modulo `Q` by `1` while incrementing the quotient by `1`, except at a zero-crossing `x = b * Q` where `digitSum L (b * Q + (Q - 1)) = digitSum L b + n * (L - 1) ≡ digitSum L b - n (mod L)`. Thus when `¬(L ∣ n)` no zero-crossing preserves color, giving `k ≤ Q`, attained at `c = Q - 1`. When `L ∣ n` (so `n ≥ L ≥ 2` and `Q > L`), any zero-crossing `c + j * d = b * Q` with `j ≥ L` and `j + L + 1 < k` forces a single-carry step at `j - L` (`(b - L) % L = L - 1`) and at `j + L` (`(b + L - 1) % L = L - 1`), which contradict modulo `L`. Applying this barrier to `j₀ = c % Q` (if `j₀ ≥ L`) or to `j₀ + Q` (if `j₀ < L`) immediately yields `k ≤ Q + 2L`. The lower bound is attained uniformly at `c = (L^L - 1) * Q^2 - (L - 1) * (Q - 1)`. For `1 ≤ d < Q - 1`, if `g = gcd(d, Q) > 1` then pairing indices at stride `M = Q / g` shifts base-`Q` quotients by `u = d / g` across an interval of length at least `u`, contradicting `gtm_overlap_free` (proved by stripping factors of `L` from `u` and noting that consecutive increments cannot both trigger a carry). If `gcd(d, Q) = 1`, the progression hits every residue modulo `Q` before index `Q`, and a one-step digit-sum mismatch (when `¬(L ∣ s_L(d))`, or when `d` has a non-maximal digit above a maximal digit `L - 1`, or when its bottom two digits are both `< L - 1`) or a two-step carry mismatch on `{L + (L - 1), 2L + (L - 1)}` (when `d = Q - r` with `2 ≤ r ≤ L - 1`) forces `k ≤ Q`.
 
 ## Build
 
@@ -2652,6 +2670,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/KrullPudwell_*.lean` (four modules: `Defs`, `Layered`, `Count`, `Main`) were built one module at a time in that order with `lake build Proofs.KrullPudwell_<name>` under 5 GB, in the same setting; `lake build Proofs.Check.KrullPudwell` then ends with "Build completed successfully (1741 jobs)" and reports that `KrullPudwell.not_layered_optimal_ten` depends only on `propext`, `Classical.choice` and `Quot.sound`.
 - `Proofs/KrullPudwell_Univ*.lean` (five modules: `UnivComp`, `UnivCount`, `UnivScore`, `UnivSwap`, `UnivMain`) and `Proofs/Check/KrullPudwell_Univ.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (`1743`, `1753`, `1765`, `1767`, `1769`, and `1771` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for both `KrullPudwell.not_layered_optimal_all` and `KrullPudwell.exists_better_of_layered`.
 - `Proofs/GTMAP.lean` and `Proofs/Check/GTMAP.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1743` jobs for `Check.GTMAP`), and `#print axioms` prints `[propext, Quot.sound]` for `GTMAP.gtmFixed_isFixedPoint` and `GTMAP.isGTMFixedPoint_eq`, and `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_ap_lower`, `GTMAP.gtm_ap_upper`, and `GTMAP.gtm_ap_exact`.
+- `Proofs/GTMAPAll.lean` and `Proofs/Check/GTMAPAll.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1745` jobs for `Check.GTMAPAll`), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_overlap_free`, `GTMAP.gtm_ap_upper_lt`, and `GTMAP.gtm_ap_max_all_diff`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2717,6 +2736,7 @@ lake build Proofs.Check.BGShuffle
 lake build Proofs.Check.KrullPudwell
 lake build Proofs.Check.KrullPudwell_Univ
 lake build Proofs.Check.GTMAP
+lake build Proofs.Check.GTMAPAll
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
