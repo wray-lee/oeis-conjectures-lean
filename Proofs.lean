@@ -190,3 +190,4 @@ import Proofs.KrullPudwell_UnivMain
 import Proofs.GTMAP
 import Proofs.GTMAPAll
 import Proofs.SobolewskiConj3
+import Proofs.FindStat494

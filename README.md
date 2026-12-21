@@ -117,6 +117,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | B. Sobolewski, [On monochromatic arithmetic progressions in binary words associated with pattern sequences, Theoretical Computer Science 1018 (2024), 114815](https://doi.org/10.1016/j.tcs.2024.114815) (arXiv:2204.05287v2, §6), Conjecture 3 | "For all d ≥ 1 we have A_t(d) ≤ d + 5. Moreover, equality occurs if and only if d = 2^k − 1 for some even k ≥ 2." | **True for every integer `d ≥ 1`** (`SobolewskiConj3.sobolewski_conjecture_3`, `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`), for every binary Thue–Morse fixed point |
 
+**Mathematics of Computation:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Cyclic sieving on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 96(363) (2027), 471–508](https://doi.org/10.1090/mcom/4166) (published online 12 Dec 2025; arXiv:2402.16251v2, §6.3), Conjecture 6.39 (v1: Conjecture 5.38) | "For n ≥ 2 even, the number of inversions of distance at most 3 (Statistic 494) exhibits the cyclic sieving phenomenon under involutions without fixed points." | **False at `n = 30`.** `FindStat494.altSum 30 ≡ 10 (mod 31)`, hence `altSum 30 ≠ 0` (`FindStat494.altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, `not_conjecture_6_39`) |
+
 **arXiv preprints:**
 
 | Article | Conjecture (verbatim excerpt) | Result |
@@ -2643,6 +2649,47 @@ Files (`769` lines across 7 modules, zero `set_option` overrides, zero `native_d
 
 **How the proof works.** Even differences halve (`d ↦ d/2`, `c ↦ ⌊c/2⌋`), immediately giving `k ≤ d/2 + 5 ≤ d + 4` by strong induction. For odd `d`: `d = 1` gives `k ≤ 2`, and `d = 2^{k+1} - 1` is settled by `GTMAP.gtm_ap_exact` (`k + 1` even gives `d + 5`, attained; `k + 1` odd gives `d + 1`). Every remaining odd `d` lies either in `(2^k, (4/3) 2^k)` (`d = 2^k + a`, `a` odd, `3a < 2^k`) or in `[(2/3) 2^k, 2^k - 3]` (`d = 2^k - q`, `q ≥ 3` odd, `3q ≤ 2^k`). In the upper range, `a = 1` gives a direct 5-step carry parity contradiction (`plusOne`), while every odd `a ≥ 3` admits a residue `r` with `r + 2a < 2^k` and `s_2(r) ≡ s_2(r+a) ≡ s_2(r+2a) (mod 2)` (`witness`, plus `r = 12` for `a = 11`), which hits at some `j < 2^k ≤ d - 1` and forces `y, y+1` both odd via `triple`. In the lower range, every residue `r < q` with `s_2(r) + s_2(q-1-r) ≢ k (mod 2)` cannot occur before index `d + 4` (else `c + jd` and `c + (j+1)d` share the same quotient modulo `2^k` with incompatible digit-sum parity), and consecutive occurrences in `[d+4, 2^k)` are spaced by at least `t = ⌊2^k / q⌋ ≥ 3`, forcing `|F| ≤ ⌈(q-4)/t⌉`. Meanwhile, the convolution sum `D(q-1) = ∑_{r=0}^{q-1} (-1)^{s_2(r)+s_2(q-1-r)}` obeys `-(q+4) ≤ 3 D(q-1) ≤ q+2`, with equality on the lower bound only when `q - 1 = 4^r` or `q - 1 = 2·4^r - 4` (where `k` odd forces `4q ≤ 2^k`, bumping `t ≥ 4`), contradicting the packing bound in every case.
 
+## FindStat Statistic 494: disproof of Conjecture 6.39 at n = 30 (Math. Comp. 96 (2027), 471–508)
+
+A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker and A. Welch ([Cyclic sieving on permutations: An analysis of maps and statistics in the FindStat database](https://doi.org/10.1090/mcom/4166), *Mathematics of Computation* **96**(363) (2027), 471–508, published online 12 December 2025; arXiv:2402.16251v2, Section 6.3, Conjecture 6.39; v1: Conjecture 5.38) proved that for every odd `n ≥ 3`, the number `invLe3 σ` of inversions of distance at most 3 in a permutation `σ ∈ S_n` (FindStat `St000494`) exhibits the cyclic sieving phenomenon under involutions without fixed points, and conjectured that the same holds for all even `n ≥ 2` (verified in their paper for `n ≤ 10`). For a fixed-point-free involution on `S_n`, the cyclic sieving condition at `q = -1` requires `altSum n = ∑_{σ ∈ S_n} (-1)^{invLe3 σ} = 0`. We refute Conjecture 6.39 at `n = 30` by proving `altSum 30 ≡ 10 (mod 31)`, hence `altSum 30 ≠ 0`.
+
+```lean
+def FindStat494.invLe3 {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
+  ((Finset.univ : Finset (Fin n × Fin n)).filter fun p =>
+    p.1.1 < p.2.1 ∧ p.2.1 ≤ p.1.1 + 3 ∧ σ p.2 < σ p.1).card
+
+def FindStat494.altSum (n : ℕ) : ℤ :=
+  ∑ σ : Equiv.Perm (Fin n), (-1 : ℤ) ^ invLe3 σ
+
+def FindStat494.compPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
+  σ.trans Fin.revPerm
+
+theorem FindStat494.altSum_30_mod_31 : ((altSum 30 : ℤ) : ZMod 31) = 10
+theorem FindStat494.altSum_30_ne_zero : altSum 30 ≠ 0
+theorem FindStat494.refute_csp_30 (g : Equiv.Perm (Fin 30) → Equiv.Perm (Fin 30))
+    (hfp : ∀ σ, g σ ≠ σ) :
+    altSum 30 ≠ ((Finset.univ.filter fun σ => g σ = σ).card : ℤ)
+theorem FindStat494.not_csp_complement_30 :
+    altSum 30 ≠ ((Finset.univ.filter fun σ : Equiv.Perm (Fin 30) => compPerm σ = σ).card : ℤ)
+theorem FindStat494.not_conjecture_6_39 :
+    ¬ (∀ n : ℕ, 2 ≤ n → Even n → altSum n = 0)
+```
+
+Files (`5,203` lines across 10 modules, zero `set_option` overrides, zero `native_decide`):
+
+- `Proofs/FindStat494_Defs.lean` (50 lines): `invLe3`, `altSum`, `compPerm`, `compPerm_involutive`, and `compPerm_no_fixed_point`.
+- `Proofs/FindStat494_Telescope.lean` (456 lines): reciprocal table `invTab` in `ZMod 31`, simplex weight `simplexValFrom`/`simplexVal`, `simplexVal_replicate_mul_factorial`, partial-fraction potential `phiVal`, and the full slot-insertion telescoping identity `telescope_sum`.
+- `Proofs/FindStat494_Peel.lean` (923 lines): 8-pattern two-sided weighted permutation sum `weightedSum2`, `weightedSum2_zero_mul_factorial`, one-step vertex-0 peeling identity `peel_step2`, and vertex-reversal symmetry on `Fin 18` (`rev_weightedSum2_18`).
+- `Proofs/FindStat494_State.lean` (533 lines): merge-sort canonicalized symbolic state transition `stepState`, `peel_iter`, and the exact double-peel reduction `double_peel_30` from `Fin 30` to `Fin 6` (12 peels `30 → 18`, reversal at `18`, 12 peels `18 → 6`).
+- `Proofs/FindStat494_Glue.lean` (786 lines): `Fin 6` gluing bijection `Equiv.Perm (Fin 6) ≃ Fin 20 × Fin 6 × Fin 6`, exact sign factorization (`revSign18_mul_signP2_fin6`), collapse of `stateAfter 12` to 6 sparse 3-variable polynomials (`collapsePoly`), complementary-interleaving pairing cutting 20 interleavings to 10 (`glue_fin6_ten`), and rank-1 factorization soundness (`interSum_eq_groups`).
+- `Proofs/FindStat494_Eval.lean` (646 lines): pure-`ℕ` mirror of state transitions, polynomial collapse, linear combinations, and cut-at-3 bucketed contractions (`pairEval0N`, `pairEval2N`) with soundness proofs to `ZMod 31`.
+- `Proofs/FindStat494_EvalData.lean` (1,419 lines): kernel-verified (`decide +kernel`) checkpoints for `stateAfter 12`, the 6 collapsed polynomials `P0..P5`, and the 30 linear combinations `Q_V0..Q_V29`.
+- `Proofs/FindStat494_EvalInter.lean` (302 lines): kernel-verified evaluations of all 10 interleaving sums (`interSum_0_eq` through `interSum_9_eq`) and `weightedSum2_30_eq_21`.
+- `Proofs/FindStat494.lean` (50 lines): combines `weightedSum2_zero_mul_factorial`, `weightedSum2_30_eq_21`, and `30! ≡ 30 (mod 31)` to prove `altSum_30_mod_31` and all refutation theorems.
+- `Proofs/Check/FindStat494.lean` (38 lines): exact type pins and `#print axioms` checks for all seven exported theorems.
+
+**How the proof works.** For any exponent vector `e : Fin M → ℕ` with `∑ e + M ≤ 30`, the simplex weight `simplexVal (ofFn (e ∘ τ))` is the product `∏_k (∑_{r ≤ k} (e (τ r) + 1))^{-1}` in `ZMod 31` (matching the volume of a weighted order polytope, purely algebraically without measure theory). At `e = 0`, `simplexVal` equals `(M!)^{-1}` in `ZMod 31`, so `weightedSum2 0 allPat allPat * M! = altSum M (mod 31)`. Decomposing `τ ∈ S_{N+7}` by the rank `k0` of vertex `0` makes the three edges `(0,1), (0,2), (0,3)` contribute a threshold sign depending only on the ranks of `1, 2, 3`, and the partial-fraction telescoping identity `telescope_sum` eliminates vertex `0` in one step into a linear combination of `weightedSum2` on `Fin (N+6)` over the 8 possible front-triangle edge patterns `Pat = Bool × Bool × Bool`, leaving all vertices `≥ 3` untouched. Twelve peels reduce `Fin 30` to `Fin 18`; reversing the 18 vertices moves the front exponents and pattern to the tail (`rev_weightedSum2_18`, using `|E(G_3(18))| = 48`), and twelve more peels reduce `Fin 18` to `Fin 6` with the same 12-step state `stateAfter 12` acting symmetrically on both ends. Gluing on `Fin 6` via `Fin 20 × S_3 × S_3` collapses `stateAfter 12` to 6 sparse 3-variable polynomials, pairs complementary interleavings (`glue_fin6_ten`, factor `-2`), and evaluates the 10 remaining interleavings via rank-1 factorizations and cut-at-3 bucketed contractions in pure `ℕ` arithmetic checked by `decide +kernel`, giving `weightedSum2 30 = 21` and `altSum 30 ≡ 21 · 30 ≡ 10 (mod 31)`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2716,6 +2763,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/GTMAP.lean` and `Proofs/Check/GTMAP.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1743` jobs for `Check.GTMAP`), and `#print axioms` prints `[propext, Quot.sound]` for `GTMAP.gtmFixed_isFixedPoint` and `GTMAP.isGTMFixedPoint_eq`, and `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_ap_lower`, `GTMAP.gtm_ap_upper`, and `GTMAP.gtm_ap_exact`.
 - `Proofs/GTMAPAll.lean` and `Proofs/Check/GTMAPAll.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1745` jobs for `Check.GTMAPAll`), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_overlap_free`, `GTMAP.gtm_ap_upper_lt`, and `GTMAP.gtm_ap_max_all_diff`.
 - `Proofs/SobolewskiConj3_*.lean` (`Base`, `Pack`, `Core`, `Sum`, `Wit`), `Proofs/SobolewskiConj3.lean`, and `Proofs/Check/SobolewskiConj3.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 3.5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`1839`, `1841`, `1843`, `1997`, `1743`, `2007`, and `2009` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`, and `SobolewskiConj3.sobolewski_conjecture_3`.
+- `Proofs/FindStat494_*.lean` (`Defs`, `Telescope`, `Peel`, `State`, `Glue`, `Eval`, `EvalData`, `EvalInter`), `Proofs/FindStat494.lean`, and `Proofs/Check/FindStat494.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`3069`, `2483`, `3075`, `3077`, `3079`, `3081`, `3083`, `3085`, `3089`, and `3089` jobs respectively), and `#print axioms` prints `[propext, Quot.sound]` for `FindStat494.compPerm_involutive` and `compPerm_no_fixed_point`, and `[propext, Classical.choice, Quot.sound]` for `altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, and `not_conjecture_6_39`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2783,6 +2831,7 @@ lake build Proofs.Check.KrullPudwell_Univ
 lake build Proofs.Check.GTMAP
 lake build Proofs.Check.GTMAPAll
 lake build Proofs.Check.SobolewskiConj3
+lake build Proofs.Check.FindStat494
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
