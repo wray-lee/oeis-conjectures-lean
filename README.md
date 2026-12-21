@@ -111,6 +111,12 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | I. Aedo, U. Grimm, N. Mañibo, Y. Nagai, P. Staynova, [Monochromatic arithmetic progressions in automatic sequences with group structure, J. Combin. Theory Ser. A 203 (2024), 105831](https://doi.org/10.1016/j.jcta.2023.105831) (arXiv:2302.12908), §3.4.1 (after Proposition 30); and O. G. Parshina, [On arithmetic index in the generalized Thue–Morse word, WORDS 2017](https://arxiv.org/abs/1811.03884), Theorem 1 | "We conjecture that the lower bounds given in Proposition 30 are actually exact values." (Namely `A(L^n − 1) = L^n + 2L` if `L ∣ n` and `L^n` otherwise, and `max_{1 ≤ d < L^n} A(d) = A(L^n − 1)`, for every fixed point of the length-`L` generalized Thue–Morse substitution.) | **True for every integer `L ≥ 2` and `n ≥ 1`** (`GTMAP.gtm_ap_exact`, `GTMAP.gtm_ap_upper_lt`, `GTMAP.gtm_ap_max_all_diff`, plus overlap-freeness `GTMAP.gtm_overlap_free`, extending Parshina's prime-alphabet Theorem 1 to all composite alphabets `L`) |
 
+**Theoretical Computer Science:**
+
+| Article | Conjecture (verbatim excerpt) | Result |
+|---|---|---|
+| B. Sobolewski, [On monochromatic arithmetic progressions in binary words associated with pattern sequences, Theoretical Computer Science 1018 (2024), 114815](https://doi.org/10.1016/j.tcs.2024.114815) (arXiv:2204.05287v2, §6), Conjecture 3 | "For all d ≥ 1 we have A_t(d) ≤ d + 5. Moreover, equality occurs if and only if d = 2^k − 1 for some even k ≥ 2." | **True for every integer `d ≥ 1`** (`SobolewskiConj3.sobolewski_conjecture_3`, `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`), for every binary Thue–Morse fixed point |
+
 **arXiv preprints:**
 
 | Article | Conjecture (verbatim excerpt) | Result |
@@ -2599,6 +2605,44 @@ Files (`361` lines in `GTMAP.lean`, `7` lines in `Check/GTMAP.lean`, `733` lines
 
 **How the proof works.** Every fixed point starting at `a % L` equals `i ↦ (a + digitSum L i) % L`. For `d = Q - 1` (`Q = L^n`), stepping by `d` decrements the residue modulo `Q` by `1` while incrementing the quotient by `1`, except at a zero-crossing `x = b * Q` where `digitSum L (b * Q + (Q - 1)) = digitSum L b + n * (L - 1) ≡ digitSum L b - n (mod L)`. Thus when `¬(L ∣ n)` no zero-crossing preserves color, giving `k ≤ Q`, attained at `c = Q - 1`. When `L ∣ n` (so `n ≥ L ≥ 2` and `Q > L`), any zero-crossing `c + j * d = b * Q` with `j ≥ L` and `j + L + 1 < k` forces a single-carry step at `j - L` (`(b - L) % L = L - 1`) and at `j + L` (`(b + L - 1) % L = L - 1`), which contradict modulo `L`. Applying this barrier to `j₀ = c % Q` (if `j₀ ≥ L`) or to `j₀ + Q` (if `j₀ < L`) immediately yields `k ≤ Q + 2L`. The lower bound is attained uniformly at `c = (L^L - 1) * Q^2 - (L - 1) * (Q - 1)`. For `1 ≤ d < Q - 1`, if `g = gcd(d, Q) > 1` then pairing indices at stride `M = Q / g` shifts base-`Q` quotients by `u = d / g` across an interval of length at least `u`, contradicting `gtm_overlap_free` (proved by stripping factors of `L` from `u` and noting that consecutive increments cannot both trigger a carry). If `gcd(d, Q) = 1`, the progression hits every residue modulo `Q` before index `Q`, and a one-step digit-sum mismatch (when `¬(L ∣ s_L(d))`, or when `d` has a non-maximal digit above a maximal digit `L - 1`, or when its bottom two digits are both `< L - 1`) or a two-step carry mismatch on `{L + (L - 1), 2L + (L - 1)}` (when `d = Q - r` with `2 ≤ r ≤ L - 1`) forces `k ≤ Q`.
 
+## Sobolewski's Conjecture 3 on monochromatic arithmetic progressions in the Thue–Morse word (TCS 1018 (2024), 114815)
+
+B. Sobolewski ([On monochromatic arithmetic progressions in binary words associated with pattern sequences](https://doi.org/10.1016/j.tcs.2024.114815), Theoretical Computer Science **1018** (2024), 114815; arXiv:2204.05287v2, Section 6, Conjecture 3) conjectured that for every positive integer `d ≥ 1`, the maximum length `A_t(d)` of a monochromatic arithmetic progression of difference `d` in the binary Thue–Morse word `t(n) = s_2(n) mod 2` satisfies `A_t(d) ≤ d + 5`, with equality if and only if `d = 2^k - 1` for some even `k ≥ 2`.
+
+```lean
+def SobolewskiConj3.thueMorse (i : ℕ) : ℕ := GTMAP.digitSum 2 i % 2
+
+theorem SobolewskiConj3.thueMorse_ap_le_add_five (a : ℕ) (w : ℕ → ℕ)
+    (hw : GTMAP.IsGTMFixedPoint 2 a w)
+    (d : ℕ) (hd : 1 ≤ d) (c k : ℕ) (h : GTMAP.MonoAP w c d k) :
+    k ≤ d + 5
+
+theorem SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne (a : ℕ) (w : ℕ → ℕ)
+    (hw : GTMAP.IsGTMFixedPoint 2 a w)
+    (d : ℕ) (hd : 1 ≤ d)
+    (hne : ¬ ∃ m : ℕ, 1 ≤ m ∧ d = 2 ^ (2 * m) - 1)
+    (c k : ℕ) (h : GTMAP.MonoAP w c d k) :
+    k ≤ d + 4
+
+theorem SobolewskiConj3.sobolewski_conjecture_3 (a : ℕ) (w : ℕ → ℕ)
+    (hw : GTMAP.IsGTMFixedPoint 2 a w)
+    (d : ℕ) (hd : 1 ≤ d) :
+    (∀ c k : ℕ, GTMAP.MonoAP w c d k → k ≤ d + 5) ∧
+    ((∃ c : ℕ, GTMAP.MonoAP w c d (d + 5)) ↔ ∃ k : ℕ, 2 ≤ k ∧ Even k ∧ d = 2 ^ k - 1)
+```
+
+Files (`769` lines across 7 modules, zero `set_option` overrides, zero `native_decide`):
+
+- `Proofs/SobolewskiConj3_Base.lean` (94 lines): binary digit-sum identities (`bit`, `blk`, `complement`, `oddPair`), surjectivity modulo `2^k` for odd `d` (`hit`), and the three-term carry obstruction (`triple`).
+- `Proofs/SobolewskiConj3_Pack.lean` (91 lines): tail packing bound (`pack`) showing that any set `F` of forbidden residues `r < q` with `s_2(r) + s_2(q - 1 - r) ≢ k (mod 2)` forces `|F| ≤ ⌈(q - 4) / t⌉` whenever `t * q ≤ 2^k` and `L ≥ d + 5`, plus a direct `triple` refutation when `q = 5`.
+- `Proofs/SobolewskiConj3_Core.lean` (136 lines): reduction from even to odd `d` (`core`), handling of `d = 1` and `d = 2^(k+1) - 1` (via `GTMAP.gtm_ap_exact`), and split of all remaining odd `d` into the near-power-of-two case `d = 2^k + a` (`3a < 2^k`) and the sub-power-of-two case `d = 2^k - q` (`3q ≤ 2^k`).
+- `Proofs/SobolewskiConj3_Sum.lean` (212 lines): exact 2-adic recurrences and sharp bounds for the Thue–Morse convolution sum `D(m) = ∑_{r=0}^m (-1)^{s_2(r) + s_2(m-r)}`, proving `-(m+5) ≤ 3 D(m) ≤ m+3` for even `m ≥ 2` with equality classification (`sharp`), yielding `forbidden_bound`.
+- `Proofs/SobolewskiConj3_Wit.lean` (165 lines): explicit three-term same-parity witness `r < a` with `s_2(r) ≡ s_2(r+a) ≡ s_2(r+2a) (mod 2)` for every odd `a ≥ 3`, `a ≠ 11` (`witness`), with `a = 11` handled by `r = 12` in `_Core`.
+- `Proofs/SobolewskiConj3.lean` (62 lines): combines `_Core`, `_Sum`, `_Wit`, and `GTMAP.gtm_ap_exact` into the three public theorems.
+- `Proofs/Check/SobolewskiConj3.lean` (9 lines): `#print axioms` check for all three exported theorems.
+
+**How the proof works.** Even differences halve (`d ↦ d/2`, `c ↦ ⌊c/2⌋`), immediately giving `k ≤ d/2 + 5 ≤ d + 4` by strong induction. For odd `d`: `d = 1` gives `k ≤ 2`, and `d = 2^{k+1} - 1` is settled by `GTMAP.gtm_ap_exact` (`k + 1` even gives `d + 5`, attained; `k + 1` odd gives `d + 1`). Every remaining odd `d` lies either in `(2^k, (4/3) 2^k)` (`d = 2^k + a`, `a` odd, `3a < 2^k`) or in `[(2/3) 2^k, 2^k - 3]` (`d = 2^k - q`, `q ≥ 3` odd, `3q ≤ 2^k`). In the upper range, `a = 1` gives a direct 5-step carry parity contradiction (`plusOne`), while every odd `a ≥ 3` admits a residue `r` with `r + 2a < 2^k` and `s_2(r) ≡ s_2(r+a) ≡ s_2(r+2a) (mod 2)` (`witness`, plus `r = 12` for `a = 11`), which hits at some `j < 2^k ≤ d - 1` and forces `y, y+1` both odd via `triple`. In the lower range, every residue `r < q` with `s_2(r) + s_2(q-1-r) ≢ k (mod 2)` cannot occur before index `d + 4` (else `c + jd` and `c + (j+1)d` share the same quotient modulo `2^k` with incompatible digit-sum parity), and consecutive occurrences in `[d+4, 2^k)` are spaced by at least `t = ⌊2^k / q⌋ ≥ 3`, forcing `|F| ≤ ⌈(q-4)/t⌉`. Meanwhile, the convolution sum `D(q-1) = ∑_{r=0}^{q-1} (-1)^{s_2(r)+s_2(q-1-r)}` obeys `-(q+4) ≤ 3 D(q-1) ≤ q+2`, with equality on the lower bound only when `q - 1 = 4^r` or `q - 1 = 2·4^r - 4` (where `k` odd forces `4q ≤ 2^k`, bumping `t ≥ 4`), contradicting the packing bound in every case.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2671,6 +2715,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/KrullPudwell_Univ*.lean` (five modules: `UnivComp`, `UnivCount`, `UnivScore`, `UnivSwap`, `UnivMain`) and `Proofs/Check/KrullPudwell_Univ.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Each build ends with "Build completed successfully" (`1743`, `1753`, `1765`, `1767`, `1769`, and `1771` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for both `KrullPudwell.not_layered_optimal_all` and `KrullPudwell.exists_better_of_layered`.
 - `Proofs/GTMAP.lean` and `Proofs/Check/GTMAP.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1743` jobs for `Check.GTMAP`), and `#print axioms` prints `[propext, Quot.sound]` for `GTMAP.gtmFixed_isFixedPoint` and `GTMAP.isGTMFixedPoint_eq`, and `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_ap_lower`, `GTMAP.gtm_ap_upper`, and `GTMAP.gtm_ap_exact`.
 - `Proofs/GTMAPAll.lean` and `Proofs/Check/GTMAPAll.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1745` jobs for `Check.GTMAPAll`), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_overlap_free`, `GTMAP.gtm_ap_upper_lt`, and `GTMAP.gtm_ap_max_all_diff`.
+- `Proofs/SobolewskiConj3_*.lean` (`Base`, `Pack`, `Core`, `Sum`, `Wit`), `Proofs/SobolewskiConj3.lean`, and `Proofs/Check/SobolewskiConj3.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 3.5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`1839`, `1841`, `1843`, `1997`, `1743`, `2007`, and `2009` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`, and `SobolewskiConj3.sobolewski_conjecture_3`.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2737,6 +2782,7 @@ lake build Proofs.Check.KrullPudwell
 lake build Proofs.Check.KrullPudwell_Univ
 lake build Proofs.Check.GTMAP
 lake build Proofs.Check.GTMAPAll
+lake build Proofs.Check.SobolewskiConj3
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
