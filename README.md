@@ -34,6 +34,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | É. Charlier, C. Cisternino, A. Massuir, [Electron. J. Combin. 28(3) (2021), #P3.12](https://doi.org/10.37236/9068) (arXiv:1910.08543), §10 | "whenever the base b is a prime power, i.e. b = q^p for some prime q, then the state complexity of mX_{b,c,M,R} + r is given by the formula Mk + ⌈z/p⌉" (c is "any digit in A_b") | **True** for every prime base and nonzero digit, and for b = q^p with p ∣ z; more generally sc = Mk + z for every base b, c ≠ 0, m = k·b^z with gcd(k, b) = 1. **False** as stated for c = 0 (b = 2, m = 1) and for b = 4, m = 2. **False** for every b = q^p with p ∤ z (c ≠ 0, gcd(k, q) = 1): the value is M(k + \|D\|) + ε + ⌊z/p⌋ with \|D\| ∈ {1, 2} and ε ∈ {0, 1} explicit, against the conjectured Mk + ⌊z/p⌋ + 1. For c ≠ 0, gcd(k, b) > 1 and B_b(k) ∣ b at m = k·b^j (b ∤ k) the value is M(K0 + |D|) + ε' + j with K0 = k / B_b(k) (B_b(k) the b-part of k), D and ε' explicit below. For the Rudin-Shapiro family in base 2 (block 11 counted with overlap, modulo M) at m = k·2^z with k odd, for z = 0 the value is M(k + 1) + 2[r > h] with h = (k − 1)/2, and for z ≥ 1 it is M(k + 1) + e(a) with a = ⌊r / 2^(z−1)⌋ and e(a) ∈ {z − 1, z, 2z, 2z + 2} explicit below, independent of R. For the same block count in base b ≥ 3 (block cc with c = b − 1) at m = k·b^z with gcd(k, b) = 1, for z = 0 the value is M(k + 1) + 2[r > t] with t = ⌊k(b − 1)/b⌋, and for z ≥ 1 it is M(k + 1) + z(1 + [a ≥ k(b − 1)]) + 2[a ≥ b(t + 1)] with a = ⌊r / b^(z−1)⌋, independent of R. For the repeated-digit block dd in base b ≥ 3 (1 ≤ d ≤ b − 1) at m = k·b^z with gcd(k, b) = 1, for z = 0 the value is M(k + 1) + M[t1 < t2 < k] + 2[t1 < r < t2] with t1 = ⌊kd/b⌋ and t2 = ⌊k(d+1)/b⌋, and for z ≥ 1 it is M(k + 1) + M[t1 < t2 < k] + 2[t1 < r0 < t2] + z(1 + [kd ≤ a < k(d+1)]) with r0 = ⌊r / b^z⌋ and a = ⌊r / b^(z−1)⌋, independent of R; this includes the block cc case above as d = b − 1. For the two-digit block de with distinct digits in base b ≥ 3 (d ≠ e, 1 ≤ d ≤ b − 1, 0 ≤ e ≤ b − 1) at m = k·b^z with gcd(k, b) = 1, the value is given by `scDE` below (two branches for e ≥ 1 and e = 0, with a correction only at the first multiplier step), independent of R. For the same block cc count in base b ≥ 3 at m = k·b^z with b ∤ k, gcd(k, b) > 1 and B_b(k) ∣ b (aligned), the value is M(K0 + 2) + e(r0) + [z ≥ 1]·z(1 + [⌊r / b^(z−1)⌋ ≥ k(b − 1)]) with K0 = k / B_b(k), r0 = ⌊r / b^z⌋ and e(r0) ∈ {0, 1, 2, 4} explicit below, independent of R |
+| Q. V. Dao, J. Wellman, C. Yost-Wolff, S. W. Zhang, [Rowmotion orbits of trapezoid posets, Electron. J. Combin. 29(2) (2022), #P2.29](https://doi.org/10.37236/9769) (arXiv:2002.04810), Conjecture 6.3 | For every toggle-on-antichains-symmetric distribution on the order ideals of the trapezoid poset `T(a,b)`, the expected down-degree is `ab/(a+b)` | **Proved for `a = 4`, all `b ≥ 4`**, with an explicit certificate (`TrapezoidA4.expected_ddeg_eq`, `TrapezoidA4.ddeg_mesic`). The article proves `a ≤ 3`; a 2019 manuscript of the same authors states `a ≤ 4` with a finite check that it does not record. Open here: `a ≥ 5` |
 
 **Communications in Mathematics:**
 
@@ -2725,6 +2726,24 @@ Files (`8,168` lines across 12 modules, zero `set_option` overrides, zero `nativ
 
 **How the proof works.** Over an orbit, single Lehmer digits and adjacent digit pairs are uniform, which gives the positive results. For the negative results, let `ins(x, τ)` put an entry of rank `x` in front of `τ`. For classical and `a-bc` patterns of length 3, `∑ₓ occ(ins(x, τ)) = (n+2) occ(τ) + g(τ)` with `g` homomesic, so a difference between two orbits of `S_6` survives, multiplied by a nonzero product, in every `S_n` with `n ≥ 6`. In length 4 the same insertion mixes a pattern with the three patterns obtained by moving its first entry. The resulting recurrence has the solution `1440 Δ_n(q) = n! P_q(n)` with `P_q` an integer quadratic that is `4 mod 8` at every integer, so `Δ_n(q) ≠ 0`.
 
+## Down-degree homomesy for trapezoid posets with four rows (Electron. J. Combin. 29(2) (2022), #P2.29)
+
+Q. V. Dao, J. Wellman, C. Yost-Wolff and S. W. Zhang conjectured (Conjecture 6.3) that the expected down-degree of an order ideal of the trapezoid poset `T(a,b)` is `ab/(a+b)` for every distribution that is symmetric under toggling antichains. They proved it for `a ≤ 3`. We prove it for `a = 4` and every `b ≥ 4`, and deduce that the down-degree is `4b/(4+b)`-mesic under rowmotion. A 2019 manuscript of the same authors states the case `a = 4` with a finite check that it does not record, so we do not claim the statement as new; the contribution is a complete proof with an explicit certificate. The case `a ≥ 5` is not treated.
+
+```lean
+theorem TrapezoidA4.expected_ddeg_eq (b : ℕ) (hb : 4 ≤ b)
+    (ν : Finset (TrapElem 4 b) → ℚ) (hν : IsToggleSymmetric b ν) :
+    (4 + b : ℚ) * expect ν (fun I => (ddeg I : ℚ)) = 4 * b
+theorem TrapezoidA4.ddeg_mesic (b : ℕ) (hb : 4 ≤ b) (I : Finset (TrapElem 4 b))
+    (hI : I ∈ ideals b) :
+    (4 + b : ℤ) * (∑ J ∈ orbitOf b I, (ddeg J : ℤ)) =
+      4 * b * (orbitOf b I).card
+```
+
+Files (`2,285` lines across 24 files, zero `native_decide`): `Proofs/TrapezoidA4_{Engine,Sound,Defs,Ideal,Span,Rowmotion,Slice}.lean`, `Proofs/TrapezoidA4_Row{A0–A6,B0–B7}.lean`, `Proofs/TrapezoidA4.lean`, and `Proofs/Check/TrapezoidA4.lean`, which restates nine main statements and prints the axioms of eleven theorems. The eight `RowB` files set `Elab.async false` to bound memory; no other option is changed.
+
+**How the proof works.** An order ideal of `T(4,b)` is written by its four row lengths. The quantity `(4+b)·ddeg − 4b` is an integer combination of antichain toggles whose coefficients do not depend on the ideal: 14 one-parameter families of single cells, plus `(4−b)` times a statistic that 54 families of antichains express. Each family collapses to at most one term per ideal, so both identities depend only on gaps between row lengths truncated at a constant, and the kernel checks the finitely many cases (`7⁵` and `8⁵` gap vectors). Toggles sum to zero over every rowmotion orbit, which gives the homomesy.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2800,6 +2819,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/SobolewskiConj3_*.lean` (`Base`, `Pack`, `Core`, `Sum`, `Wit`), `Proofs/SobolewskiConj3.lean`, and `Proofs/Check/SobolewskiConj3.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 3.5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`1839`, `1841`, `1843`, `1997`, `1743`, `2007`, and `2009` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`, and `SobolewskiConj3.sobolewski_conjecture_3`.
 - `Proofs/FindStat494_*.lean` (`Defs`, `Telescope`, `Peel`, `State`, `Glue`, `Eval`, `EvalData`, `EvalInter`), `Proofs/FindStat494.lean`, and `Proofs/Check/FindStat494.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`3069`, `2483`, `3075`, `3077`, `3079`, `3081`, `3083`, `3085`, `3089`, and `3089` jobs respectively), and `#print axioms` prints `[propext, Quot.sound]` for `FindStat494.compPerm_involutive` and `compPerm_no_fixed_point`, and `[propext, Classical.choice, Quot.sound]` for `altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, and `not_conjecture_6_39`.
 - `Proofs/LehmerHomomesy_*.lean` (`WitnessData`, `Defs`, `Orbit`, `Projection`, `Bridge`, `Consecutive3`, `Classical3`, `Vincular3`, `Obstruction4`, `Barred`), `Proofs/LehmerHomomesy.lean`, and `Proofs/Check/LehmerHomomesy.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all 23 restated theorems and the three non-degeneracy witnesses.
+- `Proofs/TrapezoidA4_*.lean`, `Proofs/TrapezoidA4.lean`, and `Proofs/Check/TrapezoidA4.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven listed theorems. The eight `RowB` files are memory-heavy; build them one at a time.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2869,6 +2889,7 @@ lake build Proofs.Check.GTMAPAll
 lake build Proofs.Check.SobolewskiConj3
 lake build Proofs.Check.FindStat494
 lake build Proofs.Check.LehmerHomomesy
+lake build Proofs.Check.TrapezoidA4
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
