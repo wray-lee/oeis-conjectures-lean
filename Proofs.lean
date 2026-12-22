@@ -192,5 +192,7 @@ import Proofs.GTMAPAll
 import Proofs.SobolewskiConj3
 import Proofs.FindStat494
 import Proofs.LehmerHomomesy
+import Proofs.LehmerChar
 import Proofs.TrapezoidA4
 import Proofs.ToricPath
+import Proofs.ToricPath_Period
