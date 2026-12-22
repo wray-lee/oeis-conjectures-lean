@@ -2760,6 +2760,37 @@ Files (`16,980` lines across 32 files, zero `native_decide`; the only `set_optio
 
 **How the proof works.** Let `L_i` be the Lehmer code digit at position `i`, counted from `0`. The sign `χ = (-1)^(L_(n-2) + L_(n-4))` is constant on every orbit and sums to zero over all permutations, and all orbits have the same size, so the sum of `f(σ) χ(σ)` over all permutations vanishes for every homomesic statistic `f`. Only placements of the pattern that use the last positions contribute to the sum over all permutations, and grouping them by which of the last four positions they use turns the weighted sum into a quadratic polynomial in `n - k` times a positive binomial coefficient. This gives at most two values of `n`. In length 4 the kernel evaluates the coefficient tables and checks the finitely many integer roots by orbit sums for `n = 7, 8, 9`. For `k ≥ 20` there is a second condition: an orbit sum is an integer, so `k!` divides `lcm(1, …, n)` times the number of placements. For large `k` this forces `n` to be much larger than any root of the polynomial. For `20 ≤ k ≤ 39` the kernel checks that no `n - k` satisfies both the root equation and the divisibility; this check does not involve the pattern.
 
+## Linear combinations of classical patterns under Lehmer code rotation: Problem 4.36, continued (Math. Comp. 93 (2024), 921–976)
+
+This continues the previous two sections. Give each classical pattern of length `k` a coefficient. If the coefficient is a sum of functions of the single Lehmer digits of the pattern, the combination of the counts is homomesic, for every `k` and `n`. For `k = 3` and `k = 4` with `n ≥ 8` there are no other homomesic combinations. For every `k ≥ 5` and `n ≥ k` there are others, because the number of inversions times the number of occurrences of `213` and `231` is homomesic for every `n`.
+
+```lean
+theorem LehmerLin4.homomesic_of_digit_sum {n k : ℕ} (g : Fin k → ℕ → ℤ) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      ∑ pat : Equiv.Perm (Fin k), (∑ j, g j (lehmerCodeOf pat j).1) * (occClassical pat σ : ℤ))
+theorem LehmerLin4.classical4_combination_homomesic_iff {n : ℕ} (hn : 8 ≤ n)
+    (c : Equiv.Perm (Fin 4) → ℤ) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      ∑ pat : Equiv.Perm (Fin 4), c pat * (occClassical pat σ : ℤ)) ↔
+    ∃ g : Fin 4 → ℕ → ℤ, ∀ pat, c pat = ∑ j, g j (lehmerCodeOf pat j).1
+theorem LehmerLin4.classical4_set_homomesic_iff {n : ℕ} (hn : 8 ≤ n) (A : Finset (Equiv.Perm (Fin 4))) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) => ∑ pat ∈ A, (occClassical pat σ : ℤ)) ↔
+    ∃ (j : Fin 4) (V : Finset ℕ), ∀ pat, pat ∈ A ↔ (lehmerCodeOf pat j).1 ∈ V
+theorem LehmerProduct.inv_mul_middle_homomesic {n : ℕ} :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      (occClassical (Equiv.swap 0 1 : Equiv.Perm (Fin 2)) σ : ℤ) *
+        ((occClassical pat213 σ : ℤ) + occClassical pat231 σ))
+theorem LehmerProduct.exists_homomesic_not_digit_sum {n k : ℕ} (hk : 5 ≤ k) (hn : k ≤ n) :
+    ∃ c : Equiv.Perm (Fin k) → ℤ,
+      IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+        ∑ pat : Equiv.Perm (Fin k), c pat * (occClassical pat σ : ℤ)) ∧
+      ¬ ∃ g : Fin k → ℕ → ℤ, ∀ pat, c pat = ∑ j, g j (lehmerCodeOf pat j).1
+```
+
+`classical3_combination_homomesic_iff` is the statement for `k = 3`. Files (`2,050` lines, no `native_decide`): `Proofs/LehmerDigitPattern.lean`, `Proofs/LehmerLin4{_Eval,_Base,_Data,,_Cor}.lean`, `Proofs/LehmerProduct.lean`, `Proofs/LehmerProduct_Fail.lean`, and `Proofs/Check/LehmerLin4.lean`, which prints the axioms. The programs for the dimension of the space of homomesic combinations at small `n`, and for `k = 5`, are in [`scripts/lehmer-combinations`](scripts/lehmer-combinations); that part is not formalized.
+
+**How the proof works.** Summing over the first letter turns a homomesic combination on `S_(n+1)` into one on `S_n` with new coefficients. For `k = 4` this map preserves 17 functionals up to positive factors and triangular terms, so it is enough to show that they vanish at `n = 8`, where the kernel evaluates 18 orbits. For the product, two digits with moduli `m` and `m'` see each other along an orbit only modulo `gcd m m'`. Averaging over residue classes replaces both moduli by the gcd, and the reflection `t ↦ -1 - t` cancels the two mixed terms.
+
 ## Down-degree homomesy for trapezoid posets with four rows (Electron. J. Combin. 29(2) (2022), #P2.29)
 
 Q. V. Dao, J. Wellman, C. Yost-Wolff and S. W. Zhang conjectured (Conjecture 6.3) that the expected down-degree of an order ideal of the trapezoid poset `T(a,b)` is `ab/(a+b)` for every distribution that is symmetric under toggling antichains. They proved it for `a ≤ 3`. We prove it for `a = 4` and every `b ≥ 4`, and deduce that the down-degree is `4b/(4+b)`-mesic under rowmotion. A 2019 manuscript of the same authors states the case `a = 4` with a finite check that it does not record, so we do not claim the statement as new; the contribution is a complete proof with an explicit certificate. The case `a ≥ 5` is not treated.
@@ -2883,6 +2914,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/LehmerHomomesy_*.lean` (`WitnessData`, `Defs`, `Orbit`, `Projection`, `Bridge`, `Consecutive3`, `Classical3`, `Vincular3`, `Obstruction4`, `Barred`), `Proofs/LehmerHomomesy.lean`, and `Proofs/Check/LehmerHomomesy.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all 23 restated theorems and the three non-degeneracy witnesses.
 - `Proofs/TrapezoidA4_*.lean`, `Proofs/TrapezoidA4.lean`, and `Proofs/Check/TrapezoidA4.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven listed theorems. The eight `RowB` files are memory-heavy; build them one at a time.
 - `Proofs/LehmerChar_*.lean`, `Proofs/LehmerChar.lean`, and `Proofs/Check/LehmerChar.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven restated theorems.
+- `Proofs/LehmerDigitPattern.lean`, `Proofs/LehmerLin4*.lean`, `Proofs/LehmerProduct*.lean`, and `Proofs/Check/LehmerLin4.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -2954,6 +2986,7 @@ lake build Proofs.Check.SobolewskiConj3
 lake build Proofs.Check.FindStat494
 lake build Proofs.Check.LehmerHomomesy
 lake build Proofs.Check.LehmerChar
+lake build Proofs.Check.LehmerLin4
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
