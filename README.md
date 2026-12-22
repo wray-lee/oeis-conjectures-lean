@@ -124,6 +124,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 |---|---|---|
 | A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Cyclic sieving on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 96(363) (2027), 471–508](https://doi.org/10.1090/mcom/4166) (published online 12 Dec 2025; arXiv:2402.16251v2, §6.3), Conjecture 6.39 (v1: Conjecture 5.38) | "For n ≥ 2 even, the number of inversions of distance at most 3 (Statistic 494) exhibits the cyclic sieving phenomenon under involutions without fixed points." | **False at `n = 30`.** `FindStat494.altSum 30 ≡ 10 (mod 31)`, hence `altSum 30 ≠ 0` (`FindStat494.altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, `not_conjecture_6_39`) |
 | J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Homomesies on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 93(346) (2024), 921–976](https://doi.org/10.1090/mcom/3866) (arXiv:2206.13409), Problem 4.36 | "Characterize the permutation patterns that are homomesic for the Lehmer code rotation." | **Answered in part.** Linear classification of the classical and `a-bc` patterns of length 3 for `n ≥ 6` and of the consecutive patterns of length 3 for `n ≥ 4`; no single classical or consecutive pattern of length 4 is homomesic for `n ≥ 4`; no single vincular pattern of length `k ≥ 4` is homomesic at `n = k` (`LehmerHomomesy.classical3_linear_homomesic_iff`, `vincA_BC_linear_homomesic_iff`, `consec3_linear_homomesic_iff`, `classical4_single_not_homomesic`, `consecutive4_single_not_homomesic`, `not_homomesic_single_at_len`). Open: `n > k ≥ 5`, and the other length-4 vincular patterns for `n > 4` |
+| A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Cyclic sieving on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 96(363) (2027), 471–508](https://doi.org/10.1090/mcom/4166) (arXiv:2402.16251v2), Remark 2.1, on toric promotion | "it is an open question whether the map exhibits homomesy with any permutation statistics." | **Yes, for the path.** Complete classification of the homomesic combinations of the pair statistics on the labels `2..n`, and homomesic combinations of classical pattern counts of every length `k ≥ 4`, with the dimension of the pair part for all `n ≥ k + 2` (`ToricPromotionPath.pair_combination_homomesic_iff`, `pattern_translate_homomesic`, `pattern_family_homomesic`, `pattern_pair_finrank`) |
 
 **arXiv preprints:**
 
@@ -2744,6 +2745,32 @@ Files (`2,285` lines across 24 files, zero `native_decide`): `Proofs/TrapezoidA4
 
 **How the proof works.** An order ideal of `T(4,b)` is written by its four row lengths. The quantity `(4+b)·ddeg − 4b` is an integer combination of antichain toggles whose coefficients do not depend on the ideal: 14 one-parameter families of single cells, plus `(4−b)` times a statistic that 54 families of antichains express. Each family collapses to at most one term per ideal, so both identities depend only on gaps between row lengths truncated at a constant, and the kernel checks the finitely many cases (`7⁵` and `8⁵` gap vectors). Toggles sum to zero over every rowmotion orbit, which gives the homomesy.
 
+## Homomesic statistics for toric promotion on a path (Math. Comp. 96 (2027), 471–508, Remark 2.1)
+
+Toric promotion (C. Defant, [Toric promotion](https://doi.org/10.1090/proc/16079), Proc. Amer. Math. Soc. 151 (2023)) applies the toggles `τ_1, …, τ_n` to a labelling of a graph, where `τ_i` swaps the labels `i` and `i + 1` unless their vertices are adjacent. A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker and A. Welch wrote that it is open whether this map exhibits homomesy with any permutation statistic. For the path we show that deleting the label `1` turns toric promotion into a cyclic relabelling of the other labels, and we derive the homomesic statistics below. This does not classify all homomesic statistics. Labels are `0`-based in Lean, so the label `1` is `0`.
+
+```lean
+theorem ToricPromotionPath.before_toric (hn : 3 ≤ n) (σ : Equiv.Perm (Fin n)) (x y : Fin n)
+    (hx : x ≠ 0) (hy : y ≠ 0) :
+    Before (down x) (down y) (toric σ) ↔ Before x y σ
+theorem ToricPromotionPath.pair_combination_homomesic_iff (hn : 3 ≤ n) (c : Fin n → Fin n → ℚ) :
+    (∃ μ, IsHomomesic toric (fun σ : Equiv.Perm (Fin n) =>
+        ∑ x, ∑ y, if 0 < x ∧ x < y ∧ Before x y σ then c x y else 0) μ) ↔
+      ∀ d : ℕ, 1 ≤ d → d ≤ n - 2 →
+        (∑ x : Fin n, ∑ y : Fin n, if 0 < x ∧ x.1 + d = y.1 then c x y else 0) =
+          ∑ x : Fin n, ∑ y : Fin n, if 0 < x ∧ x.1 + (n - 1 - d) = y.1 then c x y else 0
+theorem ToricPromotionPath.pattern_translate_homomesic (hn : 3 ≤ n) {k m : ℕ} (ι ι' : Fin m → Fin k)
+    (hι : StrictMono ι) (h0 : ∀ a, 0 < (ι a).1) (h0' : ∀ a, 0 < (ι' a).1)
+    (hgap : ∀ a b, (ι b).1 + (ι' a).1 = (ι' b).1 + (ι a).1) (h : (Fin m → Fin m → Prop) → ℚ) :
+    IsHomomesic toric (fun σ : Equiv.Perm (Fin n) => ∑ q : Equiv.Perm (Fin k),
+      (h (fun a b => q.symm (ι a) < q.symm (ι b)) - h (fun a b => q.symm (ι' a) < q.symm (ι' b))) *
+        patternCount q σ) 0
+```
+
+Files (`4,201` lines across 12 files, zero `native_decide`, zero `set_option` overrides): `Proofs/ToricPath_{Basic,Transfer,Values,Pairs,SymDim,GapCount,Translate,Dim,Index}.lean`, `Proofs/ToricPath.lean`, and `Proofs/Check/ToricPathPairs.lean` and `Proofs/Check/ToricPathPatterns.lean`, which restate ten statements and print their axioms.
+
+**How the proof works.** Follow one toggle at a time and put a coin on the current label. A toggle either swaps two labels or lets one other label step across the coin, so the left-to-right order of the other labels never changes and each of them goes down by one per round. Pair statistics then depend only on the difference of the two labels modulo `n - 1`, which gives the classification. For patterns, the map `v'_1 = v_1`, `v'_(l+1) = v_l + (v_k - v_(k-1))` is a bijection on increasing value tuples that moves every index by one and all the values by the same amount.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2820,6 +2847,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/FindStat494_*.lean` (`Defs`, `Telescope`, `Peel`, `State`, `Glue`, `Eval`, `EvalData`, `EvalInter`), `Proofs/FindStat494.lean`, and `Proofs/Check/FindStat494.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`3069`, `2483`, `3075`, `3077`, `3079`, `3081`, `3083`, `3085`, `3089`, and `3089` jobs respectively), and `#print axioms` prints `[propext, Quot.sound]` for `FindStat494.compPerm_involutive` and `compPerm_no_fixed_point`, and `[propext, Classical.choice, Quot.sound]` for `altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, and `not_conjecture_6_39`.
 - `Proofs/LehmerHomomesy_*.lean` (`WitnessData`, `Defs`, `Orbit`, `Projection`, `Bridge`, `Consecutive3`, `Classical3`, `Vincular3`, `Obstruction4`, `Barred`), `Proofs/LehmerHomomesy.lean`, and `Proofs/Check/LehmerHomomesy.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all 23 restated theorems and the three non-degeneracy witnesses.
 - `Proofs/TrapezoidA4_*.lean`, `Proofs/TrapezoidA4.lean`, and `Proofs/Check/TrapezoidA4.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven listed theorems. The eight `RowB` files are memory-heavy; build them one at a time.
+- `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all ten restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2890,6 +2918,8 @@ lake build Proofs.Check.SobolewskiConj3
 lake build Proofs.Check.FindStat494
 lake build Proofs.Check.LehmerHomomesy
 lake build Proofs.Check.TrapezoidA4
+lake build Proofs.Check.ToricPathPairs
+lake build Proofs.Check.ToricPathPatterns
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
