@@ -191,3 +191,4 @@ import Proofs.GTMAP
 import Proofs.GTMAPAll
 import Proofs.SobolewskiConj3
 import Proofs.FindStat494
+import Proofs.LehmerHomomesy

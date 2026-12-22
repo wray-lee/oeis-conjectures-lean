@@ -1,6 +1,6 @@
 # Conjectures from the OEIS, the Journal of Integer Sequences, INTEGERS, the Electronic Journal of Combinatorics, Communications in Mathematics, Involve, Theoretical Computer Science, the International Journal of Algebra and Computation, the Fibonacci Quarterly, the Journal of Combinatorics and the Australasian Journal of Combinatorics settled in Lean 4
 
-This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation*, the *Fibonacci Quarterly*, the *Journal of Combinatorics* and the *Australasian Journal of Combinatorics*.
+This repository contains Lean 4 + Mathlib formalizations, checked by the Lean kernel, that settle conjectures and questions stated on OEIS pages and in articles of the *Journal of Integer Sequences*, *INTEGERS*, the *Electronic Journal of Combinatorics*, *Communications in Mathematics*, *Involve*, *Theoretical Computer Science*, the *International Journal of Algebra and Computation*, the *Fibonacci Quarterly*, the *Journal of Combinatorics*, the *Australasian Journal of Combinatorics* and *Mathematics of Computation*.
 
 **OEIS:**
 
@@ -122,6 +122,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
 | A. Adams, J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Cyclic sieving on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 96(363) (2027), 471–508](https://doi.org/10.1090/mcom/4166) (published online 12 Dec 2025; arXiv:2402.16251v2, §6.3), Conjecture 6.39 (v1: Conjecture 5.38) | "For n ≥ 2 even, the number of inversions of distance at most 3 (Statistic 494) exhibits the cyclic sieving phenomenon under involutions without fixed points." | **False at `n = 30`.** `FindStat494.altSum 30 ≡ 10 (mod 31)`, hence `altSum 30 ≠ 0` (`FindStat494.altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, `not_conjecture_6_39`) |
+| J. Elder, N. Lafrenière, E. McNicholas, J. Striker, A. Welch, [Homomesies on permutations: An analysis of maps and statistics in the FindStat database, Mathematics of Computation 93(346) (2024), 921–976](https://doi.org/10.1090/mcom/3866) (arXiv:2206.13409), Problem 4.36 | "Characterize the permutation patterns that are homomesic for the Lehmer code rotation." | **Answered in part.** Linear classification of the classical and `a-bc` patterns of length 3 for `n ≥ 6` and of the consecutive patterns of length 3 for `n ≥ 4`; no single classical or consecutive pattern of length 4 is homomesic for `n ≥ 4`; no single vincular pattern of length `k ≥ 4` is homomesic at `n = k` (`LehmerHomomesy.classical3_linear_homomesic_iff`, `vincA_BC_linear_homomesic_iff`, `consec3_linear_homomesic_iff`, `classical4_single_not_homomesic`, `consecutive4_single_not_homomesic`, `not_homomesic_single_at_len`). Open: `n > k ≥ 5`, and the other length-4 vincular patterns for `n > 4` |
 
 **arXiv preprints:**
 
@@ -2690,6 +2691,40 @@ Files (`5,203` lines across 10 modules, zero `set_option` overrides, zero `nativ
 
 **How the proof works.** For any exponent vector `e : Fin M → ℕ` with `∑ e + M ≤ 30`, the simplex weight `simplexVal (ofFn (e ∘ τ))` is the product `∏_k (∑_{r ≤ k} (e (τ r) + 1))^{-1}` in `ZMod 31` (matching the volume of a weighted order polytope, purely algebraically without measure theory). At `e = 0`, `simplexVal` equals `(M!)^{-1}` in `ZMod 31`, so `weightedSum2 0 allPat allPat * M! = altSum M (mod 31)`. Decomposing `τ ∈ S_{N+7}` by the rank `k0` of vertex `0` makes the three edges `(0,1), (0,2), (0,3)` contribute a threshold sign depending only on the ranks of `1, 2, 3`, and the partial-fraction telescoping identity `telescope_sum` eliminates vertex `0` in one step into a linear combination of `weightedSum2` on `Fin (N+6)` over the 8 possible front-triangle edge patterns `Pat = Bool × Bool × Bool`, leaving all vertices `≥ 3` untouched. Twelve peels reduce `Fin 30` to `Fin 18`; reversing the 18 vertices moves the front exponents and pattern to the tail (`rev_weightedSum2_18`, using `|E(G_3(18))| = 48`), and twelve more peels reduce `Fin 18` to `Fin 6` with the same 12-step state `stateAfter 12` acting symmetrically on both ends. Gluing on `Fin 6` via `Fin 20 × S_3 × S_3` collapses `stateAfter 12` to 6 sparse 3-variable polynomials, pairs complementary interleavings (`glue_fin6_ten`, factor `-2`), and evaluates the 10 remaining interleavings via rank-1 factorizations and cut-at-3 bucketed contractions in pure `ℕ` arithmetic checked by `decide +kernel`, giving `weightedSum2 30 = 21` and `altSum 30 ≡ 21 · 30 ≡ 10 (mod 31)`.
 
+## Homomesic permutation patterns under Lehmer code rotation: Problem 4.36, in part (Math. Comp. 93 (2024), 921–976)
+
+J. Elder, N. Lafrenière, E. McNicholas, J. Striker and A. Welch ([Homomesies on permutations: An analysis of maps and statistics in the FindStat database](https://doi.org/10.1090/mcom/3866), *Mathematics of Computation* **93**(346) (2024), 921–976; arXiv:2206.13409) asked in Problem 4.36 which permutation patterns are homomesic under Lehmer code rotation. They proved that all six `ab-c` patterns and three pair sums of classical length-3 patterns are homomesic (Propositions 4.30 and 4.31), and stated without proof that single classical patterns of length at least 3 are not (Remark 4.32). We prove linear classifications in length 3, the failure of every single classical or consecutive pattern in length 4 for all `n ≥ 4`, and several results on patterns anchored at the ends of the permutation. The problem stays open for `n > k ≥ 5` and for length-4 vincular patterns that are neither classical nor consecutive when `n > 4`.
+
+```lean
+theorem LehmerHomomesy.classical3_linear_homomesic_iff {n : ℕ} (hn : 6 ≤ n) (α : Fin 6 → ℤ) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      ∑ i : Fin 6, α i * (occClassical (pat3 i) σ : ℤ)) ↔
+    (α 0 - α 1 = α 2 - α 3 ∧ α 2 - α 3 = α 4 - α 5)
+theorem LehmerHomomesy.vincA_BC_linear_homomesic_iff {n : ℕ} (hn : 6 ≤ n) (α : Fin 6 → ℤ) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      ∑ i : Fin 6, α i * (occVincA_BC (pat3 i) σ : ℤ)) ↔
+    (α 0 = α 2 ∧ α 3 = α 5 ∧ α 1 + α 4 = α 0 + α 5)
+theorem LehmerHomomesy.consec3_linear_homomesic_iff {n : ℕ} (hn : 4 ≤ n) (α : Fin 6 → ℤ) :
+    IsHomomesicZ (fun σ : Equiv.Perm (Fin n) =>
+      ∑ i : Fin 6, α i * (occConsecutive (pat3 i) σ : ℤ)) ↔
+    α 1 + α 4 = α 2 + α 3
+theorem LehmerHomomesy.classical4_single_not_homomesic {n : ℕ} (hn : 4 ≤ n)
+    (pat : Equiv.Perm (Fin 4)) :
+    ¬ IsHomomesicZ (fun σ : Equiv.Perm (Fin n) => (occClassical pat σ : ℤ))
+theorem LehmerHomomesy.consecutive4_single_not_homomesic {n : ℕ} (hn : 4 ≤ n)
+    (pat : Equiv.Perm (Fin 4)) :
+    ¬ IsHomomesicZ (fun σ : Equiv.Perm (Fin n) => (occConsecutive pat σ : ℤ))
+theorem LehmerHomomesy.not_homomesic_single_at_len {k : ℕ} (hk : 4 ≤ k)
+    (pat : Equiv.Perm (Fin k)) (adj : Fin (k - 1) → Bool) :
+    ¬ IsHomomesicZ (fun σ : Equiv.Perm (Fin k) => (occGen pat adj σ : ℤ))
+```
+
+The pattern order in `pat3` is 123, 132, 213, 231, 312, 321. The library also proves `classical2_homomesic`, `vincAB_C_homomesic`, `classical3_fourth_invariant`, and the anchored results `startPair_homomesic`, `endBlock_homomesic`, `startBlock_odd_homomesic`, `startBlock_even_iff`, `startClassical_not_homomesic`, `startConsec23_not_homomesic`, `lastEntry_not_homomesic`, `firstLtLast_not_homomesic`.
+
+Files (`8,168` lines across 12 modules, zero `set_option` overrides, zero `native_decide`): `Proofs/LehmerHomomesy_{WitnessData,Defs,Orbit,Projection,Bridge,Consecutive3,Classical3,Vincular3,Obstruction4,Barred}.lean`, `Proofs/LehmerHomomesy.lean`, and `Proofs/Check/LehmerHomomesy.lean`, which restates the 23 main statements and prints their axioms.
+
+**How the proof works.** Over an orbit, single Lehmer digits and adjacent digit pairs are uniform, which gives the positive results. For the negative results, let `ins(x, τ)` put an entry of rank `x` in front of `τ`. For classical and `a-bc` patterns of length 3, `∑ₓ occ(ins(x, τ)) = (n+2) occ(τ) + g(τ)` with `g` homomesic, so a difference between two orbits of `S_6` survives, multiplied by a nonzero product, in every `S_n` with `n ≥ 6`. In length 4 the same insertion mixes a pattern with the three patterns obtained by moving its first entry. The resulting recurrence has the solution `1440 Δ_n(q) = n! P_q(n)` with `P_q` an integer quadratic that is `4 mod 8` at every integer, so `Δ_n(q) ≠ 0`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2764,6 +2799,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/GTMAPAll.lean` and `Proofs/Check/GTMAPAll.lean` were built one module at a time in that order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Both builds end with "Build completed successfully" (`1745` jobs for `Check.GTMAPAll`), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GTMAP.gtm_overlap_free`, `GTMAP.gtm_ap_upper_lt`, and `GTMAP.gtm_ap_max_all_diff`.
 - `Proofs/SobolewskiConj3_*.lean` (`Base`, `Pack`, `Core`, `Sum`, `Wit`), `Proofs/SobolewskiConj3.lean`, and `Proofs/Check/SobolewskiConj3.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 3.5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`1839`, `1841`, `1843`, `1997`, `1743`, `2007`, and `2009` jobs respectively), and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `SobolewskiConj3.thueMorse_ap_le_add_five`, `SobolewskiConj3.thueMorse_ap_le_add_four_of_not_even_mersenne`, and `SobolewskiConj3.sobolewski_conjecture_3`.
 - `Proofs/FindStat494_*.lean` (`Defs`, `Telescope`, `Peel`, `State`, `Glue`, `Eval`, `EvalData`, `EvalInter`), `Proofs/FindStat494.lean`, and `Proofs/Check/FindStat494.lean` were built one module at a time in dependency order in a clean clone on 2026-12-21 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully" (`3069`, `2483`, `3075`, `3077`, `3079`, `3081`, `3083`, `3085`, `3089`, and `3089` jobs respectively), and `#print axioms` prints `[propext, Quot.sound]` for `FindStat494.compPerm_involutive` and `compPerm_no_fixed_point`, and `[propext, Classical.choice, Quot.sound]` for `altSum_30_mod_31`, `altSum_30_ne_zero`, `refute_csp_30`, `not_csp_complement_30`, and `not_conjecture_6_39`.
+- `Proofs/LehmerHomomesy_*.lean` (`WitnessData`, `Defs`, `Orbit`, `Projection`, `Bridge`, `Consecutive3`, `Classical3`, `Vincular3`, `Obstruction4`, `Barred`), `Proofs/LehmerHomomesy.lean`, and `Proofs/Check/LehmerHomomesy.lean` were built one module at a time in dependency order in a clean clone on 2026-12-22 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all 23 restated theorems and the three non-degeneracy witnesses.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
 ### Axiom checks
@@ -2832,6 +2868,7 @@ lake build Proofs.Check.GTMAP
 lake build Proofs.Check.GTMAPAll
 lake build Proofs.Check.SobolewskiConj3
 lake build Proofs.Check.FindStat494
+lake build Proofs.Check.LehmerHomomesy
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
