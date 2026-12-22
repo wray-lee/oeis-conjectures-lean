@@ -3,7 +3,7 @@
 For a vincular pattern of length k with adjacency mask, let S(m) be k!
 times the average, over all permutations in S_n, of the
 character (-1)^(L_{n-2}+L_{n-4}) weighted pattern count, where n = k+m.
-Homomesy would force S(m) = 0 for every m >= 0. For m >= 1, S(m) is,
+Homomesy in S_n forces S(m) = 0 for m = n-k. For m >= 1, S(m) is,
 after removing a common positive factor, an integer quadratic in m whose
 coefficients come from insertion counting over the merged sequence of the
 k matched values and the free tail values. This script enumerates every
