@@ -193,6 +193,7 @@ import Proofs.SobolewskiConj3
 import Proofs.FindStat494
 import Proofs.LehmerHomomesy
 import Proofs.LehmerChar
+import Proofs.LehmerEdge_All
 import Proofs.LehmerLin4_Cor
 import Proofs.LehmerProduct_Fail
 import Proofs.LehmerCob

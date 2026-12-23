@@ -1,0 +1,5 @@
+import Proofs.LehmerEdge_All
+
+#check @LehmerHomomesy.vincular_single_not_homomesic
+#print axioms LehmerHomomesy.vincular_single_not_homomesic
+#print axioms LehmerHomomesy.vincular_single_not_homomesic_mid
