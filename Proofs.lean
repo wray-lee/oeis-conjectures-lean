@@ -195,6 +195,7 @@ import Proofs.LehmerHomomesy
 import Proofs.LehmerChar
 import Proofs.LehmerLin4_Cor
 import Proofs.LehmerProduct_Fail
+import Proofs.LehmerCob
 import Proofs.TrapezoidA4
 import Proofs.ToricPath
 import Proofs.ToricPath_Period
