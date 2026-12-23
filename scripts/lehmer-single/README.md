@@ -1,5 +1,9 @@
 # Finite checks for single vincular patterns under Lehmer code rotation
 
+The theorem no longer depends on these scripts: `Proofs/LehmerEdge_All.lean`
+proves every length `k >= 4` in Lean by a different finite check. The scripts are
+kept as an independent computation for `k <= 19`.
+
 Dependencies: numpy, sympy. psutil is optional (used only to lower
 process priority; the scripts run without it).
 
