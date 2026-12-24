@@ -52,6 +52,7 @@ This repository contains Lean 4 + Mathlib formalizations, checked by the Lean ke
 
 | Article | Conjecture (verbatim excerpt) | Result |
 |---|---|---|
+| R. A. Sulanke, [Three dimensional Narayana and Schröder numbers, Theoretical Computer Science 346(2–3) (2005), 455–468](https://doi.org/10.1016/j.tcs.2005.08.014), Conjecture 1, in the form of S. Elizalde, [arXiv:2501.07573v2](https://arxiv.org/abs/2501.07573), Conjecture 6.7; and Elizalde's Conjecture 6.9 | "On SYT(n³), each of the statistics st₁ = b₁,₂ + b₂,₂ + b₂,₃ − 2 and st₂ = b₁,₁ + b₁,₃ + b₂,₃ − 1 has a 3-Narayana distribution." and "There exist involutions α, δ : SYT(n³) → SYT(n³) with the following properties: …" | **Both true** (`conjecture_6_7_st1`, `conjecture_6_9_alpha`, `conjecture_6_9_delta`). The case st₂ is Elizalde's Proposition 6.8 |
 | M. Jahannia, M. Mohammad-noori, N. Rampersad, M. Stipulanti, [Theoret. Comput. Sci. 918 (2022), 32–47](https://doi.org/10.1016/j.tcs.2022.03.019) (arXiv:2106.03202), Problem 52 | "Let c(h_ω) = (c_0, c_1, c_2, …) be the closed c-factorization of the m-bonacci word. For all m ≥ 3 and n ≥ 2m − 1, we conjecture that \|c_i\| = \|h^m_{i−m+1}\|." | **True** (read with i ≥ 2m − 1). For m ≥ 3 the closed c-factorization equals the c-factorization and is explicit; the threshold 2m − 1 is sharp. For m = 2 both closed c-factorizations (overlap allowed or not) are determined explicitly |
 
 **International Journal of Algebra and Computation:**
@@ -2896,6 +2897,36 @@ Files (`7,533` lines across 14 files, zero `native_decide`, zero `set_option` ov
 
 **How the proof works.** Follow one toggle at a time and put a coin on the current label. A toggle either swaps two labels or lets one other label step across the coin, so the left-to-right order of the other labels never changes and each of them goes down by one per round. Pair statistics then depend only on the difference of the two labels modulo `n - 1`, which gives the classification. For patterns, the map `v'_1 = v_1`, `v'_(l+1) = v_l + (v_k - v_(k-1))` is a bijection on increasing value tuples that moves every index by one and all the values by the same amount.
 
+## Sulanke's conjecture on three-row rectangular tableaux (TCS 346 (2005), 455–468; arXiv:2501.07573, Conjectures 6.7 and 6.9)
+
+For a standard Young tableau of shape `(n,n,n)` let `b_{r,s}` be the number of `i` in row `r` such that `i+1` is in row `s`. The statistic `b₁₂ + b₂₂ + b₂₃` has the same distribution as the number of descents `b₁₂ + b₁₃ + b₂₃`, and both involutions asked for by Elizalde exist.
+
+```lean
+theorem ThreeRow.conjecture_6_9_alpha {n : ℕ} (hn : 0 < n) :
+    ∃ α : SYT n → SYT n, Function.Involutive α ∧ ∀ t,
+      (α t).pairs one one = t.pairs two one ∧ (α t).pairs two one = t.pairs one one ∧
+      (α t).pairs one two = t.pairs two three ∧ (α t).pairs two three = t.pairs one two ∧
+      (α t).pairs one three = t.pairs two two ∧ (α t).pairs two two = t.pairs one three ∧
+      (α t).pairs three two = t.pairs three three ∧
+      (α t).pairs three three = t.pairs three two ∧
+      (α t).pairs three one = t.pairs three one
+
+theorem ThreeRow.conjecture_6_9_delta {n : ℕ} (hn : 0 < n) :
+    ∃ δ : SYT n → SYT n, Function.Involutive δ ∧ ∀ t,
+      (δ t).pairs two one + 1 = t.pairs two three ∧
+      (δ t).pairs two three = t.pairs two one + 1 ∧
+      (δ t).pairs one two = t.pairs one two ∧ (δ t).pairs two two = t.pairs two two ∧
+      (δ t).pairs three two = t.pairs three two
+
+theorem ThreeRow.conjecture_6_7_st1 {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    Nat.card {t : SYT n // t.pairs one two + t.pairs two two + t.pairs two three = k} =
+      Nat.card {t : SYT n // t.des = k}
+```
+
+Files (no `native_decide`): `Proofs/ThreeRow{Defs,Mirror,Sigma,Main,Tableau}.lean` and `Proofs/Check/ThreeRow.lean`, which prints the axioms. That the number of descents has the 3-Narayana distribution is a known theorem of Sulanke and is not formalized.
+
+**How the proof works.** Tableaux are read as ballot words in the letters 1, 2, 3 (`ThreeRowTableau`). A two-stack algorithm maps ballot words to ballot words (`ThreeRowMirror`). It is reversible because its segments form a prefix code, and every adjacent pair of the image is created by exactly one adjacent pair of the original word. Followed by reversal, it gives `α`. A second map exchanges `b₁₁` and `b₁₂ − 1` and keeps the third column (`ThreeRowSigma`); this is a word version of Elizalde's `σ₁`. Conjugating it by the first map gives `δ`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -2979,6 +3010,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/LehmerSwap*.lean`, `Proofs/LehmerPi*.lean`, `Proofs/LehmerLim_Defs.lean`, `Proofs/LehmerFin_*.lean`, `Proofs/LehmerDen_*.lean`, `Proofs/LehmerTop*.lean`, and `Proofs/Check/LehmerTop.lean`, together with the modules of the previous items that they import, were built one module at a time in dependency order in a clean copy of this repository on 2026-12-24 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all three listed theorems.
 - `Proofs/LehmerAdj_*.lean` and `Proofs/Check/LehmerAdj.lean`, together with the modules of the previous items that they import, were built one module at a time in dependency order in a clean copy of this repository on 2026-12-24 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorem.
 - `Proofs/LehmerPin_*.lean`, `Proofs/LehmerPert.lean`, `Proofs/LehmerLast.lean`, and `Proofs/Check/LehmerPin.lean`, together with the modules of the previous items that they import (104 modules), were built one module at a time in dependency order in a clean copy of this repository on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/ThreeRow*.lean` and `Proofs/Check/ThreeRow.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3056,6 +3088,7 @@ lake build Proofs.Check.LehmerCob
 lake build Proofs.Check.LehmerTop
 lake build Proofs.Check.LehmerAdj
 lake build Proofs.Check.LehmerPin
+lake build Proofs.Check.ThreeRow
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs

@@ -201,3 +201,4 @@ import Proofs.LehmerTop
 import Proofs.TrapezoidA4
 import Proofs.ToricPath
 import Proofs.ToricPath_Period
+import Proofs.ThreeRowTableau
