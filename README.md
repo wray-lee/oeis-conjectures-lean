@@ -3121,6 +3121,30 @@ Files (no `native_decide`): `Proofs/ContactEnd.lean`, `Proofs/ContactNeck.lean`,
 
 **How the proof works.** If (bottom, left) and (bottom, top) have the same joint distribution, then there is exactly one set of `2k` steps of rank `k` for every `k` (`Equi.oneTight`). The set for `k = 1` is a neck: a column of height one that starts and ends on the diagonal. The generating function of (bottom, top) is `(xy)^n` on the curve `x + y = xy` (`Equi.onCurve`). If the neck is at an end of the region, then the lowest coefficients on this curve show that one boundary is a staircase (`end_case`). If it is not at an end, then a lemma about sums of sets of integers (`additive`) shows that `B` or `T` touches the diagonal again right before or right behind the neck (`touchLemma`), and then the lowest coefficient on the curve cannot vanish (`no_left`, `no_right`).
 
+### Face numbers of Tutte polytopes (Conjecture 12.1 of Konvalinka and Pak)
+
+Source: M. Konvalinka and I. Pak, *Triangulations of Cayley and Tutte polytopes*, Adv. Math. 245 (2013), 1-33, arXiv:1108.1905, Conjecture 12.1.
+
+```lean
+def tuttePolytope (n : ℕ) (q t : ℝ) : Set (Fin n → ℝ) :=
+  {x | 1 - q ≤ (Fin.cons 1 x : Fin (n + 1) → ℝ) (Fin.last n) ∧
+    ∀ i : Fin n, ∀ j : Fin (n + 1), j ≤ i.castSucc →
+      q * x i ≤ q * (1 + t) * (Fin.cons 1 x : Fin (n + 1) → ℝ) i.castSucc
+        - t * (1 - q) * (1 - (Fin.cons 1 x : Fin (n + 1) → ℝ) j)}
+
+theorem card_faces (n d : ℕ) {q t : ℝ} (hq : 0 < q) (hq1 : q < 1) (ht : 0 < t) :
+    {F | IsExposed ℝ (tuttePolytope n q t) F ∧ F.Nonempty ∧
+      finrank ℝ (vectorSpan ℝ F) = d}.ncard =
+    ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),
+      k.choose (2 * j) * (k - j).choose d
+```
+
+The conjecture is the cases `d = 1` and `d = 2`: `card_edges` gives `3 (n-1) 2^(n-2) + 1` edges for `n ≥ 1`, and `card_two_faces` gives `2^(n-5) (9 n^2 - 29 n + 38) - 1` two-dimensional faces for `n ≥ 2`. Faces are the nonempty exposed subsets, the polytope itself included; `isExposed_iff_isExtreme` shows that these are the nonempty convex extreme subsets.
+
+Files (no `native_decide`): `Proofs/PolyFace.lean`, `Proofs/TutteWord.lean`, `Proofs/TuttePath.lean`, `Proofs/TutteFaces.lean`, and `Proofs/Check/TutteFaces.lean`, which prints the axioms and compares the formula with the table of Konvalinka and Pak for `n ≤ 10`.
+
+**How the proof works.** A nonempty face of a polyhedron is given by the set of the inequalities that are active at some point, and its dimension is the dimension of the common kernel of their linear parts (`PolyFace.ncard_faces`). In the coordinates `u_i = x_i - (1 - q)` the inequalities of the Tutte polytope are `u_i ≤ a u_(i-1) + c u_j` for `j < i`, and `u_n ≥ 0`. So the active inequalities at the step `i` only depend on the places where the running minimum is attained. This gives a bijection between the faces and the words accepted by an automaton with two states (`act_iff`, `code_inj`), and the dimension is the number of free steps (`finrank_code`). The words are counted with the binomial theorem in `Proofs/TutteWord.lean`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3211,6 +3235,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
@@ -3300,6 +3325,7 @@ lake build Proofs.Check.DiskTree
 lake build Proofs.Check.QDiv
 lake build Proofs.Check.Contacts
 lake build Proofs.Check.ContactAll
+lake build Proofs.Check.TutteFaces
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
