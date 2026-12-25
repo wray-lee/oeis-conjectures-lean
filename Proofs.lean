@@ -205,3 +205,4 @@ import Proofs.ThreeRowTableau
 import Proofs.TandemMain
 import Proofs.HesitatingWalk
 import Proofs.HesitatingMarked
+import Proofs.ParityPairsMain
