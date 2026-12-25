@@ -3264,6 +3264,27 @@ Files (no `native_decide`): `Proofs/GrDex.lean` (it imports `Proofs/DexMain.lean
 
 **How the proof works.** Dyck paths are encoded by binary trees with `x 1 y 0 ↦ node x y`, and the left-right symmetry of binary trees exchanges the greedy moves with the reversed dexter moves (`gstep_iff`). For the joins, a path is read with a stack, and its code says in which row each slot of the stack is closed. The order is described by a condition on codes (`gtam_iff`), and this condition gives a formula for the join (`join`).
 
+### Pop shuffle queues of the in-shuffle and the Monge shuffle (Dimitrov's conjecture)
+
+Source: S. Dimitrov, *Sorting by shuffling methods and a queue*, Electron. J. Combin. 29(3) (2022), P3.23, arXiv:2103.04332, Conjecture 5.11 (Conjecture 30 in the journal version).
+
+```lean
+theorem ShQ.wilf_pop_equivalent (n : ℕ) :
+    (SortSet inShuffle n).ncard = (SortSet mongeShuffle n).ncard
+
+theorem ShQ.card_rec (n : ℕ) :
+    (SortSet inShuffle (n + 5)).ncard + 3 * (SortSet inShuffle (n + 2)).ncard +
+        (SortSet inShuffle (n + 1)).ncard =
+      (SortSet inShuffle (n + 4)).ncard + 4 * (SortSet inShuffle (n + 3)).ncard +
+        2 * (SortSet inShuffle n).ncard
+```
+
+`SortSet σ n` is the set of permutations of `1, …, n` that the pop shuffle queue with the permutations `σ m` can sort. The device is defined by its operations push, shuffle, and pop (`Step`): a pop empties the queue, and two shuffles in a row are not allowed. The sets are finite (`sortSet_finite`), and `card_init` gives the values 1, 1, 2, 3, 7 for `n = 0, …, 4`.
+
+Files (no `native_decide`): `Proofs/ShCore.lean`, `ShFirst.lean`, `ShLate.lean`, `ShComb.lean` (in-shuffles of two different sizes), `ShRuns.lean`, `ShLast.lean`, `ShIn.lean` (normal forms), `ShQueue.lean`, `ShDev.lean` (the device), `ShMain.lean`, `ShCount.lean`, and `Proofs/Check/PopShuffle.lean`, which prints the axioms.
+
+**How the proof works.** Every iteration can be replaced by a normal form: a sequence of blocks in which the last shuffle of a block is not superfluous. For both methods, different normal forms sort different permutations, so the two numbers are equal to the number of normal forms. The main step is `no_agree`: for the in-shuffle, the final positions of the cards determine the size of the last block. It compares repeated doubling modulo two decreasing sequences of odd moduli.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3357,6 +3378,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Sh{Core,First,Late,Comb,Runs,Last,In,Queue,Dev,Main,Count}.lean` and `Proofs/Check/PopShuffle.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3455,6 +3477,7 @@ lake build Proofs.Check.Snow
 lake build Proofs.Check.Dexter
 lake build Proofs.Check.Stirling
 lake build Proofs.Check.Greedy
+lake build Proofs.Check.PopShuffle
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
