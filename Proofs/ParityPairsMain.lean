@@ -12,7 +12,8 @@ import Mathlib.Data.List.FinRange
 * `symmetric_iff`: for disjoint `X` and `E`, the triple `(T1, T2, T3)` has the same distribution
   as `(T2, T1, T3)` on every symmetric group iff below every element of `X` there are as many
   elements of `E` as of `X`.
-* `conjecture11`, `conjecture12`: the conjectures of Deutsch, Kitaev and Remmel.
+* `conjecture11`, `conjecture12`: the conjectures of Deutsch, Kitaev and Remmel, first
+  proved by Poddar, Sawant and Shankar (arXiv:2603.14508).
 -/
 
 namespace ParityPairs
