@@ -217,3 +217,5 @@ import Proofs.SnowMain
 import Proofs.DexMain
 import Proofs.StirIns
 import Proofs.PermWord
+import Proofs.GrMain
+import Proofs.GrDex

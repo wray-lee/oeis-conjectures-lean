@@ -3245,6 +3245,25 @@ Files (no `native_decide`): `Proofs/StirIns.lean` (Conjectures 5.2-5.4), `Proofs
 
 **How the proof works.** Inserting the largest letter gives recurrences for the coefficients of the generating polynomials, and the three formulas follow by induction. A permutation whose inverse has no peak, or exactly n - 2 descents, is encoded by a subset of the positions, and avoiding the pattern becomes the condition that no element `i` of the subset is followed by `l - 1` nonelements. These subsets satisfy a linear recurrence (`cnt_succ`).
 
+### The greedy Tamari posets (conjectures of Bousquet-Mélou, Chapoton, and Chenevière)
+
+Sources: M. Bousquet-Mélou and F. Chapoton, *Intervals in the greedy Tamari posets*, Comb. Theory 4 (2024), no. 1, arXiv:2303.18077, Section 1; C. Chenevière, *Enumerative study of intervals in lattices of Tamari type*, Ph.D. thesis, 2023 (tel-04255439), Conjecture 7.2.4 and the conjecture after Proposition 7.2.7.
+
+```lean
+theorem Dexter.greedy_anti_iso_dexter (n : ℕ) :
+    ∃ f : {w : DyckWord // w.semilength = n} ≃ {w : DyckWord // w.semilength = n},
+      ∀ w w', GreedyLE w.1 w'.1 ↔ DexterLE (f w').1 (f w).1
+
+theorem Greedy.greedy_joinSemilattice (hδ : ∀ i, 1 ≤ i → i ≤ n → δ i ≤ ν i) :
+    ∃ L : SemilatticeSup (NuPath ν n), ∀ a b, L.le a b ↔ GTam δ a b
+```
+
+`GreedyLE` and `DexterLE` are the greedy Tamari order and the dexter order on Mathlib's `DyckWord`. `NuPath ν n` is the type of lattice paths weakly above `E^(ν 0) N E^(ν 1) ⋯ N E^(ν n)` with the same endpoints, and `GTam δ` is the greedy alt ν-Tamari order for the increment vector `δ`: the reflexive transitive closure of the moves that exchange an east step with the union of all consecutive δ-excursions that follow it.
+
+Files (no `native_decide`): `Proofs/GrDex.lean` (it imports `Proofs/DexMain.lean`), `Proofs/GrCode.lean`, `Proofs/GrWord.lean`, `Proofs/GrStack.lean`, `Proofs/GrMain.lean`, and `Proofs/Check/Greedy.lean`, which prints the axioms.
+
+**How the proof works.** Dyck paths are encoded by binary trees with `x 1 y 0 ↦ node x y`, and the left-right symmetry of binary trees exchanges the greedy moves with the reversed dexter moves (`gstep_iff`). For the joins, a path is read with a stack, and its code says in which row each slot of the stack is closed. The order is described by a condition on codes (`gtam_iff`), and this condition gives a formula for the join (`join`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3338,6 +3357,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3434,6 +3454,7 @@ lake build Proofs.Check.StackB
 lake build Proofs.Check.Snow
 lake build Proofs.Check.Dexter
 lake build Proofs.Check.Stirling
+lake build Proofs.Check.Greedy
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
