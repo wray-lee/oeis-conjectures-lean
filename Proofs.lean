@@ -214,3 +214,4 @@ import Proofs.ContactAll
 import Proofs.TutteFaces
 import Proofs.StackBMain
 import Proofs.SnowMain
+import Proofs.DexMain

@@ -3190,6 +3190,30 @@ Files (no `native_decide`): `Proofs/SnowSeries.lean`, `Proofs/SnowThread.lean`, 
 
 **How the proof works.** A snow leopard permutation is encoded by a binary tree and is determined by its two threads (`eo_inj`), so the numbers count the trees with a given thread. The skew-indecomposable parts of an odd thread give a product (`card_o_node`). The parts of an even thread form a word with letters "1" and "longer part", and the trees with this word are given by a grammar. The counting functions of this grammar satisfy the recursion for Motzkin paths, where a longer part has the effect of a level step of length two at a fixed place (`Gr.closed`).
 
+### Dexter upper ideals and modern Tamari intervals (Conjecture 6.4 of Chapoton)
+
+Source: F. Chapoton, *Some properties of a new partial order on Dyck paths*, Algebr. Comb. 3 (2020), no. 2, 433-463, arXiv:1809.10981, Conjecture 6.4.
+
+```lean
+def Cover (w w' : DyckWord) : Prop :=
+  ∃ (A C : List DyckStep) (y : DyckWord) (i : ℕ), 0 < i ∧ (C = [] ∨ ∃ C', C = 𝐮 :: C') ∧
+    w.toList = A ++ List.replicate i 𝐝 ++ y.nest.toList ++ C ∧
+    w'.toList = A ++ y.nest.toList ++ List.replicate i 𝐝 ++ C
+
+def DexterLE : DyckWord → DyckWord → Prop := ReflTransGen Cover
+
+def Modern (s t : T) : Prop := Tam s t ∧ Tam (node s nil) (node nil t)
+
+theorem chapoton_conjecture (w : DyckWord) :
+    {w' | DexterLE w w'}.ncard = {t | Modern (kap w) t}.ncard
+```
+
+The size of the upper ideal with minimum `w` in the dexter order is the number of modern intervals with minimum `κ(w)` in the Tamari lattice. `DyckWord` is Mathlib's type of Dyck words, `T` is the type of binary trees, `Tam` is the reflexive transitive closure of right rotation, and `Modern s t` says that `[s, t]` and its rise are intervals. `kap` is Chapoton's bijection; `kap_zero`, `kap_nest`, and `kap_add_nest` are its recursive definition, and `kap_bijective` says that it is a bijection.
+
+Files (no `native_decide`): `Proofs/DexTree.lean`, `Proofs/DexTam.lean`, `Proofs/DexCount.lean`, `Proofs/DexMain.lean`, and `Proofs/Check/Dexter.lean`, which prints the axioms.
+
+**How the proof works.** Dyck paths and binary trees are both read as finite sequences of smaller objects of the same kind, and `κ` becomes the recursive reversal of sequences. Both numbers are the value at 1 of a polynomial `P w` that is defined by recursion with the operator `x^k ↦ x + ⋯ + x^(k+1)` (`d_eq` for the dexter order, `G_kappa` and `card_modern` for the Tamari lattice).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3282,6 +3306,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3375,6 +3400,7 @@ lake build Proofs.Check.ContactAll
 lake build Proofs.Check.TutteFaces
 lake build Proofs.Check.StackB
 lake build Proofs.Check.Snow
+lake build Proofs.Check.Dexter
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
