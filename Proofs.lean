@@ -203,3 +203,4 @@ import Proofs.ToricPath
 import Proofs.ToricPath_Period
 import Proofs.ThreeRowTableau
 import Proofs.TandemMain
+import Proofs.HesitatingWalk
