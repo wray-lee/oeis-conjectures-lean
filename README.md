@@ -3048,6 +3048,33 @@ Files (no `native_decide`): `Proofs/DiskTree.lean`, `Proofs/DiskTreeMain.lean`, 
 
 **How the proof works.** Removing the root gives linear equations for the generating functions (`F_true`, `F_false`, `G_true`, `G_false`, `H_true`, `H_false`). Each of the four statistics alone has the same generating function `E` (`E_iop`, `E_rpop`, `E_pop`). Solving the equations gives formulas that are symmetric in the two variables (`riop_rpop_formula`, `iop_rpop_formula`, `riop_pop_formula`). No explicit bijection is given.
 
+### Divisibility of sums of Gaussian binomial coefficients (conjectures of Cigler)
+
+Sources: J. Cigler, *Some elementary results and conjectures about q-Newton binomials* (preprint, 2015), Conjectures 3.1, 3.3 and 3.4, and *Elementary observations on Rogers-Szegö polynomials*, arXiv:1602.07850v2, Conjectures 2.1, 2.2 and 2.3. The conjectures of the second paper are the cases `r = 0` of the first two and the divisibility part of the third.
+
+`gb Q n k` is the Gaussian binomial coefficient in the base `Q`, defined by its Pascal recursion; `gb_mul_prod` is the quotient formula. The divisibilities are in `ℤ[X]`.
+
+```lean
+theorem cigler_two_pow (k r m n : ℕ) :
+    ∏ j ∈ range ((n + 1) / 2), (1 - (X : ℤ[X]) ^ (2 * j + 1)) ∣
+      ∑ j ∈ range (n + 1), (-1) ^ j * X ^ (r * j ^ 2 + m * j) * gb (X ^ 2 ^ k) n j
+
+theorem cigler_prime {p : ℕ} (hp : p.Prime) (r m n : ℕ) :
+    ∏ j ∈ range ((n + 1) / 2),
+        (1 - (X : ℤ[X]) ^ ((2 * j + 1) / p ^ (2 * j + 1).factorization p)) ∣
+      ∑ j ∈ range (n + 1), (-1) ^ j * X ^ (r * j ^ 2 + m * j) * gb (X ^ p) n j
+
+theorem cigler_two_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m n : ℕ) :
+    ∏ k ∈ range n, (1 + (X : ℤ[X]) ^ ((k + 1) / p ^ (k + 1).factorization p)) ∣
+      ∑ j ∈ range (n + 1), X ^ ((2 * m + 1) * j) * gb (X ^ (2 * p)) n j
+```
+
+They are special cases of `alt_dvd` (any base exponent `N`) and `pos_dvd` (any odd `N`, with an additional exponent `2 r j^2`). The other claims in Cigler's conjectures (nonnegative coefficients for `r = 0`, `m = 1`, the limits for `q → 1`, and the values of the cofactor) are not treated.
+
+Files (no `native_decide`): `Proofs/QDivCore.lean`, `Proofs/QDivMain.lean`, and `Proofs/Check/QDiv.lean`, which prints the axioms.
+
+**How the proof works.** Up to a unit, the sum is the value of a `q`-difference operator `Δ Q n` at a function `j ↦ x^j y^C(j,2)`. For a cyclotomic polynomial `π`, the class `Good` of functions whose differences have the expected divisibility by powers of `π` is closed under products (`Good.mul`, from the `q`-Leibniz rule), and it contains the factors that are needed (`good_pow`, `good_choose`, `good_base_one`, `good_base_neg`). This gives the multiplicity of every cyclotomic polynomial (`alt_local`, `pos_local`), and `assemble` combines them. For `r = 0` the divisibility can also be deduced from Theorem 1.1 of A. Schultz and R. Walker, J. Number Theory 133 (2013), 3717-3738.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3137,6 +3164,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/ParityPairs*.lean` and `Proofs/Check/ParityPairs.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3221,6 +3249,7 @@ lake build Proofs.Check.HesitatingMarked
 lake build Proofs.Check.ParityPairs
 lake build Proofs.Check.BetaTree
 lake build Proofs.Check.DiskTree
+lake build Proofs.Check.QDiv
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
