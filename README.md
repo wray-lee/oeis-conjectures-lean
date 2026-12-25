@@ -3093,11 +3093,33 @@ theorem sumOnly_iff {m : ℕ} (hR : Region m T B) : SumOnly m T B ↔
 
 Here `range n` is `N^n E^n`, `odds n` is `(EN)^n`, `evens n` is `(NE)^n`, and `low n` is `E^n N^n`. The files also contain proofs of two theorems from the same paper: `cnt_top_bot` (Theorem 2.1) and `cnt_top_right` (Theorem 2.2), both only for boundaries that meet only at the ends.
 
-The conjecture can also be deduced from published theorems on matroids: the generating function is the Tutte polynomial of a lattice path matroid (J. Bonin, A. de Mier and M. Noy, 2003), generalized Catalan matroids are determined by their Tutte polynomials (A. de Mier, thesis, 2003, Theorem 8.12), and the two boundaries are determined by the matroid up to a rotation (J. Bonin and A. de Mier, 2006). The Lean proof does not use these results. Conjecture 6.6 of the same paper is not treated.
+The conjecture can also be deduced from published theorems on matroids: the generating function is the Tutte polynomial of a lattice path matroid (J. Bonin, A. de Mier and M. Noy, 2003), generalized Catalan matroids are determined by their Tutte polynomials (A. de Mier, thesis, 2003, Theorem 8.12), and the two boundaries are determined by the matroid up to a rotation (J. Bonin and A. de Mier, 2006). The Lean proof does not use these results. Conjecture 6.6 of the same paper is the subject of the next section.
 
 Files (no `native_decide`): `Proofs/ContactCore.lean`, `Proofs/ContactSym.lean`, `Proofs/ContactGeo.lean`, `Proofs/ContactMain.lean`, and `Proofs/Check/Contacts.lean`, which prints the axioms.
 
 **How the proof works.** `contact_formula` writes the generating function as a sum over all sets of steps, with the corank and the nullity as exponents. If the number of paths depends only on `i + j`, then the number of sets with given corank and nullity also depends only on the sum (`SumOnly.shift`). So there is exactly one set of rank `k` with `2k` elements for every `k`, and there are few sets of rank `k` with `2k - 1` elements (`SumOnly.extremal`). These sets form a chain, and this forces one boundary to be a staircase (`Extremal.staircase`). The number of paths is then known, and it determines the other boundary (`SumOnly.eq_low`). The converse (`sumOnly_low`) is an induction along the recursion for weighted paths.
+
+### Equidistribution of pairs of contacts (Conjecture 6.6 of Elizalde and Rubey)
+
+Source: S. Elizalde and M. Rubey, *Symmetries of statistics on lattice paths between two boundaries*, Adv. Math. 287 (2016), 347-388, arXiv:1305.2206v2, Conjecture 6.6. The notation is that of the previous section.
+
+```lean
+def SameDist (m : ℕ) (T B : Finset ℕ) (f g f' g' : Finset ℕ → ℕ) : Prop :=
+  ∀ i j, cnt m T B f g i j = cnt m T B f' g' i j
+
+theorem conjecture_6_6 {m : ℕ} (hR : Region m T B) : List.TFAE [
+    SameDist m T B (fun P => ec m P B) (fun P => nc m P T) (fun P => ec m P B) (fun P => ec m P T),
+    SameDist m T B (fun P => ec m P B) (fun P => nc m P T) (fun P => nc m P T) (fun P => nc m P B),
+    SameDist m T B (fun P => ec m P T) (fun P => nc m P B) (fun P => ec m P B) (fun P => ec m P T),
+    SameDist m T B (fun P => ec m P T) (fun P => nc m P B) (fun P => nc m P T) (fun P => nc m P B),
+    ∃ n, m = 2 * n ∧ (T = evens n ∨ B = odds n)]
+```
+
+The implication from the first to the last statement (`equi_staircase_all`) was open. Elizalde and Rubey explain in their paper why the other implications hold.
+
+Files (no `native_decide`): `Proofs/ContactEnd.lean`, `Proofs/ContactNeck.lean`, `Proofs/ContactSix.lean`, `Proofs/ContactTouch.lean`, `Proofs/ContactAll.lean`, and `Proofs/Check/ContactAll.lean`, which prints the axioms. They use the files of the previous section.
+
+**How the proof works.** If (bottom, left) and (bottom, top) have the same joint distribution, then there is exactly one set of `2k` steps of rank `k` for every `k` (`Equi.oneTight`). The set for `k = 1` is a neck: a column of height one that starts and ends on the diagonal. The generating function of (bottom, top) is `(xy)^n` on the curve `x + y = xy` (`Equi.onCurve`). If the neck is at an end of the region, then the lowest coefficients on this curve show that one boundary is a staircase (`end_case`). If it is not at an end, then a lemma about sums of sets of integers (`additive`) shows that `B` or `T` touches the diagonal again right before or right behind the neck (`touchLemma`), and then the lowest coefficient on the curve cannot vanish (`no_left`, `no_right`).
 
 ## Build
 
@@ -3189,7 +3211,8 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
-- `Proofs/Contact*.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3276,6 +3299,7 @@ lake build Proofs.Check.BetaTree
 lake build Proofs.Check.DiskTree
 lake build Proofs.Check.QDiv
 lake build Proofs.Check.Contacts
+lake build Proofs.Check.ContactAll
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs

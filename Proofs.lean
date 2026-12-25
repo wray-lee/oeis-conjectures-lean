@@ -210,3 +210,4 @@ import Proofs.BetaTreeMain
 import Proofs.DiskTreeMain
 import Proofs.QDivMain
 import Proofs.ContactMain
+import Proofs.ContactAll
