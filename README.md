@@ -3285,6 +3285,27 @@ Files (no `native_decide`): `Proofs/ShCore.lean`, `ShFirst.lean`, `ShLate.lean`,
 
 **How the proof works.** Every iteration can be replaced by a normal form: a sequence of blocks in which the last shuffle of a block is not superfluous. For both methods, different normal forms sort different permutations, so the two numbers are equal to the number of normal forms. The main step is `no_agree`: for the in-shuffle, the final positions of the cards determine the size of the last block. It compares repeated doubling modulo two decreasing sequences of odd moduli.
 
+### Palindrome pairs in Arnoux–Rauzy words (a generalization of Borchert and Rampersad's conjecture)
+
+Source: A. Borchert and N. Rampersad, *Words with many palindrome pair factors*, Electron. J. Combin. 22(4) (2015), P4.23, arXiv:1509.05396, Conjecture 20: the Tribonacci word does not have property PP. A word has property PP if for infinitely many `n` all its factors of length `n` are concatenations of two palindromes.
+
+```lean
+theorem PalPair.finite_PP {d w : ℕ → α} (hw : Directed d w) (hd : Recur d) {i j k : ℕ}
+    (hij : d i ≠ d j) (hik : d i ≠ d k) (hjk : d j ≠ d k) :
+    {n | ∀ u, Fac w u → u.length = n → PP u}.Finite
+
+theorem PalPair.bon_iff (m n : ℕ) :
+    (∀ u, Fac (bon m) u → u.length = n → PP u) ↔ n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 4
+```
+
+The first theorem says that no standard episturmian word has property PP if at least three letters occur in its directive sequence `d` and each of them occurs infinitely often. This covers the standard Arnoux–Rauzy words over at least three letters. `exists_directed` shows that every `d` has such a word. In the second theorem, `bon m` is the `k`-bonacci word for `k = m + 3`, so `m = 0` is the Tribonacci word.
+
+The Tribonacci case, and so the conjecture itself, is not new: a proof with the same four lengths has been public since 2026-12-19 in [kolinhuang0427/open-math-results](https://github.com/kolinhuang0427/open-math-results/blob/main/targets/borchert-rampersad-1509.05396-tribonacci-pp/PROOF.md). A Zenodo record of Z. He (10.5281/zenodo.25066848, December 2026), which Zenodo removed on 2026-12-18, is reported to have contained this case too, with a proof by finite automata; we could not read it. We did not find the general theorem, or the case `k ≥ 4`, elsewhere.
+
+Files (no `native_decide`): `Proofs/PpCore.lean`, `Proofs/PpWord.lean`, `Proofs/PpMain.lean`, and `Proofs/Check/PalPair.lean`, which prints the axioms.
+
+**How the proof works.** The map `T a u = psi a u ++ [a]` commutes with reversal, and the palindromic prefixes are `T d₁ (T d₂ (⋯ []))`. If `s` is not a palindrome and no word `s x ⋯ x` is a palindrome pair, then `T a s` has the same property (`Good.T`). For every length there is such a word to start with: a prefix that is cut inside the image of a letter (`good_of_cut`), or a shifted central word (`good_shift`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3379,6 +3400,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Sh{Core,First,Late,Comb,Runs,Last,In,Queue,Dev,Main,Count}.lean` and `Proofs/Check/PopShuffle.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3478,6 +3500,7 @@ lake build Proofs.Check.Dexter
 lake build Proofs.Check.Stirling
 lake build Proofs.Check.Greedy
 lake build Proofs.Check.PopShuffle
+lake build Proofs.Check.PalPair
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
