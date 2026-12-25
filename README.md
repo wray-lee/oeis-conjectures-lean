@@ -2927,6 +2927,26 @@ Files (no `native_decide`): `Proofs/ThreeRow{Defs,Mirror,Sigma,Main,Tableau}.lea
 
 **How the proof works.** Tableaux are read as ballot words in the letters 1, 2, 3 (`ThreeRowTableau`). A two-stack algorithm maps ballot words to ballot words (`ThreeRowMirror`). It is reversible because its segments form a prefix code, and every adjacent pair of the image is created by exactly one adjacent pair of the original word. Followed by reversal, it gives `α`. A second map exchanges `b₁₁` and `b₁₂ − 1` and keeps the third column (`ThreeRowSigma`); this is a word version of Elizalde's `σ₁`. Conjugating it by the first map gives `δ`.
 
+## An involution on double-tandem walks (Bousquet-Mélou, Fusy, Raschel, arXiv:1905.04256, Section 7.2, equation (54))
+
+A double-tandem walk has steps `N, W, SE` and their opposites `S, E, NW`. There is an involution on these walks that exchanges `xstart - xmin` and `yend - ymin` and preserves `ystart - ymin`, `xend - xmin`, the length, and the number of steps in `{N, W, SE}`. It even preserves the class of every step. A second involution exchanges `ystart - ymin` and `xend - xmin` instead.
+
+```lean
+theorem Tandem.double_tandem_involution :
+    ∃ φ : Walk → Walk, Function.Involutive φ ∧ ∀ w,
+      (φ w).map Step.cls = w.map Step.cls ∧
+      0 - xmin (φ w) = yend w - ymin w ∧ yend (φ w) - ymin (φ w) = 0 - xmin w ∧
+      0 - ymin (φ w) = 0 - ymin w ∧ xend (φ w) - xmin (φ w) = xend w - xmin w
+
+theorem Tandem.cnt_formula (t : List Bool) (v : Quad) (n : ℕ)
+    (hn : v.1 + v.2.1 + v.2.2.1 + v.2.2.2 < n) :
+    cnt t v = ∑ p ∈ range n, ∑ q ∈ range n, cnt t (0, 0, q, p) * ind p q v
+```
+
+Files (no `native_decide`): `Proofs/Tandem{Local,Main}.lean` and `Proofs/Check/Tandem.lean`, which prints the axioms. `TandemMain` uses one general lemma on involutions from `Proofs/ThreeRowMain.lean`.
+
+**How the proof works.** Walks start at the origin and are built by adding first steps. The numbers of walks with given values of the four statistics are sums of indicator functions of explicit sets, one for each pair `(p, q)`. A step class sends such an indicator function to a sum of three others (`TandemLocal`), so the property is preserved by induction. The sets are symmetric under both exchanges. Behind this is the decomposition of a tensor product of crystals of type A₂ into components; crystals are not used in the Lean files.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3011,6 +3031,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/LehmerAdj_*.lean` and `Proofs/Check/LehmerAdj.lean`, together with the modules of the previous items that they import, were built one module at a time in dependency order in a clean copy of this repository on 2026-12-24 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorem.
 - `Proofs/LehmerPin_*.lean`, `Proofs/LehmerPert.lean`, `Proofs/LehmerLast.lean`, and `Proofs/Check/LehmerPin.lean`, together with the modules of the previous items that they import (104 modules), were built one module at a time in dependency order in a clean copy of this repository on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ThreeRow*.lean` and `Proofs/Check/ThreeRow.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Tandem*.lean` and `Proofs/Check/Tandem.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3089,6 +3110,7 @@ lake build Proofs.Check.LehmerTop
 lake build Proofs.Check.LehmerAdj
 lake build Proofs.Check.LehmerPin
 lake build Proofs.Check.ThreeRow
+lake build Proofs.Check.Tandem
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
