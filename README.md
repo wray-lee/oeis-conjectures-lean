@@ -3214,6 +3214,37 @@ Files (no `native_decide`): `Proofs/DexTree.lean`, `Proofs/DexTam.lean`, `Proofs
 
 **How the proof works.** Dyck paths and binary trees are both read as finite sequences of smaller objects of the same kind, and `κ` becomes the recursive reversal of sequences. Both numbers are the value at 1 of a polynomial `P w` that is defined by recursion with the operator `x^k ↦ x + ⋯ + x^(k+1)` (`d_eq` for the dexter order, `G_kappa` and `card_modern` for the Tamari lattice).
 
+### Five conjectures of Elizalde, Troyka, and Zhuang (Conjectures 5.2-5.6)
+
+Source: S. Elizalde, J. M. Troyka, and Y. Zhuang, *Statistics on clusters and r-Stirling permutations*, J. Comb. 15 (2024), no. 3, 319-359, arXiv:2209.12436, Conjectures 5.2-5.6.
+
+```lean
+theorem conjecture_5_2 {r k : ℕ} (hr : 2 ≤ r) (hk : 1 ≤ k) :
+    4 * ({l | IsStirling r k l ∧ ascPlat l = 1}.ncard : ℤ) = (3 ^ k - 2 * k - 1) * r
+
+theorem conjecture_5_3 {r : ℕ} (hr : 2 ≤ r) (k : ℕ) :
+    {l | IsStirling r k l ∧ leftAscPlat l = k}.ncard =
+      ∏ j ∈ Finset.range k, ((r - 2) * j + 1)
+
+theorem conjecture_5_4 {k : ℕ} (hk : 1 ≤ k) :
+    {l | IsStirling 3 k l ∧ leftAscPlat l = k - 1}.ncard = k.factorial * k.choose 2
+
+theorem conjecture_5_5 (n : ℕ) :
+    {π : Equiv.Perm (Fin n) | ¬ Occurs (pat 3) π ∧ des π⁻¹ + 2 = n}.ncard + n + 2 =
+      Nat.fib (n + 3)
+
+theorem conjecture_5_6 {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) :
+    ({π : Equiv.Perm (Fin n) | ¬ Occurs (pat m) π ∧ pk π⁻¹ = 0}.ncard : ℤ) =
+      ∑ j ∈ range ((n - 1) / (m - 1) + 1), (-1) ^ j *
+        ((n - (m - 2) * j - 1).choose (n - (m - 1) * j - 1) : ℤ) * 2 ^ (n - (m - 1) * j - 1)
+```
+
+`IsStirling r k l` says that the word `l` is an r-Stirling permutation of order `k`; `ascPlat` and `leftAscPlat` are the numbers of ascent-plateaus and left ascent-plateaus. The paper states Conjectures 5.2-5.4 also for inverse clusters; that this version is equivalent is Theorem 1.1 of the paper and is not formalized. `Occurs (pat m) π` says that `π` contains the consecutive pattern 2134...m, and `des` and `pk` are the numbers of descents and peaks.
+
+Files (no `native_decide`): `Proofs/StirIns.lean` (Conjectures 5.2-5.4), `Proofs/PermWord.lean` (Conjectures 5.5 and 5.6), and `Proofs/Check/Stirling.lean`, which prints the axioms.
+
+**How the proof works.** Inserting the largest letter gives recurrences for the coefficients of the generating polynomials, and the three formulas follow by induction. A permutation whose inverse has no peak, or exactly n - 2 descents, is encoded by a subset of the positions, and avoiding the pattern becomes the condition that no element `i` of the subset is followed by `l - 1` nonelements. These subsets satisfy a linear recurrence (`cnt_succ`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3307,6 +3338,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3401,6 +3433,7 @@ lake build Proofs.Check.TutteFaces
 lake build Proofs.Check.StackB
 lake build Proofs.Check.Snow
 lake build Proofs.Check.Dexter
+lake build Proofs.Check.Stirling
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs

@@ -215,3 +215,5 @@ import Proofs.TutteFaces
 import Proofs.StackBMain
 import Proofs.SnowMain
 import Proofs.DexMain
+import Proofs.StirIns
+import Proofs.PermWord
