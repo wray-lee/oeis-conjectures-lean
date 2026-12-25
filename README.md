@@ -3167,6 +3167,29 @@ Files (no `native_decide`): `Proofs/StackB.lean`, `Proofs/StackBOrder.lean`, `Pr
 
 **How the proof works.** The right-to-left minima `c_i` cut the left half into blocks `B_i c_i`. The left half of the image is a product of chunks, one for each block, in the order of decreasing `|c_i|`, and each chunk is `c_i` followed by the preorder reading of the increasing tree of `B_i`, or the mirror image of this (`sBf_eq_out`). If `n` is odd, some block has odd size. In the last one for which the total size of the blocks from it on is odd, we change the sign of `c_i` if `B_i` is empty, and otherwise swap the children of a node with one child (`T.hop`). This is an involution without fixed points on every fiber.
 
+### Entangled threads of snow leopard permutations (Conjecture 5.8 of Egge and Rubin)
+
+Source: E. S. Egge and K. Rubin, *Snow leopard permutations and their even and odd threads*, Discrete Math. Theor. Comput. Sci. 18 (2016), no. 2, Paper No. 5, arXiv:1508.05310, Conjecture 5.8.
+
+```lean
+def Entangled (a : Option (List ℕ)) (b : List ℕ) : Prop :=
+  ∃ p, IsSnow p ∧ evenThread p = a ∧ oddThread p = b
+
+def IsMotzkinProduct (n : ℕ) : Prop := ∃ s : List ℕ, n = (s.map motzkin).prod
+
+theorem card_odd_threads (a : Option (List ℕ)) (h : ∃ b, Entangled a b) :
+    IsMotzkinProduct {b | Entangled a b}.ncard
+
+theorem card_even_threads (b : List ℕ) (h : ∃ a, Entangled a b) :
+    IsMotzkinProduct {a | Entangled a b}.ncard
+```
+
+The number of odd threads entangled with a given even thread, and the number of even threads entangled with a given odd thread, are products of Motzkin numbers. `IsSnow` is the recursive description of the snow leopard permutations of odd length (Theorem 3.1 of the paper, a result of Caffrey, Egge, Michel, Rubin, and Ver Steegh); its equivalence to the original definition is not formalized. `none` is the antipermutation. `card_o_node` and `card_e_node` give explicit formulas.
+
+Files (no `native_decide`): `Proofs/SnowSeries.lean`, `Proofs/SnowThread.lean`, `Proofs/SnowMain.lean`, and `Proofs/Check/Snow.lean`, which prints the axioms and checks Example 3.7 of the paper.
+
+**How the proof works.** A snow leopard permutation is encoded by a binary tree and is determined by its two threads (`eo_inj`), so the numbers count the trees with a given thread. The skew-indecomposable parts of an odd thread give a product (`card_o_node`). The parts of an even thread form a word with letters "1" and "longer part", and the trees with this word are given by a grammar. The counting functions of this grammar satisfy the recursion for Motzkin paths, where a longer part has the effect of a level step of length two at a fixed place (`Gr.closed`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3258,6 +3281,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3350,6 +3374,7 @@ lake build Proofs.Check.Contacts
 lake build Proofs.Check.ContactAll
 lake build Proofs.Check.TutteFaces
 lake build Proofs.Check.StackB
+lake build Proofs.Check.Snow
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
