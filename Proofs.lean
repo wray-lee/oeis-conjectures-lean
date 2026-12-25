@@ -209,3 +209,4 @@ import Proofs.ParityPairsMain
 import Proofs.BetaTreeMain
 import Proofs.DiskTreeMain
 import Proofs.QDivMain
+import Proofs.ContactMain

@@ -3075,6 +3075,30 @@ Files (no `native_decide`): `Proofs/QDivCore.lean`, `Proofs/QDivMain.lean`, and 
 
 **How the proof works.** Up to a unit, the sum is the value of a `q`-difference operator `Δ Q n` at a function `j ↦ x^j y^C(j,2)`. For a cyclotomic polynomial `π`, the class `Good` of functions whose differences have the expected divisibility by powers of `π` is closed under products (`Good.mul`, from the `q`-Leibniz rule), and it contains the factors that are needed (`good_pow`, `good_choose`, `good_base_one`, `good_base_neg`). This gives the multiplicity of every cyclotomic polynomial (`alt_local`, `pos_local`), and `assemble` combines them. For `r = 0` the divisibility can also be deduced from Theorem 1.1 of A. Schultz and R. Walker, J. Number Theory 133 (2013), 3717-3738.
 
+### Contacts of lattice paths between two boundaries (Conjecture 6.7 of Elizalde and Rubey)
+
+Source: S. Elizalde and M. Rubey, *Symmetries of statistics on lattice paths between two boundaries*, Adv. Math. 287 (2016), 347-388, arXiv:1305.2206v2, Conjecture 6.7.
+
+A path with steps `N` and `E` is given by the set of the positions of its `N` steps. `Region m T B` says that `T` and `B` have `m` steps and the same end and that `T` is strictly above `B` between the two ends. `cnt m T B f g i j` is the number of paths `P` between `T` and `B` with `f P = i` and `g P = j`; `ec m P B` counts the common `E` steps of `P` and `B` (bottom contacts), and `nc m P T` counts the common `N` steps of `P` and `T` (left contacts).
+
+```lean
+def SumOnly (m : ℕ) (T B : Finset ℕ) : Prop :=
+  ∀ i j i' j', i + j = i' + j' →
+    cnt m T B (fun P => ec m P B) (fun P => nc m P T) i j =
+      cnt m T B (fun P => ec m P B) (fun P => nc m P T) i' j'
+
+theorem sumOnly_iff {m : ℕ} (hR : Region m T B) : SumOnly m T B ↔
+    ∃ n, m = 2 * n ∧ (T = range n ∧ B = odds n ∨ T = evens n ∧ B = low n)
+```
+
+Here `range n` is `N^n E^n`, `odds n` is `(EN)^n`, `evens n` is `(NE)^n`, and `low n` is `E^n N^n`. The files also contain proofs of two theorems from the same paper: `cnt_top_bot` (Theorem 2.1) and `cnt_top_right` (Theorem 2.2), both only for boundaries that meet only at the ends.
+
+The conjecture can also be deduced from published theorems on matroids: the generating function is the Tutte polynomial of a lattice path matroid (J. Bonin, A. de Mier and M. Noy, 2003), generalized Catalan matroids are determined by their Tutte polynomials (A. de Mier, thesis, 2003, Theorem 8.12), and the two boundaries are determined by the matroid up to a rotation (J. Bonin and A. de Mier, 2006). The Lean proof does not use these results. Conjecture 6.6 of the same paper is not treated.
+
+Files (no `native_decide`): `Proofs/ContactCore.lean`, `Proofs/ContactSym.lean`, `Proofs/ContactGeo.lean`, `Proofs/ContactMain.lean`, and `Proofs/Check/Contacts.lean`, which prints the axioms.
+
+**How the proof works.** `contact_formula` writes the generating function as a sum over all sets of steps, with the corank and the nullity as exponents. If the number of paths depends only on `i + j`, then the number of sets with given corank and nullity also depends only on the sum (`SumOnly.shift`). So there is exactly one set of rank `k` with `2k` elements for every `k`, and there are few sets of rank `k` with `2k - 1` elements (`SumOnly.extremal`). These sets form a chain, and this forces one boundary to be a staircase (`Extremal.staircase`). The number of paths is then known, and it determines the other boundary (`SumOnly.eq_low`). The converse (`sumOnly_low`) is an induction along the recursion for weighted paths.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3165,6 +3189,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Contact*.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3250,6 +3275,7 @@ lake build Proofs.Check.ParityPairs
 lake build Proofs.Check.BetaTree
 lake build Proofs.Check.DiskTree
 lake build Proofs.Check.QDiv
+lake build Proofs.Check.Contacts
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
