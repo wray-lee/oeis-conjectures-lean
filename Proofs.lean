@@ -207,3 +207,4 @@ import Proofs.HesitatingWalk
 import Proofs.HesitatingMarked
 import Proofs.ParityPairsMain
 import Proofs.BetaTreeMain
+import Proofs.DiskTreeMain

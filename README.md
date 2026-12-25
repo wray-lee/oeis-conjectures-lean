@@ -3024,6 +3024,30 @@ Files (no `native_decide`): `Proofs/BetaTree.lean`, `Proofs/BetaTreeMain.lean`, 
 
 **How the proof works.** Deleting the last subtree at the root gives equations for the generating functions (`F_eq`, `G_eq`, `H_eq`). The generating function of `(rmod, sub)` satisfies the equation of `(root, rzero)` (`G_eq'`), and this equation has only one solution (`F_eq_G`). The proof uses that `root` and `rmod` are equidistributed, which was proved by Claesson, Kitaev and de Mier; `root_rmod` is a separate proof with the kernel method. No explicit bijection is given.
 
+### Symmetric statistics on di-sk trees (Conjecture 4.3 of Fu, Lin and Wang)
+
+Source: S. Fu, Z. Lin, Y. Wang, *A combinatorial bijection on di-sk trees*, arXiv:2011.11302v2, Electron. J. Combin. 28(4) (2021), P4.48. A di-sk tree is a binary tree whose nodes are labelled `⊕` or `⊖` such that no node has the same label as its right child. For a traversal of the tree one counts the `⊕`-nodes that are visited before the first `⊖`-node. This gives `iop` (left, root, right), `riop` (right, root, left), `pop` (left, right, root), and `rpop` (right, left, root). The number of `⊖`-nodes is `omi`.
+
+Conjecture 4.3 consists of the following three symmetries. They are proved here for all `n`.
+
+```lean
+theorem omi_riop_rpop (n k a b : ℕ) :
+    Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.omi = k ∧ T.riop = a ∧ T.rpop = b} =
+      Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.omi = k ∧ T.rpop = a ∧ T.riop = b}
+
+theorem omi_iop_rpop (n k a b : ℕ) :
+    Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.omi = k ∧ T.iop = a ∧ T.rpop = b} =
+      Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.omi = k ∧ T.rpop = a ∧ T.iop = b}
+
+theorem riop_pop (n a b : ℕ) :
+    Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.riop = a ∧ T.pop = b} =
+      Nat.card {T : Tree // T.IsDisk ∧ T.size = n ∧ T.pop = a ∧ T.riop = b}
+```
+
+Files (no `native_decide`): `Proofs/DiskTree.lean`, `Proofs/DiskTreeMain.lean`, and `Proofs/Check/DiskTree.lean`, which prints the axioms.
+
+**How the proof works.** Removing the root gives linear equations for the generating functions (`F_true`, `F_false`, `G_true`, `G_false`, `H_true`, `H_false`). Each of the four statistics alone has the same generating function `E` (`E_iop`, `E_rpop`, `E_pop`). Solving the equations gives formulas that are symmetric in the two variables (`riop_rpop_formula`, `iop_rpop_formula`, `riop_pop_formula`). No explicit bijection is given.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3112,6 +3136,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Hesitating*.lean`, `Proofs/Check/Hesitating.lean`, and `Proofs/Check/HesitatingMarked.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ParityPairs*.lean` and `Proofs/Check/ParityPairs.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3195,6 +3220,7 @@ lake build Proofs.Check.Hesitating
 lake build Proofs.Check.HesitatingMarked
 lake build Proofs.Check.ParityPairs
 lake build Proofs.Check.BetaTree
+lake build Proofs.Check.DiskTree
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
