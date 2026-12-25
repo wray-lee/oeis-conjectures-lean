@@ -212,3 +212,4 @@ import Proofs.QDivMain
 import Proofs.ContactMain
 import Proofs.ContactAll
 import Proofs.TutteFaces
+import Proofs.StackBMain

@@ -3145,6 +3145,28 @@ Files (no `native_decide`): `Proofs/PolyFace.lean`, `Proofs/TutteWord.lean`, `Pr
 
 **How the proof works.** A nonempty face of a polyhedron is given by the set of the inequalities that are active at some point, and its dimension is the dimension of the common kernel of their linear parts (`PolyFace.ncard_faces`). In the coordinates `u_i = x_i - (1 - q)` the inequalities of the Tutte polytope are `u_i ≤ a u_(i-1) + c u_j` for `j < i`, and `u_n ≥ 0`. So the active inequalities at the step `i` only depend on the places where the running minimum is attained. This gives a bijection between the faces and the words accepted by an automaton with two states (`act_iff`, `code_inj`), and the dimension is the number of free steps (`finrank_code`). The words are counted with the binomial theorem in `Proofs/TutteWord.lean`.
 
+### Fibers of the type-B stack-sorting map (Conjectures 9.1 and 9.2 of Defant)
+
+Source: C. Defant, *Stack-sorting for Coxeter groups*, Comb. Theory 2 (2022), no. 1, Paper No. 18, arXiv:2104.03215, Conjectures 9.1 and 9.2.
+
+```lean
+def IsB (n : ℕ) (w : Equiv.Perm (Fin (2 * n))) : Prop := ∀ i, w (rev n i) = rev n (w i)
+
+abbrev Fiber (n : ℕ) (v : Fin n → ℤ) := { w : Equiv.Perm (Fin (2 * n)) // IsB n w ∧ sB n w = v }
+
+theorem even_card_fiber (n : ℕ) (hn : Odd n) (v : Fin n → ℤ) :
+    Even (Fintype.card (Fiber n v))
+
+theorem card_fiber_ne_one (n : ℕ) (hn : Odd n) (v : Fin n → ℤ) :
+    Fintype.card (Fiber n v) ≠ 1
+```
+
+For odd `n`, every element of the hyperoctahedral group `B_n` has an even number of preimages under the type-B stack-sorting map. `sB n w` is the left half of the image of `w`, written with the values `-n, ..., -1, 1, ..., n`. The map is defined by the postorder reading of the decreasing permutree (Equation (4) of the paper); the equality with the definition by lattice congruences is not formalized.
+
+Files (no `native_decide`): `Proofs/StackB.lean`, `Proofs/StackBOrder.lean`, `Proofs/StackBTree.lean`, `Proofs/StackBBlocks.lean`, `Proofs/StackBMain.lean`, and `Proofs/Check/StackB.lean`, which prints the axioms and checks two steps of an orbit from the paper.
+
+**How the proof works.** The right-to-left minima `c_i` cut the left half into blocks `B_i c_i`. The left half of the image is a product of chunks, one for each block, in the order of decreasing `|c_i|`, and each chunk is `c_i` followed by the preorder reading of the increasing tree of `B_i`, or the mirror image of this (`sBf_eq_out`). If `n` is odd, some block has odd size. In the last one for which the total size of the blocks from it on is odd, we change the sign of `c_i` if `B_i` is empty, and otherwise swap the children of a node with one child (`T.hop`). This is an involution without fixed points on every fiber.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3235,6 +3257,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/BetaTree*.lean` and `Proofs/Check/BetaTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/DiskTree*.lean` and `Proofs/Check/DiskTree.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/QDiv*.lean` and `Proofs/Check/QDiv.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/StackB{,Order,Tree,Blocks,Main}.lean` and `Proofs/Check/StackB.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/PolyFace.lean`, `Proofs/Tutte{Word,Path,Faces}.lean`, and `Proofs/Check/TutteFaces.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{End,Neck,Six,Touch,All}.lean` and `Proofs/Check/ContactAll.lean` were built one module at a time in dependency order on 2026-12-25 under a 5 GB memory cap in a working copy with the same toolchain, the same Mathlib commit, and the same files `Proofs/Contact{Core,Sym,Geo,Main}.lean`. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Contact{Core,Sym,Geo,Main}.lean` and `Proofs/Check/Contacts.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3326,6 +3349,7 @@ lake build Proofs.Check.QDiv
 lake build Proofs.Check.Contacts
 lake build Proofs.Check.ContactAll
 lake build Proofs.Check.TutteFaces
+lake build Proofs.Check.StackB
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
