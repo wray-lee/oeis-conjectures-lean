@@ -2964,6 +2964,23 @@ Files (no `native_decide`): `Proofs/Hesitating{Coeff,Walk}.lean` and `Proofs/Che
 
 **How the proof works.** The reflection principle writes the numbers of walks as signed sums of coefficients of powers of `(1 + x + y)(1 + 1/x + 1/y) - 1` (`cnt_octant`, `cnt_quadrant`). The sums over the axis and over the thick diagonal telescope. The two results differ by one linear combination of coefficients, and it vanishes because a derivation that kills the Laurent polynomial also kills its powers (`relation`). The proof compares cardinalities and does not give an explicit bijection.
 
+## Hesitating walks with marked steps ending on the diagonal (Burrill, Courtiel, Fusy, Melczer, Mishna, arXiv:1506.03544, Conjecture 25)
+
+For all `n`, `i`, `j` the hesitating walks with `n` pairs in the octant from the origin to `(i, 0)` with `j` marked steps ending on the diagonal are equinumerous with those from the origin to `(j, 0)` with `i` marked steps. Both numbers are equal to the number of hesitating walks with `n` pairs in the octant, without marks, that end at one of the points `(i + j - b, b)` with `0 ≤ b ≤ min i j`.
+
+```lean
+theorem Hesitating.conjecture_25 (n i j : ℕ) :
+    Nat.card (Marked n j (i, 0)) = Nat.card (Marked n i (j, 0))
+
+theorem Hesitating.card_marked_formula (n i j : ℕ) :
+    Nat.card (Marked n j (i, 0)) = Nat.card {w : List Pair // w.length = n ∧ Stays Octant w ∧
+      ∃ b : ℕ, b ≤ min i j ∧ pos w = ((i : ℤ) + j - b, (b : ℤ))}
+```
+
+Files (no `native_decide`): `Proofs/HesitatingMarked.lean`, which uses `Proofs/Hesitating{Coeff,Walk}.lean` from the previous item, and `Proofs/Check/HesitatingMarked.lean`, which prints the axioms.
+
+**How the proof works.** Marks on the steps ending on the diagonal change the boundary condition of the reflection principle on this line. The solution is a sum of shifted copies of the unmarked reflection sum (`K_eq`). For end points on the axis most of the terms cancel in pairs (`H_bottom`, `G_tail`), and the remaining sum is symmetric in `i` and `j`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3049,7 +3066,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/LehmerPin_*.lean`, `Proofs/LehmerPert.lean`, `Proofs/LehmerLast.lean`, and `Proofs/Check/LehmerPin.lean`, together with the modules of the previous items that they import (104 modules), were built one module at a time in dependency order in a clean copy of this repository on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ThreeRow*.lean` and `Proofs/Check/ThreeRow.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Tandem*.lean` and `Proofs/Check/Tandem.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
-- `Proofs/Hesitating*.lean` and `Proofs/Check/Hesitating.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
+- `Proofs/Hesitating*.lean`, `Proofs/Check/Hesitating.lean`, and `Proofs/Check/HesitatingMarked.lean` were built one module at a time in dependency order in a clean copy on 2026-12-25 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/ToricPath_*.lean`, `Proofs/ToricPath.lean`, `Proofs/Check/ToricPath.lean`, `Proofs/Check/ToricPathPairs.lean`, and `Proofs/Check/ToricPathPatterns.lean` were built one module at a time in dependency order in this repository on 2026-12-23 under a 5 GB memory cap, with the Mathlib packages reused from a local build. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all eleven restated theorems.
 - Each chunk file needed up to about 4-5 GB of memory for lake and lean together.
 
@@ -3130,6 +3147,7 @@ lake build Proofs.Check.LehmerPin
 lake build Proofs.Check.ThreeRow
 lake build Proofs.Check.Tandem
 lake build Proofs.Check.Hesitating
+lake build Proofs.Check.HesitatingMarked
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
