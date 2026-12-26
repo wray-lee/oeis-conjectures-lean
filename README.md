@@ -3565,6 +3565,32 @@ We found no earlier proof and no earlier formalization (search on 2026-12-27).
 
 Files (no `native_decide`): `Proofs/LdCore.lean`, `Proofs/LdGold.lean`, and `Proofs/Check/LiuDing.lean`, which prints the axioms.
 
+### Stack-sorting for set partitions: two conjectures of Ganesh, Xia and Ying
+
+Source: S. Ganesh, L. Xia and B. Ying, *More results on stack-sorting for set partitions*, arXiv:2408.05377v1, Section 6.
+
+Conjecture 6.1 says that the maximum number of preimages of a set partition of length `n` under the consecutive `aba`-avoiding stack-sorting map is given by the coefficients of `2x / (1 - 2x + √(1 - 4x³))`. Conjecture 6.2 says that, at length `n(n+1)/2`, the set partition `a_1 a_2² ⋯ a_nⁿ` has the most preimages under the classical `aba`-avoiding map. Both are **false**. The coefficient of `x^(n+1)` is an upper bound for the maximum in Conjecture 6.1 for every `n ≥ 1`, and it is attained if and only if `n ≤ 11`. In Conjecture 6.2, for every `n ≥ 5` the word `1 2² 3² 4³ 5³ 6⁴ 7⁶ 8⁷ ⋯` has more preimages than `1 2² 3³ ⋯ nⁿ`; the values at length 15 are 13838 and 13068.
+
+```lean
+theorem Sock.consAba_main {S F : PowerSeries ℚ} (h0 : PowerSeries.constantCoeff S = 1)
+    (h2 : S ^ 2 = 1 - 4 * PowerSeries.X ^ 3)
+    (hF : (1 - 2 * PowerSeries.X + S) * F = 2 * PowerSeries.X) {n : ℕ} (hn : 1 ≤ n) :
+    (maxPreimages (stdMap phiConsAba) n : ℚ) ≤ PowerSeries.coeff (n + 1) F ∧
+      ((maxPreimages (stdMap phiConsAba) n : ℚ) = PowerSeries.coeff (n + 1) F ↔ n ≤ 11)
+
+theorem Sock.not_consAba_conjecture : ¬ MaxPreimagesConsAbaGFConjecture
+
+theorem SockA.staircase_lt_max {n : ℕ} (hn : 5 ≤ n) :
+    (preimageFinset (stdMap phiAba) (staircaseSeq n)).card <
+      maxPreimages (stdMap phiAba) (n * (n + 1) / 2)
+
+theorem SockA.not_staircase_conjecture : ¬ MaxPreimagesAbaStaircaseConjecture
+```
+
+The definitions and the statements `MaxPreimagesConsAbaGFConjecture` and `MaxPreimagesAbaStaircaseConjecture` come from [formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) (Google DeepMind, Apache-2.0), where they are listed as open. The first lemmas of `Proofs/SkAba.lean` are adapted from private lemmas of that repository. The directory `stack-sorting-socks` is a separate Lake project with this dependency. We found no earlier solution (search on 2026-12-27).
+
+Files (no `native_decide`): `stack-sorting-socks/Proofs/SkNum.lean`, `SkGF.lean`, `SkCons.lean`, `SkAba.lean`, `SkMain.lean`, and `Check/SkCheck.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3669,6 +3695,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `stack-sorting-socks/Proofs/Sk{Num,GF,Cons,Aba,Main}.lean` and `Check/SkCheck.lean` were built on 2026-12-27 (`cd stack-sorting-socks`, then `lake build` for each module in this order; peak memory 2.1 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `kemeklis-fertility/Proofs/Km{Defs,Machine,Bridge,Shape,Base,ListTen,ListNine,Gap,Main}.lean` and `Check/KmMain.lean` were built one module at a time in dependency order on 2026-12-27 (`cd kemeklis-fertility`, then `lake build Proofs.KmDefs`, ..., `Proofs.Check.KmMain`; peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Km.interval_iff`, `Km.isGreatest_missing`, `Km.fertility_le_or_eq`, and `Km.not_kemeklisFertilityConjecture`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
