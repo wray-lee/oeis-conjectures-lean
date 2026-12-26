@@ -3462,13 +3462,13 @@ theorem GammaULC.fr_antidiag (hd : ∀ j, 0 < d j) (hm : ∀ j, d (j + 1) ≤ d 
     fr d (m + 2) k * fr d m (k + 2) ≤ fr d (m + 1) (k + 1) ^ 2
 ```
 
-Both together give a proof without computer calculations of Conjecture 7.1 of Defant, Engen, and Miller. **This conjecture was first proved by Cinna Davis on 2026-11-25** ([solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/defant-engen-miller-lassalle)), with interval arithmetic, and a formal proof of the full statement about permutations is in [open-math-agents](https://github.com/lefttosolve2/open-math-agents). `row N` is the part of degree `2N` of `K(z) K(w) / K(z+w)` at `w = 1`, where `K(z) = J_1(2z)/z`. That `a! (2N-a)!` times its coefficient of `x^a` is the number of uniquely sorted permutations of length `2N+1` with first entry `a+1` is cited and not formalized here.
+Both together give a proof without numerical estimates of Conjecture 7.1 of Defant, Engen, and Miller. **This conjecture was first proved by Cinna Davis on 2026-11-25** ([solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/defant-engen-miller-lassalle)), with interval arithmetic, and a formal proof of the full statement about permutations is in [open-math-agents](https://github.com/lefttosolve2/open-math-agents). `row N` is the part of degree `2N` of `K(z) K(w) / K(z+w)` at `w = 1`, where `K(z) = J_1(2z)/z`. That `a! (2N-a)!` times its coefficient of `x^a` is the number of uniquely sorted permutations of length `2N+1` with first entry `a+1` is cited and not formalized here.
 
 ```lean
 theorem GammaULC.row_ulc (N : ℕ) : IsULC (2 * N) fun a => (row N).coeff a
 ```
 
-We found no earlier proof of the first two results (search on 2026-12-26). `scripts/gamma/point.py`, `order.py`, and `product.py` are numerical checks.
+We found no earlier proof of the first two results (search on 2026-12-26). `scripts/gamma/point.py`, `order.py`, `product.py`, and `sorted.py` are numerical checks.
 
 Files (no `native_decide`): `Proofs/GuGamma.lean`, `Proofs/GuWeight.lean`, `Proofs/GuPoint.lean`, `Proofs/GuMain.lean`, `Proofs/GuFrac.lean`, `Proofs/GuBessel.lean`, and `Proofs/Check/GammaULC.lean`, which prints the axioms.
 
