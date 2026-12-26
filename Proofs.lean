@@ -229,3 +229,4 @@ import Proofs.RhFin
 import Proofs.WoDepth
 import Proofs.GuBessel
 import Proofs.KoShen
+import Proofs.LdGold
