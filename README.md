@@ -3363,6 +3363,26 @@ Files (no `native_decide`): `Proofs/BdBase.lean`, `Proofs/BdMove.lean`, `Proofs/
 
 **How the proof works.** Lower bounds: a transposition changes `dis w` by at most twice its cost and every `|w i - i|` by at most its cost (`Cost.low`); the second bound gives the equality case. Upper bound: induction on `dis w`. A pair of different classes that moves in the right direction (`fstep`), two sign changes (`sgn`), or a translation of one class (`tstep`) reduces `w`. If none of these is possible, then at most two places leave the window (`innerA`), the evenness conditions leave two shapes, and explicit products of two or three transpositions lead to an element that permutes the window (`coreA`, `coreB`, `inner`).
 
+### A formula for the cost of elements of affine type D (Question 4.4 of Lewis and Tenner)
+
+Source: the same paper, Question 4.4: is there a formula for the cost of `w` in affine type D? The definitions `InD`, `IsTrD`, and `cost` are those of the previous section. For `0 ≤ j ≤ n`, the cut `j` is the place between `j` and `j + 1`, and its images under `z ↦ -z` and `z ↦ z + (2n + 2)` are cuts, too. `cr n j x y` is the number of images of the cut `j` between `x` and `y`, and `crs n w j` is the sum of `cr n j i (w i)` over `1 ≤ i ≤ n`. `Keeps n w j` says that `w` maps `[-j, j]` to itself or `[j + 1, 2n + 1 - j]` to itself. Then
+
+```lean
+noncomputable def Bargain.costD (n : ℕ) (w : Equiv.Perm ℤ) : ℕ :=
+  ∑ j ∈ range (n + 1), max (crs n w j / 2 + if Keeps n w j ∧ Odd (crs n w j / 2) then 1 else 0)
+    ((Icc (1 : ℤ) n).sup fun i => cr n j i (w i))
+
+theorem Bargain.affine_D_formula {n : ℕ} {w : Equiv.Perm ℤ} (hn : 2 ≤ n) (hw : InD n w) :
+    IsLeast {c : ℚ | ∃ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsTrD n t) ∧ l.prod = w ∧ cost n l = c}
+      (costD n w)
+```
+
+We found no earlier formula (search on 2026-12-26).
+
+Files (no `native_decide`): `Proofs/AdBase.lean`, `Proofs/AdCut.lean`, `Proofs/AdStep.lean`, `Proofs/AdPair.lean`, `Proofs/AdMain.lean`, `Proofs/AdFormula.lean`, and `Proofs/Check/BargainF.lean`, which prints the axioms. They use the files of the two previous sections.
+
+**How the proof works.** `rg n q z` numbers the regions between the images of a cut, and the sum of `rg n q z` over all cuts is `z` (`sum_rg`). Lower bound: a transposition of `x` and `y` changes the contribution of each cut by at most the number of its images between `x` and `y` (`low_cut`). Upper bound: for every `w ≠ 1` there is a transposition that reaches this bound for all cuts at the same time (`exists_step`). If no class makes more than half of the crossings of a cut, it exchanges a pair `x < y` with `w y ≤ x` and `y ≤ w x` for which `w x - w y` is largest (`pairN`). Otherwise the class with more than half of the crossings makes a step to the next place of another class, or it is exchanged with the class that goes farthest over its place (`pairS`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3460,6 +3480,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Dd{Seq,Sign,Count,Main,Ratio}.lean` and `Proofs/Check/DoubleDescent.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `DoubleDescent.down_up_down_up`, `DoubleDescent.quotient_pattern`, `DoubleDescent.quotient_exception`, `DoubleDescent.dd_eq`, `DoubleDescent.fr_eq`, and `DoubleDescent.sign`.
 - `Proofs/Bh{Base,Low,Step,Up,Main}.lean` and `Proofs/Check/Bargain.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_B_cost`, `Bargain.bl_diff_le`, `Bargain.lower`, and `Bargain.upper`.
 - `Proofs/Bd{Base,Move,Term,Main}.lean` and `Proofs/Check/BargainD.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_cost`, `Bargain.dis_special`, `Bargain.main`, and `Bargain.ncard_mid`.
+- `Proofs/Ad{Base,Cut,Step,Pair,Main,Formula}.lean` and `Proofs/Check/BargainF.lean` were built in the same way on 2026-12-26 (peak memory 2.0 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_formula`, `Bargain.exists_step`, `Bargain.low_cut`, `Bargain.dc_eq`, and `Bargain.keeps_iff`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3564,6 +3585,7 @@ lake build Proofs.Check.PalPair
 lake build Proofs.Check.DoubleDescent
 lake build Proofs.Check.Bargain
 lake build Proofs.Check.BargainD
+lake build Proofs.Check.BargainF
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
