@@ -3540,6 +3540,31 @@ The definitions (`Equiv.Perm.consecutiveFertility`, `PatternPerm.KemeklisFertili
 
 Files (no `native_decide`): `kemeklis-fertility/Proofs/KmDefs.lean`, `KmMachine.lean`, `KmBridge.lean`, `KmShape.lean`, `KmBase.lean`, `KmListTen.lean`, `KmListNine.lean`, `KmGap.lean`, `KmMain.lean`, and `Check/KmMain.lean`, which prints the axioms.
 
+### Affine orbits of quadratic functions and 3-designs (Conjecture 1 of Liu and Ding)
+
+Source: H. Liu and C. Ding, *Infinite families of 2-designs from GA_1(q) actions*, arXiv:1707.02003, Conjecture 1.
+
+Let `q = 2^m` with `m ≥ 3`. Liu and Ding conjectured that the images of `{u ∈ GF(q) : Tr(u^3 - u) = 1}` under the maps `x ↦ a x + b` (`a ≠ 0`) form a 3-design if `4 ∤ m`. This is **true**, and the condition is also necessary. More generally, for `q ≥ 16` we decide when the affine orbit of the support of a quadratic function `f` on `GF(q)` is a 3-design: this holds if and only if `f` does not vanish on the radical of its polar form `β`, or the radical has exactly two elements and `∑_{a ≠ 0} (-1)^β(a, l a) = -1` for all `l ≠ 0, 1`. For the Gold functions `Tr(u^(2^h + 1) + c u)` with `gcd(h, m) = 1` and `m ≥ 4`, the orbit is a 3-design if and only if `m` is odd or `Tr(c r) = 1` for some `r ∈ GF(4)`.
+
+```lean
+theorem LiuDing.liu_ding_iff {m : ℕ} (hq : Fintype.card F = 2 ^ m) (h3 : 3 ≤ m) :
+    IsThreeDesign (affineOrbit (liuDingBlock F)) ↔ ¬ 4 ∣ m
+
+theorem LiuDing.gold_isThreeDesign_iff {m h : ℕ} (hq : Fintype.card F = 2 ^ m) (h4 : 4 ≤ m)
+    (hm : Nat.Coprime h m) (c : F) :
+    IsThreeDesign (affineOrbit ({u | Algebra.trace (ZMod 2) F (u ^ (2 ^ h + 1) + c * u) = 1} :
+      Finset F)) ↔ Odd m ∨ ∃ r : F, r ^ 4 = r ∧ Algebra.trace (ZMod 2) F (c * r) = 1
+
+theorem LiuDing.isThreeDesign_iff [CharP F 2] (hq : 16 ≤ Fintype.card F) (hf : IsQuad f) :
+    IsThreeDesign (affineOrbit (supp f)) ↔
+      (∃ r ∈ radical f, f r = 1) ∨
+        (#(radical f) = 2 ∧ ∀ l, l ≠ 0 → l ≠ 1 → twist f l = -1)
+```
+
+We found no earlier proof and no earlier formalization (search on 2026-12-27).
+
+Files (no `native_decide`): `Proofs/LdCore.lean`, `Proofs/LdGold.lean`, and `Proofs/Check/LiuDing.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3643,6 +3668,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Gu{Gamma,Weight,Point,Main,Frac,Bessel}.lean` and `Proofs/Check/GammaULC.lean` were built in the same way on 2026-12-26 (peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GammaULC.gamma_ulc`, `GammaULC.order_sharp`, `GammaULC.fr_antidiag`, and `GammaULC.row_ulc`.
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
+- `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
 - `kemeklis-fertility/Proofs/Km{Defs,Machine,Bridge,Shape,Base,ListTen,ListNine,Gap,Main}.lean` and `Check/KmMain.lean` were built one module at a time in dependency order on 2026-12-27 (`cd kemeklis-fertility`, then `lake build Proofs.KmDefs`, ..., `Proofs.Check.KmMain`; peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Km.interval_iff`, `Km.isGreatest_missing`, `Km.fertility_le_or_eq`, and `Km.not_kemeklisFertilityConjecture`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
