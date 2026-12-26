@@ -1,0 +1,19 @@
+name = "kolgroup"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-2605-14234"
+git = "https://github.com/google-deepmind/formal-papers-2026.git"
+rev = "f9d1bd914e884d4f49573abc7aa3f2ba82fec413"
+subDir = "arxiv/2605.14234"
+
+[[lean_lib]]
+name = "Proofs"
