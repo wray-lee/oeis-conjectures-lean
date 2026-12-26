@@ -3472,6 +3472,25 @@ We found no earlier proof of the first two results (search on 2026-12-26). `scri
 
 Files (no `native_decide`): `Proofs/GuGamma.lean`, `Proofs/GuWeight.lean`, `Proofs/GuPoint.lean`, `Proofs/GuMain.lean`, `Proofs/GuFrac.lean`, `Proofs/GuBessel.lean`, and `Proofs/Check/GammaULC.lean`, which prints the axioms.
 
+### Two conjectures of Shen on orbits related to the Kolakoski sequence
+
+Source: B. Shen, *The Kolakoski sequence and related conjectures about orbits*, Exp. Math. 29 (2020), no. 1, 54-65, arXiv:1702.08156, Conjectures 3.4 and 3.7. Both are true.
+
+For positive letters, `C v s t` is the sequence `C_{m,n}(s, t)` of Definition 2.2 (`m = v true`, `n = v false`): its `k`-th term is the letter different from the last term of the expansion of `s` by the first `k` terms of `t`. For arbitrary integer letters, `act V k c` is the map `t ↦ C_{m,n}(c, t)` of Definition 3.6 on sequences of length at most `k`, and `vpow i` is `(n, -1)^i`.
+
+```lean
+theorem Kolakoski.shen_conjecture_3_4 (n : ℕ) (hn : Even n) (h0 : 0 < n) (j : ℕ) (hj : 0 < j) :
+    minimalPeriod (C (fun b => if b then 1 else n) [1]) (List.replicate (2 * j - 1) true) = 2 ^ j
+
+theorem Kolakoski.shen_conjecture_3_7 (n : ℤ) (hn : Even n) (j : ℕ) (hj : 0 < j) :
+    minimalPeriod (act (W n) (2 * j - 1) (-1)) (true :: vpow (j - 1)) = 2 ^ j ∧
+    minimalPeriod (act (W n) (2 * j - 1) (-1)) (vpow (j - 1) ++ [false]) = 2 ^ j
+```
+
+`period_ev` is more general: the first argument can be `m` followed by any palindrome of even length. N. MacAulay (arXiv:2605.14234, Theorem 3) proved before that an orbit of this length exists, but not that it contains the sequence of the conjecture. We found no earlier proof of the conjectures (search on 2026-12-26). `scripts/kolakoski/orbit.py` is a numerical check.
+
+Files (no `native_decide`): `Proofs/KoOrbit.lean`, `Proofs/KoShen.lean`, and `Proofs/Check/KoShen.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3573,6 +3592,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Rh{Low,Short,Long,Main,Fin}.lean` and `Proofs/Check/HeightF.lean` were built in the same way on 2026-12-26 (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.height_formula`, `Bargain.weighted_height`, `Bargain.finite_height`, `Bargain.finite_C`, `Bargain.stepL`, and `Bargain.stepS`.
 - `Proofs/Wo{Base,Pos,Del,Main,Depth}.lean` and `Proofs/Check/ShortBraid.lean` were built in the same way on 2026-12-26 (peak memory 1.8 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GoodWord.height_eq_length_iff`, `GoodWord.good_count`, `GoodWord.depth_not_reduced`, and `GoodWord.w7_avoid`.
 - `Proofs/Gu{Gamma,Weight,Point,Main,Frac,Bessel}.lean` and `Proofs/Check/GammaULC.lean` were built in the same way on 2026-12-26 (peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GammaULC.gamma_ulc`, `GammaULC.order_sharp`, `GammaULC.fr_antidiag`, and `GammaULC.row_ulc`.
+- `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3681,6 +3701,7 @@ lake build Proofs.Check.BargainF
 lake build Proofs.Check.HeightF
 lake build Proofs.Check.ShortBraid
 lake build Proofs.Check.GammaULC
+lake build Proofs.Check.KoShen
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
