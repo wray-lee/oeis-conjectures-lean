@@ -3444,7 +3444,7 @@ Files (no `native_decide`): `Proofs/WoBase.lean`, `Proofs/WoPos.lean` (every roo
 
 ### Ultra log-concave gamma polynomials (a sharper form of a theorem of Brändén, Ferroni, and Jochemko)
 
-Sources: P. Brändén, L. Ferroni, and K. Jochemko, *Preservation of inequalities under Hadamard products*, Trans. Amer. Math. Soc. (2026), arXiv:2408.12386, Theorem 3.3; C. Defant, M. Engen, and J. A. Miller, *Stack-sorting, set partitions, and Lassalle's sequence*, J. Combin. Theory Ser. A 175 (2020), 105275, arXiv:1809.01340, Conjecture 7.1.
+Sources: P. Brändén, L. Ferroni, and K. Jochemko, *Preservation of inequalities under Hadamard products*, Trans. Amer. Math. Soc. (2026), arXiv:2408.12386v2, Theorem 3.4; C. Defant, M. Engen, and J. A. Miller, *Stack-sorting, set partitions, and Lassalle's sequence*, J. Combin. Theory Ser. A 175 (2020), 105275, arXiv:1809.01340, Conjecture 7.1.
 
 Write `h(x) = ∑ γ_k x^k (1+x)^(n-2k)`. Brändén, Ferroni, and Jochemko show that `h` is ultra log-concave of order `n` if `γ` is ultra log-concave of order `⌊n/2⌋`. The weaker hypothesis of order `n` suffices, and order `n + 1` does not: `γ = (1, 50, 1000)` is a counterexample for `n = 4`.
 
