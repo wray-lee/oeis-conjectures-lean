@@ -1,10 +1,14 @@
-import Proofs.DdMain
+import Proofs.DdRatio
 
-/-! Axiom audit for the Down-Up-Down-Up conjecture on double descents. -/
+/-! Axiom audit for the two conjectures of Zhu on double descents. -/
 
 #check @DoubleDescent.down_up_down_up
+#check @DoubleDescent.quotient_pattern
+#check @DoubleDescent.quotient_exception
 #check @DoubleDescent.dd_eq
 #print axioms DoubleDescent.down_up_down_up
+#print axioms DoubleDescent.quotient_pattern
+#print axioms DoubleDescent.quotient_exception
 #print axioms DoubleDescent.dd_eq
 #print axioms DoubleDescent.fr_eq
 #print axioms DoubleDescent.sign

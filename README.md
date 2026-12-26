@@ -3306,20 +3306,28 @@ Files (no `native_decide`): `Proofs/PpCore.lean`, `Proofs/PpWord.lean`, `Proofs/
 
 **How the proof works.** The map `T a u = psi a u ++ [a]` commutes with reversal, and the palindromic prefixes are `T d₁ (T d₂ (⋯ []))`. If `s` is not a palindrome and no word `s x ⋯ x` is a palindrome pair, then `T a s` has the same property (`Good.T`). For every length there is such a word to start with: a prefix that is cut inside the image of a letter (`good_of_cut`), or a shifted central word (`good_shift`).
 
-### The Down-Up-Down-Up conjecture on double descents (Conjecture 6.2 of Zhu)
+### Two conjectures on double descents (Conjectures 6.2 and 6.3 of Zhu)
 
-Source: C. Zhu, *Enumerating permutations and rim hooks characterized by double descent sets*, arXiv:1910.12818, Conjecture 6.2. Let `dd i n` be the number of permutations `w` of `n` letters such that `i` is the only place with `w (i - 1) > w i > w (i + 1)`. The conjecture says that for `2 ≤ i < n / 2` one has `dd i n > dd (i + 1) n` if `i` is even and `dd i n < dd (i + 1) n` if `i` is odd.
+Source: C. Zhu, *Enumerating permutations and rim hooks characterized by double descent sets*, arXiv:1910.12818, Conjecture 6.2. Let `dd i n` be the number of permutations `w` of `n` letters such that `i` is the only place with `w (i - 1) > w i > w (i + 1)`. The conjecture says that for `2 ≤ i < n / 2` one has `dd i n > dd (i + 1) n` if `i` is even and `dd i n < dd (i + 1) n` if `i` is odd (the "down up down up" conjecture). Conjecture 6.3 says that the quotients `r i = dd i n / dd (i + 1) n` satisfy `r i > r (i + 2)` for even `i` and `r i < r (i + 2)` for odd `i`, if `2 (i + 1) < n`. We prove the first conjecture. The second one is false for `i = 2`, `n = 7`, and we prove it in all other cases with `i ≥ 2`.
 
 ```lean
 theorem DoubleDescent.down_up_down_up (i n : ℕ) (hi : 2 ≤ i) (hn : 2 * i < n) :
     (Even i → dd (i + 1) n < dd i n) ∧ (Odd i → dd i n < dd (i + 1) n)
+
+theorem DoubleDescent.quotient_pattern (i n : ℕ) (hi : 2 ≤ i) (hn : 2 * (i + 1) < n)
+    (h : ¬(i = 2 ∧ n = 7)) :
+    (Even i → dd (i + 1) n * dd (i + 2) n < dd i n * dd (i + 3) n) ∧
+    (Odd i → dd i n * dd (i + 3) n < dd (i + 1) n * dd (i + 2) n)
+
+theorem DoubleDescent.quotient_exception :
+    dd 2 7 = 426 ∧ dd 3 7 = 363 ∧ dd 4 7 = 462 ∧ dd 5 7 = 363
 ```
 
-K. Hänni (arXiv:2011.14360, Theorem 5.7) proved the inequalities for the first few `i` and all sufficiently large `n`, by numerical integration. We found no other proof (search on 2026-12-26).
+K. Hänni (arXiv:2011.14360, Theorem 5.7) proved the inequalities of Conjecture 6.2 for the first few `i` and all sufficiently large `n`, by numerical integration. We found no other proof (search on 2026-12-26).
 
-Files (no `native_decide`): `Proofs/DdSeq.lean`, `Proofs/DdSign.lean`, `Proofs/DdCount.lean`, `Proofs/DdMain.lean`, and `Proofs/Check/DoubleDescent.lean`, which prints the axioms. The numerical estimates are checked in `ℚ` by `decide +kernel`.
+Files (no `native_decide`): `Proofs/DdSeq.lean`, `Proofs/DdSign.lean`, `Proofs/DdCount.lean`, `Proofs/DdMain.lean`, `Proofs/DdRatio.lean`, and `Proofs/Check/DoubleDescent.lean`, which prints the axioms. The numerical estimates are checked in `ℚ` by `decide +kernel`.
 
-**How the proof works.** Let `f n` be the proportion of permutations of `n` letters without double descents, and let `s n = f (n - 1) / f n`. An alternating sum over the lengths of decreasing blocks gives `(dd i n - dd (i + 1) n) / n!` as a double sum of the terms `c j * c k / (j + k + 3)! * f (p - j) * f (q - k) * (s (p - j) - s (q - k))` with `p = i - 1`, `q = n - i - 1`, and `c = 1, -1, 0, 1, -1, 0, ...` (`dd_eq`, `E_split`). The differences of consecutive `s n` alternate in sign and shrink by a factor between 0.47 and 0.53 (`Inv.step`, `kap`). So the four terms with `j, k ≤ 1` determine the sign if `p ≥ 9` (`sign_large`). For `p ≤ 8` there is a finite check for `q ≤ 25` and an interval estimate for `q ≥ 26`.
+**How the proof works.** Let `f n` be the proportion of permutations of `n` letters without double descents, and let `s n = f (n - 1) / f n`. An alternating sum over the lengths of decreasing blocks gives `(dd i n - dd (i + 1) n) / n!` as a double sum of the terms `c j * c k / (j + k + 3)! * f (p - j) * f (q - k) * (s (p - j) - s (q - k))` with `p = i - 1`, `q = n - i - 1`, and `c = 1, -1, 0, 1, -1, 0, ...` (`dd_eq`, `E_split`). The differences of consecutive `s n` alternate in sign and shrink by a factor between 0.47 and 0.53 (`Inv.step`, `kap`). So the four terms with `j, k ≤ 1` determine the sign if `p ≥ 9` (`sign_large`). For `p ≤ 8` there is a finite check for `q ≤ 25` and an interval estimate for `q ≥ 26`. For the quotients, `E_bd` gives an upper and a lower bound for the double sum from its ten leading terms (`ratio_large`), and the small cases are treated as before (`ratio_small`, `G4_0`, ..., `G4_7`).
 
 ## Build
 
@@ -3415,7 +3423,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Snow{Series,Thread,Main}.lean` and `Proofs/Check/Snow.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Sh{Core,First,Late,Comb,Runs,Last,In,Queue,Dev,Main,Count}.lean` and `Proofs/Check/PopShuffle.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
-- `Proofs/Dd{Seq,Sign,Count,Main}.lean` and `Proofs/Check/DoubleDescent.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `DoubleDescent.down_up_down_up`, `DoubleDescent.dd_eq`, `DoubleDescent.fr_eq`, and `DoubleDescent.sign`.
+- `Proofs/Dd{Seq,Sign,Count,Main,Ratio}.lean` and `Proofs/Check/DoubleDescent.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `DoubleDescent.down_up_down_up`, `DoubleDescent.quotient_pattern`, `DoubleDescent.quotient_exception`, `DoubleDescent.dd_eq`, `DoubleDescent.fr_eq`, and `DoubleDescent.sign`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
