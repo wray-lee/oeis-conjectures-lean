@@ -3514,6 +3514,32 @@ The definitions, the statement `EqualSubgroupsConjecture`, and the proofs of the
 
 Files (no `native_decide`): `kolakoski-group/Proofs/KgAlg.lean`, `KgMain.lean`, `KgLimit.lean`, and `Check/KgLimit.lean`, which prints the axioms.
 
+### Fertility sets of consecutive-pattern stack-sorting maps (Conjecture 4.1 of Kemeklis)
+
+Source: J. Kemeklis, *Fertility Numbers of Consecutive S_3 Pattern-Avoiding Stack-Sorting Maps*, arXiv:2408.05378v2, Conjecture 4.1.
+
+For `σ ∈ {213, 231}`, the map `SC_σ` sorts permutations using a stack whose top three entries avoid the consecutive pattern `σ`, and the fertility of `π ∈ S_n` is `|SC_σ⁻¹(π)|`. Kemeklis checked `n ≤ 8` and conjectured that `{1, ..., 2^(n-3)}` is contained in the fertility set on `S_n` for all `n ≥ 3`. This is **false** for every `n ≥ 9` and holds if and only if `n ≤ 8`. At `n = 9`, the value `55` is missing (previously reported via exhaustive Python enumeration in [Aurantium-47/fixed-length-fertility-counterexample](https://github.com/Aurantium-47/fixed-length-fertility-counterexample), 2026-10-14). For every `n ≥ 10`, `2^(n-3) - 5` is the largest integer at most `2^(n-3)` that is not a fertility, while `2^(n-3) - d` is achieved for `0 ≤ d ≤ 4`. Also, for all `n ≥ 3`, every fertility is either at most `2^(n-3)` or equal to `2^(n-2)`.
+
+```lean
+theorem Km.interval_iff {n : ℕ} (hn : 3 ≤ n) {σ : PatternPerm} (hσ : σ ∈ pats) :
+    (∀ f : ℕ, 1 ≤ f → f ≤ 2 ^ (n - 3) →
+      ∃ π : Equiv.Perm (Fin n), π.consecutiveFertility {σ} = f) ↔ n ≤ 8
+
+theorem Km.isGreatest_missing {n : ℕ} (hn : 10 ≤ n) {σ : PatternPerm} (hσ : σ ∈ pats) :
+    IsGreatest {f : ℕ | f ≤ 2 ^ (n - 3) ∧
+      ¬ ∃ π : Equiv.Perm (Fin n), π.consecutiveFertility {σ} = f} (2 ^ (n - 3) - 5)
+
+theorem Km.fertility_le_or_eq {n : ℕ} (hn : 3 ≤ n) {σ : PatternPerm} (hσ : σ ∈ pats)
+    (π : Equiv.Perm (Fin n)) :
+    π.consecutiveFertility {σ} ≤ 2 ^ (n - 3) ∨ π.consecutiveFertility {σ} = 2 ^ (n - 2)
+
+theorem Km.not_kemeklisFertilityConjecture : ¬ PatternPerm.KemeklisFertilityConjecture
+```
+
+The definitions (`Equiv.Perm.consecutiveFertility`, `PatternPerm.KemeklisFertilityConjecture`, `PatternPerm.perm213`, `PatternPerm.perm231`) come from [formal-papers](https://github.com/google-deepmind/formal-papers) (`PaperLib`, Google DeepMind, Apache-2.0) and are not copied here. The directory `kemeklis-fertility` is a separate Lake project with this dependency. We found no earlier proof for `n ≥ 10`, no earlier proof of the `n ≤ 8` threshold, and no earlier formalization (search on 2026-12-27).
+
+Files (no `native_decide`): `kemeklis-fertility/Proofs/KmDefs.lean`, `KmMachine.lean`, `KmBridge.lean`, `KmShape.lean`, `KmBase.lean`, `KmListTen.lean`, `KmListNine.lean`, `KmGap.lean`, `KmMain.lean`, and `Check/KmMain.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3617,6 +3643,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Gu{Gamma,Weight,Point,Main,Frac,Bessel}.lean` and `Proofs/Check/GammaULC.lean` were built in the same way on 2026-12-26 (peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GammaULC.gamma_ulc`, `GammaULC.order_sharp`, `GammaULC.fr_antidiag`, and `GammaULC.row_ulc`.
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
+- `kemeklis-fertility/Proofs/Km{Defs,Machine,Bridge,Shape,Base,ListTen,ListNine,Gap,Main}.lean` and `Check/KmMain.lean` were built one module at a time in dependency order on 2026-12-27 (`cd kemeklis-fertility`, then `lake build Proofs.KmDefs`, ..., `Proofs.Check.KmMain`; peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Km.interval_iff`, `Km.isGreatest_missing`, `Km.fertility_le_or_eq`, and `Km.not_kemeklisFertilityConjecture`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
