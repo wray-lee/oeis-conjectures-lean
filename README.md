@@ -3383,6 +3383,34 @@ Files (no `native_decide`): `Proofs/AdBase.lean`, `Proofs/AdCut.lean`, `Proofs/A
 
 **How the proof works.** `rg n q z` numbers the regions between the images of a cut, and the sum of `rg n q z` over all cuts is `z` (`sum_rg`). Lower bound: a transposition of `x` and `y` changes the contribution of each cut by at most the number of its images between `x` and `y` (`low_cut`). Upper bound: for every `w ≠ 1` there is a transposition that reaches this bound for all cuts at the same time (`exists_step`). If no class makes more than half of the crossings of a cut, it exchanges a pair `x < y` with `w y ≤ x` and `y ≤ w x` for which `w x - w y` is largest (`pairN`). Otherwise the class with more than half of the crossings makes a step to the next place of another class, or it is exchanged with the class that goes farthest over its place (`pairS`).
 
+### Heights of elements of the affine groups of types B, C, and D (Question 4.8 of Lewis and Tenner)
+
+Source: J. B. Lewis and B. E. Tenner, *Disarray, reduced words, and 321-avoidance in George groups*, Monatsh. Math. (2026), arXiv:2404.06379, Question 4.8: "Is there a nice combinatorial formula for the height of elements of S^B_n with respect to the type C root system? What about for elements of S̃^C_n with respect to the other crystallographic root systems for this group?" The height of a reflection is the sum of the coefficients of its root in the simple roots, and the height of `w` is the smallest sum of heights of a factorization into reflections. The article answers the question for the root system in which both end roots are short: the height is `dis w / 2`.
+
+Finite case: `Fin' n w` says that `w` is a signed permutation of `{-n, ..., n}`, `neg n w j` is the number of `i` with `j < i ≤ n` and `w i < 0`, and `oddc n w` is the number of `1 ≤ j < n` such that `w` maps `[-j, j]` to itself and `neg n w j` is odd. `htC` is the height with respect to the root system of type C.
+
+```lean
+theorem Bargain.finite_C {n : ℕ} {w : Equiv.Perm ℤ} (hn : 2 ≤ n) (h : Fin' n w) :
+    IsLeast {c : ℚ | ∃ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsRfB n t) ∧ l.prod = w ∧
+      (l.map (htC n)).sum = c}
+      ((dis n w : ℚ) / 2 - (neg n w 0 / 2 : ℕ) + oddc n w)
+```
+
+Affine case: each of the two ends of the diagram has a type: `short`, `long`, or `even` (no sign changes at this end; this gives the groups of affine types B and D). `InG a b n w` says that `w` is in the group with ends `a` and `b`, `IsRf a b n t` that `t` is a reflection of this group, and `coef a b n t j` is the coefficient of `t` at the cut `j`. The height of `t` is the sum of `c j * coef a b n t j`, where `c j = 1` except `c j = 1/2` at a long end and `c j = 0` at an even end.
+
+```lean
+theorem Bargain.height_formula {n : ℕ} {w : Equiv.Perm ℤ} {a b : End} (hn : 2 ≤ n)
+    (hab : a ≠ .short ∨ b ≠ .short) (hw : InG a b n w) :
+    (∃ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsRf a b n t) ∧ l.prod = w ∧
+      ∀ j ≤ n, (l.map fun t => coef a b n t j).sum = htf a b n w j) ∧
+    ∀ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsRf a b n t) → l.prod = w →
+      ∀ j ≤ n, htf a b n w j ≤ (l.map fun t => coef a b n t j).sum
+```
+
+So one factorization is optimal for all cuts at the same time, and `Bargain.weighted_height` gives the smallest height for all nonnegative weights `c j`. If no end is short, then `htf` is the summand of the formula for affine type D in the previous section. If exactly one end is short, then the maximum is not needed, and only the side of the other end counts for the correction term. We found no earlier formula (search on 2026-12-26). That `c j` and `coef` give the root heights is not formalized; `scripts/bargain/roots.py` compares them with the coefficients of the roots for n = 3, 4, 5.
+
+Files (no `native_decide`): `Proofs/RhLow.lean`, `Proofs/RhShort.lean`, `Proofs/RhLong.lean`, `Proofs/RhMain.lean`, `Proofs/RhFin.lean`, and `Proofs/Check/HeightF.lean`, which prints the axioms. They use the files of the three previous sections.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3481,6 +3509,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Bh{Base,Low,Step,Up,Main}.lean` and `Proofs/Check/Bargain.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_B_cost`, `Bargain.bl_diff_le`, `Bargain.lower`, and `Bargain.upper`.
 - `Proofs/Bd{Base,Move,Term,Main}.lean` and `Proofs/Check/BargainD.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_cost`, `Bargain.dis_special`, `Bargain.main`, and `Bargain.ncard_mid`.
 - `Proofs/Ad{Base,Cut,Step,Pair,Main,Formula}.lean` and `Proofs/Check/BargainF.lean` were built in the same way on 2026-12-26 (peak memory 2.0 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_formula`, `Bargain.exists_step`, `Bargain.low_cut`, `Bargain.dc_eq`, and `Bargain.keeps_iff`.
+- `Proofs/Rh{Low,Short,Long,Main,Fin}.lean` and `Proofs/Check/HeightF.lean` were built in the same way on 2026-12-26 (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.height_formula`, `Bargain.weighted_height`, `Bargain.finite_height`, `Bargain.finite_C`, `Bargain.stepL`, and `Bargain.stepS`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3586,6 +3615,7 @@ lake build Proofs.Check.DoubleDescent
 lake build Proofs.Check.Bargain
 lake build Proofs.Check.BargainD
 lake build Proofs.Check.BargainF
+lake build Proofs.Check.HeightF
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
