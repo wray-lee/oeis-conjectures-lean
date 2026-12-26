@@ -3442,6 +3442,36 @@ We found no earlier answers (search on 2026-12-26). `scripts/bargain/q47.py`, `e
 
 Files (no `native_decide`): `Proofs/WoBase.lean`, `Proofs/WoPos.lean` (every root is nonnegative or nonpositive), `Proofs/WoDel.lean` (deletion of letters), `Proofs/WoMain.lean`, `Proofs/WoDepth.lean`, and `Proofs/Check/ShortBraid.lean`, which prints the axioms.
 
+### Ultra log-concave gamma polynomials (a sharper form of a theorem of Brändén, Ferroni, and Jochemko)
+
+Sources: P. Brändén, L. Ferroni, and K. Jochemko, *Preservation of inequalities under Hadamard products*, Trans. Amer. Math. Soc. (2026), arXiv:2408.12386, Theorem 3.3; C. Defant, M. Engen, and J. A. Miller, *Stack-sorting, set partitions, and Lassalle's sequence*, J. Combin. Theory Ser. A 175 (2020), 105275, arXiv:1809.01340, Conjecture 7.1.
+
+Write `h(x) = ∑ γ_k x^k (1+x)^(n-2k)`. Brändén, Ferroni, and Jochemko show that `h` is ultra log-concave of order `n` if `γ` is ultra log-concave of order `⌊n/2⌋`. The weaker hypothesis of order `n` suffices, and order `n + 1` does not: `γ = (1, 50, 1000)` is a counterexample for `n = 4`.
+
+```lean
+theorem GammaULC.gamma_ulc (n : ℕ) (g : ℕ → ℝ) (hs : ∀ k, n < 2 * k → g k = 0) (hg : IsULC n g) :
+    IsULC n fun a => (gammaPoly n g).coeff a
+
+theorem GammaULC.order_sharp : IsULC 5 exG ∧ ¬ IsULC 4 fun a => (gammaPoly 4 exG).coeff a
+```
+
+The second result is about the array `fr d m k` with `fr d 0 k = 1`, `fr d (m+1) 0 = 0`, and `fr d (m+1) (k+1) = fr d (m+1) k + d k * fr d m (k+2)`. It is log-concave along antidiagonals if `d` is positive and decreasing.
+
+```lean
+theorem GammaULC.fr_antidiag (hd : ∀ j, 0 < d j) (hm : ∀ j, d (j + 1) ≤ d j) (m : ℕ) : ∀ k,
+    fr d (m + 2) k * fr d m (k + 2) ≤ fr d (m + 1) (k + 1) ^ 2
+```
+
+Both together give a proof without computer calculations of Conjecture 7.1 of Defant, Engen, and Miller. **This conjecture was first proved by Cinna Davis on 2026-11-25** ([solved-conjectures](https://github.com/1337isnot1337/solved-conjectures/tree/main/results/defant-engen-miller-lassalle)), with interval arithmetic, and a formal proof of the full statement about permutations is in [open-math-agents](https://github.com/lefttosolve2/open-math-agents). `row N` is the part of degree `2N` of `K(z) K(w) / K(z+w)` at `w = 1`, where `K(z) = J_1(2z)/z`. That `a! (2N-a)!` times its coefficient of `x^a` is the number of uniquely sorted permutations of length `2N+1` with first entry `a+1` is cited and not formalized here.
+
+```lean
+theorem GammaULC.row_ulc (N : ℕ) : IsULC (2 * N) fun a => (row N).coeff a
+```
+
+We found no earlier proof of the first two results (search on 2026-12-26). `scripts/gamma/point.py`, `order.py`, and `product.py` are numerical checks.
+
+Files (no `native_decide`): `Proofs/GuGamma.lean`, `Proofs/GuWeight.lean`, `Proofs/GuPoint.lean`, `Proofs/GuMain.lean`, `Proofs/GuFrac.lean`, `Proofs/GuBessel.lean`, and `Proofs/Check/GammaULC.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3542,6 +3572,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ad{Base,Cut,Step,Pair,Main,Formula}.lean` and `Proofs/Check/BargainF.lean` were built in the same way on 2026-12-26 (peak memory 2.0 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_formula`, `Bargain.exists_step`, `Bargain.low_cut`, `Bargain.dc_eq`, and `Bargain.keeps_iff`.
 - `Proofs/Rh{Low,Short,Long,Main,Fin}.lean` and `Proofs/Check/HeightF.lean` were built in the same way on 2026-12-26 (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.height_formula`, `Bargain.weighted_height`, `Bargain.finite_height`, `Bargain.finite_C`, `Bargain.stepL`, and `Bargain.stepS`.
 - `Proofs/Wo{Base,Pos,Del,Main,Depth}.lean` and `Proofs/Check/ShortBraid.lean` were built in the same way on 2026-12-26 (peak memory 1.8 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GoodWord.height_eq_length_iff`, `GoodWord.good_count`, `GoodWord.depth_not_reduced`, and `GoodWord.w7_avoid`.
+- `Proofs/Gu{Gamma,Weight,Point,Main,Frac,Bessel}.lean` and `Proofs/Check/GammaULC.lean` were built in the same way on 2026-12-26 (peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GammaULC.gamma_ulc`, `GammaULC.order_sharp`, `GammaULC.fr_antidiag`, and `GammaULC.row_ulc`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3649,6 +3680,7 @@ lake build Proofs.Check.BargainD
 lake build Proofs.Check.BargainF
 lake build Proofs.Check.HeightF
 lake build Proofs.Check.ShortBraid
+lake build Proofs.Check.GammaULC
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
