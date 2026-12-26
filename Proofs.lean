@@ -222,3 +222,4 @@ import Proofs.GrDex
 import Proofs.ShCount
 import Proofs.PpMain
 import Proofs.DdRatio
+import Proofs.BhMain

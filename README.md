@@ -3329,6 +3329,22 @@ Files (no `native_decide`): `Proofs/DdSeq.lean`, `Proofs/DdSign.lean`, `Proofs/D
 
 **How the proof works.** Let `f n` be the proportion of permutations of `n` letters without double descents, and let `s n = f (n - 1) / f n`. An alternating sum over the lengths of decreasing blocks gives `(dd i n - dd (i + 1) n) / n!` as a double sum of the terms `c j * c k / (j + k + 3)! * f (p - j) * f (q - k) * (s (p - j) - s (q - k))` with `p = i - 1`, `q = n - i - 1`, and `c = 1, -1, 0, 1, -1, 0, ...` (`dd_eq`, `E_split`). The differences of consecutive `s n` alternate in sign and shrink by a factor between 0.47 and 0.53 (`Inv.step`, `kap`). So the four terms with `j, k ≤ 1` determine the sign if `p ≥ 9` (`sign_large`). For `p ≤ 8` there is a finite check for `q ≤ 25` and an interval estimate for `q ≥ 26`. For the quotients, `E_bd` gives an upper and a lower bound for the double sum from its ten leading terms (`ratio_large`), and the small cases are treated as before (`ratio_small`, `G4_0`, ..., `G4_7`).
 
+### The cost of elements of affine type B (Conjecture 4.2 of Lewis and Tenner)
+
+Source: J. B. Lewis and B. E. Tenner, *Bargain hunting in a Coxeter group*, Ann. Comb. 28 (2024), 961–976, arXiv:2302.04404, Conjecture 4.2. An affine signed permutation is a bijection `w` of `ℤ` with `w (-i) = -w i` and `w (i + (2n + 2)) = w i + (2n + 2)`; it is in affine type B if the number of `i > 0` with `w i < 0` is even. Its total displacement is `dis w = Σ |w i - i|` over `1 ≤ i ≤ n`. A transposition `t` costs `dis t / 2`, and the cost of `w` is the smallest total cost of a factorization into transpositions of the group. The conjecture gives this cost as `dis w / 2 + bl_C w - bl_B w`. We prove it.
+
+```lean
+theorem Bargain.affine_B_cost {n : ℕ} {w : Equiv.Perm ℤ} (hw : InB n w) :
+    IsLeast {c : ℚ | ∃ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsTransp n t) ∧ l.prod = w ∧ cost n l = c}
+      ((dis n w : ℚ) / 2 + blC n w - blB n w)
+```
+
+Here `blC` is one plus the number of `j` in `[1, n - 1]` such that `w` maps `±[j]` to itself, and `blB` counts only those `j` for which the number of negative values on `[1, j]` is even. We found no earlier proof (search on 2026-12-26).
+
+Files (no `native_decide`): `Proofs/BhBase.lean`, `Proofs/BhLow.lean`, `Proofs/BhStep.lean`, `Proofs/BhUp.lean`, `Proofs/BhMain.lean`, and `Proofs/Check/Bargain.lean`, which prints the axioms.
+
+**How the proof works.** Let `phi w` be `dis w` plus twice the number of bad `j` (those counted by `blC` but not by `blB`). Lower bound: a transposition `t` changes `phi` by at most `dis t`, because every new bad `j` is paid for by the slack in a triangle inequality (`newbad`, `phi_mul`). Upper bound: for every `w ≠ 1` an explicit transposition `t` satisfies `phi (w * t) + dis t ≤ phi w` (`step`; the cases are `caseA`, `caseB0`, `caseB1`, `caseB2`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3424,6 +3440,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Dex{Tree,Tam,Count,Main}.lean` and `Proofs/Check/Dexter.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Sh{Core,First,Late,Comb,Runs,Last,In,Queue,Dev,Main,Count}.lean` and `Proofs/Check/PopShuffle.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dd{Seq,Sign,Count,Main,Ratio}.lean` and `Proofs/Check/DoubleDescent.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `DoubleDescent.down_up_down_up`, `DoubleDescent.quotient_pattern`, `DoubleDescent.quotient_exception`, `DoubleDescent.dd_eq`, `DoubleDescent.fr_eq`, and `DoubleDescent.sign`.
+- `Proofs/Bh{Base,Low,Step,Up,Main}.lean` and `Proofs/Check/Bargain.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_B_cost`, `Bargain.bl_diff_le`, `Bargain.lower`, and `Bargain.upper`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3526,6 +3543,7 @@ lake build Proofs.Check.Greedy
 lake build Proofs.Check.PopShuffle
 lake build Proofs.Check.PalPair
 lake build Proofs.Check.DoubleDescent
+lake build Proofs.Check.Bargain
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
