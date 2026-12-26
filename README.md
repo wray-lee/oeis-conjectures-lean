@@ -3411,6 +3411,37 @@ So one factorization is optimal for all cuts at the same time, and `Bargain.weig
 
 Files (no `native_decide`): `Proofs/RhLow.lean`, `Proofs/RhShort.lean`, `Proofs/RhLong.lean`, `Proofs/RhMain.lean`, `Proofs/RhFin.lean`, and `Proofs/Check/HeightF.lean`, which prints the axioms. They use the files of the three previous sections.
 
+### Root heights, depth, and short braids (Question 4.7 of Lewis and Tenner, Question 6.5 of Bagno, Biagioli, Novick, and Woo)
+
+Sources: J. B. Lewis and B. E. Tenner, *Disarray, reduced words, and 321-avoidance in George groups*, Monatsh. Math. 211 (2026), 417–435, arXiv:2404.06379, Question 4.7; E. Bagno, R. Biagioli, M. Novick, and A. Woo, *Depth in classical Coxeter groups*, J. Algebraic Combin. 44 (2016), 645–676, arXiv:1507.01180, Question 6.5.
+
+Lewis and Tenner show for a crystallographic Coxeter group: if the smallest total root height of a factorization of `w` into reflections is the length of `w`, then no reduced word for `w` has a factor `s r s` with `s (α_r) = α_r + α_s`. They ask whether the converse is true. It is. `A` is a symmetrizable generalized Cartan matrix, words in the simple reflections act on the root lattice, `Red A w` says that no shorter word acts in the same way, `Good A w` says that no reduced word for the element of `w` has a factor `s r s` with `A s r = -1`, and `IsRefl A t β` says that `t` is a reflection with the positive root `β`.
+
+```lean
+theorem GoodWord.height_eq_length_iff (h : Cartan A d) {w : List ι} (hr : Red A w) :
+    Good A w ↔ IsLeast {c : ℤ | ∃ l : List (((ι → ℤ) → ι → ℤ) × (ι → ℤ)),
+      (∀ p ∈ l, IsRefl A p.1 p.2) ∧ comp l = act A w ∧ (l.map fun p => ht p.2).sum = c}
+      w.length
+```
+
+`GoodWord.good_count` is stronger: for a good element the bound holds for every simple root separately. That the action on the root lattice is a faithful action of the Coxeter group is a standard fact and is not formalized.
+
+Bagno, Biagioli, Novick, and Woo ask whether the depth of every element of a Coxeter group is realized by a factorization into reflections whose lengths sum up to the length of the element. The answer is no. In the affine symmetric group with generators `0, 1, 2` the element `0120120` has length 7 and depth at most 6, and every factorization into reflections whose lengths sum up to 7 has total depth 7.
+
+```lean
+theorem GoodWord.depth_not_reduced : Red A2 w7 ∧ w7.length = 7 ∧
+    (∃ l : List (List (Fin 3) × Fin 3),
+      act A2 (l.map fun p => p.1 ++ p.2 :: p.1.reverse).flatten = act A2 w7 ∧
+        (l.map fun p => p.1.length + 1).sum = 6) ∧
+    ∀ l : List (List (Fin 3)), (∀ v ∈ l, Red A2 v ∧ ∃ u i, act A2 v = act A2 (u ++ i :: u.reverse)) →
+      act A2 l.flatten = act A2 w7 → (l.map List.length).sum = 7 →
+        (l.map fun v => (v.length + 1) / 2).sum = 7
+```
+
+We found no earlier answers (search on 2026-12-26). `scripts/bargain/q47.py`, `ex65.py`, and `dpA2.py` are numerical checks.
+
+Files (no `native_decide`): `Proofs/WoBase.lean`, `Proofs/WoPos.lean` (every root is nonnegative or nonpositive), `Proofs/WoDel.lean` (deletion of letters), `Proofs/WoMain.lean`, `Proofs/WoDepth.lean`, and `Proofs/Check/ShortBraid.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3510,6 +3541,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Bd{Base,Move,Term,Main}.lean` and `Proofs/Check/BargainD.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_cost`, `Bargain.dis_special`, `Bargain.main`, and `Bargain.ncard_mid`.
 - `Proofs/Ad{Base,Cut,Step,Pair,Main,Formula}.lean` and `Proofs/Check/BargainF.lean` were built in the same way on 2026-12-26 (peak memory 2.0 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_formula`, `Bargain.exists_step`, `Bargain.low_cut`, `Bargain.dc_eq`, and `Bargain.keeps_iff`.
 - `Proofs/Rh{Low,Short,Long,Main,Fin}.lean` and `Proofs/Check/HeightF.lean` were built in the same way on 2026-12-26 (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.height_formula`, `Bargain.weighted_height`, `Bargain.finite_height`, `Bargain.finite_C`, `Bargain.stepL`, and `Bargain.stepS`.
+- `Proofs/Wo{Base,Pos,Del,Main,Depth}.lean` and `Proofs/Check/ShortBraid.lean` were built in the same way on 2026-12-26 (peak memory 1.8 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `GoodWord.height_eq_length_iff`, `GoodWord.good_count`, `GoodWord.depth_not_reduced`, and `GoodWord.w7_avoid`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3616,6 +3648,7 @@ lake build Proofs.Check.Bargain
 lake build Proofs.Check.BargainD
 lake build Proofs.Check.BargainF
 lake build Proofs.Check.HeightF
+lake build Proofs.Check.ShortBraid
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
