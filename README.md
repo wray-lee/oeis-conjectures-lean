@@ -3345,6 +3345,24 @@ Files (no `native_decide`): `Proofs/BhBase.lean`, `Proofs/BhLow.lean`, `Proofs/B
 
 **How the proof works.** Let `phi w` be `dis w` plus twice the number of bad `j` (those counted by `blC` but not by `blB`). Lower bound: a transposition `t` changes `phi` by at most `dis t`, because every new bad `j` is paid for by the slack in a triangle inequality (`newbad`, `phi_mul`). Upper bound: for every `w ≠ 1` an explicit transposition `t` satisfies `phi (w * t) + dis t ≤ phi w` (`step`; the cases are `caseA`, `caseB0`, `caseB1`, `caseB2`).
 
+### The cost of elements of affine type D (Conjecture 4.3 of Lewis and Tenner)
+
+Source: J. B. Lewis and B. E. Tenner, *Bargain hunting in a Coxeter group*, Ann. Comb. 28 (2024), 961–976, arXiv:2302.04404, Conjecture 4.3. Affine type D consists of the affine signed permutations `w` (see the previous section) for which the numbers of `i > 0` with `w i < 0` and of `i > n + 1` with `w i < n + 1` are even. The conjecture says that the cost of `w` is at least `dis w / 2` and at most `dis w`, and that it is `dis w` if and only if the window of `w` is `[1, ..., i - 1, i + 2k(2n + 2), i + 1, ..., n]`. We prove it for all `n ≥ 2` (for `n = 1` the group has no transpositions).
+
+```lean
+theorem Bargain.affine_D_cost {n : ℕ} {w : Equiv.Perm ℤ} (hn : 2 ≤ n) (hw : InD n w) : ∃ m : ℚ,
+    IsLeast {c : ℚ | ∃ l : List (Equiv.Perm ℤ), (∀ t ∈ l, IsTrD n t) ∧ l.prod = w ∧ cost n l = c} m ∧
+    (dis n w : ℚ) / 2 ≤ m ∧ m ≤ dis n w ∧
+    (m = dis n w ↔ ∃ i ∈ Icc (1 : ℤ) n, ∃ k : ℤ, w i = i + 2 * k * (2 * n + 2) ∧
+      ∀ j ∈ Icc (1 : ℤ) n, j ≠ i → w j = j)
+```
+
+The definition `InD` counts the `i < n + 1` with `w i > n + 1` in the second condition; `ncard_mid` shows that this is the same number. We found no earlier proof (search on 2026-12-26).
+
+Files (no `native_decide`): `Proofs/BdBase.lean`, `Proofs/BdMove.lean`, `Proofs/BdTerm.lean`, `Proofs/BdMain.lean`, and `Proofs/Check/BargainD.lean`, which prints the axioms. They use the files `Proofs/Bh*.lean` of the previous section.
+
+**How the proof works.** Lower bounds: a transposition changes `dis w` by at most twice its cost and every `|w i - i|` by at most its cost (`Cost.low`); the second bound gives the equality case. Upper bound: induction on `dis w`. A pair of different classes that moves in the right direction (`fstep`), two sign changes (`sgn`), or a translation of one class (`tstep`) reduces `w`. If none of these is possible, then at most two places leave the window (`innerA`), the evenness conditions leave two shapes, and explicit products of two or three transpositions lead to an element that permutes the window (`coreA`, `coreB`, `inner`).
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3441,6 +3459,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Sh{Core,First,Late,Comb,Runs,Last,In,Queue,Dev,Main,Count}.lean` and `Proofs/Check/PopShuffle.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/Dd{Seq,Sign,Count,Main,Ratio}.lean` and `Proofs/Check/DoubleDescent.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `DoubleDescent.down_up_down_up`, `DoubleDescent.quotient_pattern`, `DoubleDescent.quotient_exception`, `DoubleDescent.dd_eq`, `DoubleDescent.fr_eq`, and `DoubleDescent.sign`.
 - `Proofs/Bh{Base,Low,Step,Up,Main}.lean` and `Proofs/Check/Bargain.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_B_cost`, `Bargain.bl_diff_le`, `Bargain.lower`, and `Bargain.upper`.
+- `Proofs/Bd{Base,Move,Term,Main}.lean` and `Proofs/Check/BargainD.lean` were built in the same way on 2026-12-26 (peak memory below 1.7 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Bargain.affine_D_cost`, `Bargain.dis_special`, `Bargain.main`, and `Bargain.ncard_mid`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
 - `Proofs/Gr{Code,Word,Stack,Main,Dex}.lean` and `Proofs/Check/Greedy.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
 - `Proofs/StirIns.lean`, `Proofs/PermWord.lean` and `Proofs/Check/Stirling.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for the listed theorems.
@@ -3544,6 +3563,7 @@ lake build Proofs.Check.PopShuffle
 lake build Proofs.Check.PalPair
 lake build Proofs.Check.DoubleDescent
 lake build Proofs.Check.Bargain
+lake build Proofs.Check.BargainD
 lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
