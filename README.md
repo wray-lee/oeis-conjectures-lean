@@ -3706,7 +3706,7 @@ Files (no `native_decide`): `lced-codes/Proofs/LcCore.lean`, `LcMain.lean`, and 
 
 ## Double negation degrees of bounded BCK-algebras (Conjecture 4.8 of Evans)
 
-Source: C. M. Evans, *Satisfiability degrees for BCK-algebras*, Sci. Math. Jpn. 36 (2023), article no. 1, arXiv:2209.13704, Conjecture 4.8.
+Source: C. M. Evans, *Satisfiability degrees for BCK-algebras*, Sci. Math. Jpn. 87 (2025), no. 1, 63-81, arXiv:2209.13704, Conjecture 4.8.
 
 The double negation degree of a finite bounded BCK-algebra is the proportion of elements `x` with `¬¬x = x`. For an algebra of order `n` it is one of the numbers `k/n` with `2 ≤ k ≤ n`. Evans conjectured that all of them occur, and hence every rational number in `(0, 1]`. This is true, by one explicit family of algebras.
 
