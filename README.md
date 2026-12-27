@@ -3637,6 +3637,23 @@ The paper does not say explicitly that activation functions are continuous, and 
 
 Files (no `native_decide`): `graph-normalization/Proofs/IgnTrap.lean`, `IgnMain.lean`, and `Check/IgnCheck.lean`, which prints the axioms.
 
+## Monotonicity of the norm of weighted cut functions (Bérczi, Gehér, Imolay, Lovász, Schwarcz)
+
+For a graph with nonnegative edge weights `w`, the cut function `d_w` is a sum `φ₁ + φ₂` of an increasing and a decreasing submodular function that vanish on the empty set. Let `‖d_w‖₊` be the minimum of `φ₁(V)`. The first open problem in Section 8 of [Monotonic decompositions of submodular set functions](https://arxiv.org/abs/2406.04728) (SIAM J. Discrete Math. 40 (2026)) asks whether `w' ≤ w` implies `‖d_{w'}‖₊ ≤ ‖d_w‖₊`. The answer is no: there are weights in `{0, 1, 2}` on seven vertices with norm `19` such that the norm becomes `77/4` when an edge of weight `1` is deleted.
+
+```lean
+theorem CutMono.exists_not_monotone (V : Type*) [Fintype V] [DecidableEq V] (hV : 7 ≤ Fintype.card V) :
+    ∃ w w' : Sym2 V → ℝ, (∀ e, 0 ≤ w' e ∧ w' e ≤ w e) ∧
+      sumDecompMin Set.univ (graphCut (⊤ : SimpleGraph V) w) = 19 ∧
+      sumDecompMin Set.univ (graphCut (⊤ : SimpleGraph V) w') = 77 / 4
+
+theorem CutMono.not_monotonicityConjecture : ¬ CutSumDecompMonotonicityConjecture
+```
+
+The definitions and the statement `CutSumDecompMonotonicityConjecture` come from [formal-papers](https://github.com/google-deepmind/formal-papers) and [formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) (Google DeepMind, Apache-2.0). The directory `cut-norm-monotonicity` is a separate Lake project with this dependency. For graphs without `K₅` monotonicity was proved by Wang, Wang and Yue ([arXiv:2610.40032](https://arxiv.org/abs/2610.40032)). We found no earlier solution for general graphs (search on 2026-12-27).
+
+Files (no `native_decide`; the finite tables are checked with `decide +kernel`): `cut-norm-monotonicity/Proofs/CutTab.lean`, `CutMono.lean`, and `Check/CutCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the tables and the linear combination printed in the note in exact rational arithmetic.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3741,6 +3758,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `cut-norm-monotonicity/Proofs/Cut{Tab,Mono}.lean` and `Check/CutCheck.lean` were built on 2026-12-27 (`cd cut-norm-monotonicity`, then `lake build` for each module in this order; peak memory 2.6 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `graph-normalization/Proofs/Ign{Trap,Main}.lean` and `Check/IgnCheck.lean` were built on 2026-12-27 (`cd graph-normalization`, then `lake build` for each module in this order; peak memory 2.2 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `paving-hyperplanes/Proofs/Ch{Count,Rep,Mat,Main}.lean` and `Check/ChCheck.lean` were built on 2026-12-27 (`cd paving-hyperplanes`, then `lake build` for each module in this order; peak memory 2.4 GB, with `LEAN_NUM_THREADS=1` for the dependencies). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `stack-sorting-socks/Proofs/Sk{Num,GF,Cons,Aba,Main}.lean` and `Check/SkCheck.lean` were built on 2026-12-27 (`cd stack-sorting-socks`, then `lake build` for each module in this order; peak memory 2.1 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
