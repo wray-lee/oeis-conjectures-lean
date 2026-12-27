@@ -3680,6 +3680,30 @@ theorem Orth.infinite_not_weaklyPerfect :
 
 Files (no `native_decide`): `subspace-orthogonality-coloring/Proofs/OrCount.lean`, `OrMain.lean`, and `Check/OrCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the counting lemma for `k ≤ 3` and prints the bounds.
 
+## Linear complementary equi-dual codes (Conjecture 1 of Nikseresht, Namazi and Beygi Khormaei)
+
+Source: A. Nikseresht, S. Namazi, M. Beygi Khormaei, [Linear complementary equi-dual codes](https://arxiv.org/abs/2408.05509), arXiv:2408.05509v1, Conjecture 1.
+
+A code `C ⊆ F^n` is LCED if some coordinate permutation of its dual is a complement of `C`. The conjecture says that `C` is LCED unless the all-ones vector lies in `C ∩ C^⊥`. This is **true** over every field. Moreover, the least number of coordinate transpositions that turn `C^⊥` into a complement of an LCED code `C` is `dim (C ∩ C^⊥)`.
+
+```lean
+theorem Lced.conjectureLCED : ConjectureLCED
+
+theorem Lced.isLCED_iff [Nonempty ι] (C : LinearCode F ι) :
+    IsLCED C ↔ allOnes F ι ∉ C ⊓ C.euclideanDual
+
+theorem Lced.isLeast_hull [DecidableEq ι] [Nonempty ι] {C : LinearCode F ι} (hC : IsLCED C) :
+    IsLeast {m | ∃ l : List (Equiv.Perm ι), (∀ τ ∈ l, τ.IsSwap) ∧ l.length = m ∧
+      IsLCP C (pm l.prod C.euclideanDual)}
+      (finrank F (C ⊓ C.euclideanDual : Submodule F (ι → F)))
+```
+
+`Lced.exists_isCompl_iff` and `Lced.isLeast_swaps` are the same statements for two arbitrary codes with complementary dimensions. The definitions and the statement `ConjectureLCED` come from [formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) (Google DeepMind, Apache-2.0). The directory `lced-codes` is a separate Lake project with this dependency. Conjecture 2 of the same paper was proved before in [PrincipiaMathOrg/math-solutions](https://github.com/PrincipiaMathOrg/math-solutions) (MathDB 364319), also with transpositions; that manuscript does not treat Conjecture 1. We found no earlier proof of Conjecture 1 (search on 2026-12-27).
+
+**How the proof works.** Let `x ∈ C ∩ D` and `z ∈ (C + D)^⊥`, and let `τ = (i j)` with `x i ≠ x j` and `z i ≠ z j`. For `u ∈ C ∩ τD` the equation `z · τu = 0` gives `u i = u j`, so `u ∈ D`, and `x` is lost. Hence `dim (C ∩ τD) = dim (C ∩ D) - 1`. Such a pair `i, j` exists if `x` and `z` are not constant.
+
+Files (no `native_decide`): `lced-codes/Proofs/LcCore.lean`, `LcMain.lean`, and `Check/LcCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the general theorem for all pairs of codes with `n ≤ 5` over `F_2` and `n ≤ 4` over `F_3`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3784,6 +3808,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `lced-codes/Proofs/Lc{Core,Main}.lean` and `Check/LcCheck.lean` were built on 2026-12-27 (`cd lced-codes`, then `lake build` for each module in this order; peak memory 2.1 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `subspace-orthogonality-coloring/Proofs/Or{Count,Main}.lean` and `Check/OrCheck.lean` were built on 2026-12-27 (`cd subspace-orthogonality-coloring`, then `lake build` for each module in this order; peak memory 2.1 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `cut-norm-monotonicity/Proofs/Cut{Tab,Mono}.lean` and `Check/CutCheck.lean` were built on 2026-12-27 (`cd cut-norm-monotonicity`, then `lake build` for each module in this order; peak memory 2.6 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `graph-normalization/Proofs/Ign{Trap,Main}.lean` and `Check/IgnCheck.lean` were built on 2026-12-27 (`cd graph-normalization`, then `lake build` for each module in this order; peak memory 2.2 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
