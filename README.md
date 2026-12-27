@@ -3591,6 +3591,29 @@ The definitions and the statements `MaxPreimagesConsAbaGFConjecture` and `MaxPre
 
 Files (no `native_decide`): `stack-sorting-socks/Proofs/SkNum.lean`, `SkGF.lean`, `SkCons.lean`, `SkAba.lean`, `SkMain.lean`, and `Check/SkCheck.lean`, which prints the axioms.
 
+### Independent and multiple hyperplanes of paving matroids (Problems 1 and 2 of Chidiac and Hochstättler)
+
+Source: L. Chidiac and W. Hochstättler, *Independent hyperplanes in oriented paving matroids*, arXiv:2101.12290v1, Section 4.
+
+A hyperplane `H` is simple if `H \ {e}` is a flat for some `e ∈ H`, and multiple otherwise. Problem 1 asks for sparse paving matroids of rank 4 with only a subcubic number of independent hyperplanes. Problem 2 asks whether every paving matroid of rank `r ≥ 4` has `r - 2` points that belong to at least as many simple as multiple hyperplanes. The answers are **yes** and **no**. For `r ≥ 3` and `n ≥ 3 r²` there is a sparse paving matroid of rank `r` on `n` elements, representable over the reals, with at most `C(n-1, r-2)` independent hyperplanes, in which every point belongs to more multiple than simple hyperplanes.
+
+```lean
+theorem CH.main {r n : ℕ} (hr : 3 ≤ r) (hn : 3 * r ^ 2 ≤ n) :
+    ∃ M : Matroid (Fin n), M.E = Set.univ ∧ M.IsRepresentableOver ℝ ∧ M.IsOrientable ∧
+      M.IsSparsePaving ∧ M.rank = r ∧
+      {H : Set (Fin n) | IsIndepHyperplane M H}.ncard ≤ (n - 1).choose (r - 2) ∧
+      ∀ a, {H : Set (Fin n) | IsSimpleHyperplane M H ∧ a ∈ H}.ncard <
+        {H : Set (Fin n) | IsMultipleHyperplane M H ∧ a ∈ H}.ncard
+
+theorem CH.problem_one : ProblemOneSubcubicRankFourSparsePaving
+
+theorem CH.not_problem_two.{u} : ¬ ProblemTwoSimpleVsMultiplePoints.{u}
+```
+
+The dependent `r`-subsets of the matroid are the `r`-subsets of `ℤ/n` with a fixed sum. Point sets of this kind occur in the work of Ball and of Lin and Swanepoel on ordinary hyperplanes, so a positive answer to Problem 1 is implicit there. The definitions and the statements of the two problems come from [formal-papers-2021](https://github.com/google-deepmind/formal-papers-2021) (Google DeepMind, Apache-2.0), where the problems are listed as open. The directory `paving-hyperplanes` is a separate Lake project with this dependency. We found no earlier answer to Problem 2 (search on 2026-12-27).
+
+Files (no `native_decide`): `paving-hyperplanes/Proofs/ChCount.lean`, `ChRep.lean`, `ChMat.lean`, `ChMain.lean`, and `Check/ChCheck.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3695,6 +3718,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `paving-hyperplanes/Proofs/Ch{Count,Rep,Mat,Main}.lean` and `Check/ChCheck.lean` were built on 2026-12-27 (`cd paving-hyperplanes`, then `lake build` for each module in this order; peak memory 2.4 GB, with `LEAN_NUM_THREADS=1` for the dependencies). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `stack-sorting-socks/Proofs/Sk{Num,GF,Cons,Aba,Main}.lean` and `Check/SkCheck.lean` were built on 2026-12-27 (`cd stack-sorting-socks`, then `lake build` for each module in this order; peak memory 2.1 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `kemeklis-fertility/Proofs/Km{Defs,Machine,Bridge,Shape,Base,ListTen,ListNine,Gap,Main}.lean` and `Check/KmMain.lean` were built one module at a time in dependency order on 2026-12-27 (`cd kemeklis-fertility`, then `lake build Proofs.KmDefs`, ..., `Proofs.Check.KmMain`; peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Km.interval_iff`, `Km.isGreatest_missing`, `Km.fertility_le_or_eq`, and `Km.not_kemeklisFertilityConjecture`.
 - `Proofs/Pp{Core,Word,Main}.lean` and `Proofs/Check/PalPair.lean` were built one module at a time in dependency order on 2026-12-26 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit. Every build ends with "Build completed successfully", and `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `PalPair.finite_PP`, `PalPair.exists_factor`, `PalPair.bon_iff`, `PalPair.bon_not_PP`, and `PalPair.exists_directed`.
