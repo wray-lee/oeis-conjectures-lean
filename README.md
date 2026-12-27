@@ -3654,6 +3654,32 @@ The definitions and the statement `CutSumDecompMonotonicityConjecture` come from
 
 Files (no `native_decide`; the finite tables are checked with `decide +kernel`): `cut-norm-monotonicity/Proofs/CutTab.lean`, `CutMono.lean`, and `Check/CutCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the tables and the linear combination printed in the note in exact rational arithmetic.
 
+## Orthogonality graphs of binary subspaces in odd dimension (Problem 4.4 of Nikandish)
+
+Source: R. Nikandish, [Annihilating-ideal graphs and orthogonality graphs over F_2](https://arxiv.org/abs/2609.22769), arXiv:2609.22769v2, Problem 4.4.
+
+Two distinct nonzero subspaces of `F_2^n` are adjacent if they are orthogonal for the standard dot product. Adding one vertex adjacent to all others gives the annihilating-ideal graph of a local ring `R_n` of order `2^(n+2)`. Problem 4.4 asks whether the chromatic number exceeds the clique number for infinitely many `n`. **Yes**: this holds for every odd `n ≥ 5`, and for `n = 2k + 1` the difference is at least `2^k / 3`.
+
+```lean
+theorem Orth.chromatic_gap (k : ℕ) (hk : 2 ≤ k) :
+    (nonzeroSubspaceOrthogGraph (2 * k + 1)).cliqueNum = N k + 1 ∧
+      ∀ c : ℕ, (nonzeroSubspaceOrthogGraph (2 * k + 1)).Colorable c →
+        ((N k + 1 : ℕ) : ℚ) + 2 ^ k / 3 ≤ c
+
+theorem Orth.not_weaklyPerfect {n : ℕ} (hn : Odd n) (h5 : 5 ≤ n) :
+    ¬ IsWeaklyPerfect (annihilatingIdealGraph (NikandishRing n))
+
+theorem Orth.infinite_not_weaklyPerfect :
+    {n : ℕ | ((annihilatingIdealGraph (NikandishRing n)).cliqueNum : ℕ∞) <
+      (annihilatingIdealGraph (NikandishRing n)).chromaticNumber}.Infinite
+```
+
+`N k` is the number of nonzero subspaces of `F_2^k`. The graphs, the rings, and the relation between them come from [formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026) (Google DeepMind, Apache-2.0). The directory `subspace-orthogonality-coloring` is a separate Lake project with this dependency. The clique number for all `n` and the case `n = 6`, where both numbers are 15, are due to Ma, Nikandish and Zhang ([doi:10.5281/zenodo.23210092](https://doi.org/10.5281/zenodo.23210092)). Even `n ≥ 8` is open. We found no earlier solution (search on 2026-12-27).
+
+**How the proof works.** Let `M` be a `k`-dimensional totally isotropic subspace. Its nonzero subspaces have `N k` different colors, and none of these is the color of a line spanned by `1 + m` with `m ∈ M`. Two such lines with `m · m' = 1` are adjacent, so each color class of `m ↦ 1 + m` is a set of pairwise orthogonal vectors. Counting the subspaces `M` through one and through two vectors, and the Cauchy-Schwarz inequality, show that on average more than `1 + 2^k / 3` colors occur on the lines of `M`.
+
+Files (no `native_decide`): `subspace-orthogonality-coloring/Proofs/OrCount.lean`, `OrMain.lean`, and `Check/OrCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the counting lemma for `k ≤ 3` and prints the bounds.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3758,6 +3784,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `subspace-orthogonality-coloring/Proofs/Or{Count,Main}.lean` and `Check/OrCheck.lean` were built on 2026-12-27 (`cd subspace-orthogonality-coloring`, then `lake build` for each module in this order; peak memory 2.1 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `cut-norm-monotonicity/Proofs/Cut{Tab,Mono}.lean` and `Check/CutCheck.lean` were built on 2026-12-27 (`cd cut-norm-monotonicity`, then `lake build` for each module in this order; peak memory 2.6 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `graph-normalization/Proofs/Ign{Trap,Main}.lean` and `Check/IgnCheck.lean` were built on 2026-12-27 (`cd graph-normalization`, then `lake build` for each module in this order; peak memory 2.2 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `paving-hyperplanes/Proofs/Ch{Count,Rep,Mat,Main}.lean` and `Check/ChCheck.lean` were built on 2026-12-27 (`cd paving-hyperplanes`, then `lake build` for each module in this order; peak memory 2.4 GB, with `LEAN_NUM_THREADS=1` for the dependencies). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
