@@ -1,0 +1,19 @@
+name = "igngroup"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-2012-07764"
+git = "https://github.com/google-deepmind/formal-papers-2020.git"
+rev = "de9e00702beb677229bd1134aabfdf49be910caf"
+subDir = "arxiv/2012.07764"
+
+[[lean_lib]]
+name = "Proofs"

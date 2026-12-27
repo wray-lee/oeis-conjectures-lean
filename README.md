@@ -3614,6 +3614,29 @@ The dependent `r`-subsets of the matroid are the `r`-subsets of `ℤ/n` with a f
 
 Files (no `native_decide`): `paving-hyperplanes/Proofs/ChCount.lean`, `ChRep.lean`, `ChMat.lean`, `ChMain.lean`, and `Check/ChCheck.lean`, which prints the axioms.
 
+### Iterative graph normalization (Conjecture 1.2 of Guigues)
+
+Source: L. Guigues, *Concerning iterative graph normalization and maximum weight independent sets*, arXiv:2012.07764v1.
+
+One step of the iteration divides every vertex weight by the sum of the weights in the closed neighbourhood and then applies an activation function `h : [0,1] → [0,1]` with `h 0 = 0` and `h 1 = 1` that is strictly convex, or strictly convex on `[0,1/2]` and strictly concave on `[1/2,1]` with `h (1/2) = 1/2`. Conjecture 1.2 says that for every graph with pairwise distinct weights the iteration with a suitable activation function converges to a maximal independent set. For continuous activation functions this is **false**: for every such `h`, all pairwise distinct positive weights lead to maximal independent sets if and only if the graph is a disjoint union of complete graphs. In particular it fails for the path with three vertices and every continuous `h`.
+
+```lean
+theorem Ign.main (G : SimpleGraph V) (hh : IsActivationFun h) (hcont : ContinuousOn h (Set.Icc 0 1)) :
+    (∀ w : V → ℝ, (∀ i, 0 < w i) → Function.Injective w → ∃ S : Set V,
+      Maximal G.IsIndepSet S ∧
+        Tendsto (fun k => actGraphNormIter G h k w) atTop (𝓝 (indVec S))) ↔
+    ∀ a b c, G.Adj b a → G.Adj b c → a ≠ c → G.Adj a c
+
+theorem Ign.path3 : ¬ ∃ h : ℝ → ℝ, IsActivationFun h ∧ ContinuousOn h (Set.Icc 0 1) ∧
+    ∀ w : Fin 3 → ℝ, (∀ i, 0 < w i) → Function.Injective w → ∃ S : Set (Fin 3),
+      Maximal (SimpleGraph.pathGraph 3).IsIndepSet S ∧
+        Tendsto (fun k => actGraphNormIter (SimpleGraph.pathGraph 3) h k w) atTop (𝓝 (indVec S))
+```
+
+The paper does not say explicitly that activation functions are continuous, and the formal statement `conjConvergenceToMIS` does not require it. Discontinuous functions are not covered here. The definitions and the convergence theorem for complete graphs (`complete_graph_convergence`) come from [formal-papers-2020](https://github.com/google-deepmind/formal-papers-2020) (Google DeepMind, Apache-2.0), where the conjecture is listed as open. The directory `graph-normalization` is a separate Lake project with this dependency. We found no earlier solution (search on 2026-12-27).
+
+Files (no `native_decide`): `graph-normalization/Proofs/IgnTrap.lean`, `IgnMain.lean`, and `Check/IgnCheck.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3718,6 +3741,7 @@ We built this from a fresh clone, reusing a prebuilt Mathlib, on Windows 11 x86-
 - `Proofs/Ko{Orbit,Shen}.lean` and `Proofs/Check/KoShen.lean` were built in the same way on 2026-12-26 (peak memory 1.5 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Kolakoski.period_ev`, `Kolakoski.shen_general`, `Kolakoski.shen_conjecture_3_4`, `Kolakoski.shen_conjecture_3_4_int`, and `Kolakoski.shen_conjecture_3_7`.
 - `kolakoski-group/Proofs/Kg{Alg,Main,Limit}.lean` and `Check/KgLimit.lean` were built on 2026-12-26 (`cd kolakoski-group`, then `lake build Proofs.KgAlg`, `Proofs.KgMain`, `Proofs.KgLimit`, and `Proofs.Check.KgLimit`; peak memory 2.2 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `Proofs/Ld{Core,Gold}.lean` and `Proofs/Check/LiuDing.lean` were built in dependency order on 2026-12-27 under a 5 GB memory cap in a working copy with the same toolchain and the same Mathlib commit (peak memory 1.9 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `LiuDing.isThreeDesign_iff`, `LiuDing.gold_isThreeDesign_iff`, `LiuDing.liu_ding_iff`, and `LiuDing.liu_ding_galoisField`.
+- `graph-normalization/Proofs/Ign{Trap,Main}.lean` and `Check/IgnCheck.lean` were built on 2026-12-27 (`cd graph-normalization`, then `lake build` for each module in this order; peak memory 2.2 GB, with `LEAN_NUM_THREADS=1`). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `paving-hyperplanes/Proofs/Ch{Count,Rep,Mat,Main}.lean` and `Check/ChCheck.lean` were built on 2026-12-27 (`cd paving-hyperplanes`, then `lake build` for each module in this order; peak memory 2.4 GB, with `LEAN_NUM_THREADS=1` for the dependencies). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all four results that the check file lists.
 - `stack-sorting-socks/Proofs/Sk{Num,GF,Cons,Aba,Main}.lean` and `Check/SkCheck.lean` were built on 2026-12-27 (`cd stack-sorting-socks`, then `lake build` for each module in this order; peak memory 2.1 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for all seven results that the check file lists.
 - `kemeklis-fertility/Proofs/Km{Defs,Machine,Bridge,Shape,Base,ListTen,ListNine,Gap,Main}.lean` and `Check/KmMain.lean` were built one module at a time in dependency order on 2026-12-27 (`cd kemeklis-fertility`, then `lake build Proofs.KmDefs`, ..., `Proofs.Check.KmMain`; peak memory 3.6 GB). `#print axioms` prints `[propext, Classical.choice, Quot.sound]` for `Km.interval_iff`, `Km.isGreatest_missing`, `Km.fertility_le_or_eq`, and `Km.not_kemeklisFertilityConjecture`.
