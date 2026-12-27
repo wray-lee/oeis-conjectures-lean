@@ -3742,6 +3742,28 @@ The general problem stays open. The definition of the ratio, the theorem on squa
 
 Files (no `native_decide`): `chermak-delgado-ratio/Proofs/CdPair.lean`, `CdSyl.lean`, `CdPlane.lean`, `CdBig.lean`, `CdSmall.lean`, `CdTwist.lean` (necessity), `CdModel.lean`, `CdCubic.lean`, `CdRed.lean` (groups and reduction), `CdMain.lean`, and `Check/CdMain.lean`, which prints the axioms.
 
+## The rank of a non-singular bicomplex matrix (Problem 1 of Amita, Prakash, Wagh, Kumar and Anjali)
+
+Source: Amita, A. Prakash, M. A. Wagh, S. Kumar, Anjali, *On the Rank of a Bicomplex Matrix*, arXiv:2412.05682, Problem 1.
+
+The rank `ρ(A)` of the paper is the length of the longest chain of non-singular submatrices of orders 1, 2, 3, ..., each contained in the next. The paper proves `ρ(A) = n` for non-singular `n × n` matrices without entries in the set `O₂` of singular numbers if `n ≤ 3`, and asks if this holds for all `n`. It fails for every `n ≥ 4`, and the rank does not even grow with `n`.
+
+```lean
+theorem BicoRank.exists_rho_le (n : ℕ) (hn : 4 ≤ n) :
+    ∃ A : Matrix (Fin n) (Fin n) C2,
+      IsUnit A.det ∧ (∀ i j, IsUnit (A i j)) ∧ rho A ≤ n - 2
+
+theorem BicoRank.exists_rho_le_three (n : ℕ) (hn : 4 ≤ n) :
+    ∃ A : Matrix (Fin n) (Fin n) C2,
+      IsUnit A.det ∧ (∀ i j, IsUnit (A i j)) ∧ rho A ≤ 3
+```
+
+Here `C2 = ℂ × ℂ` through the idempotent components, and a number is outside `O₂` if it is a unit. The problem is recorded as open in [formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) (Google DeepMind). We found no earlier answer (search on 2026-12-28).
+
+**How the proof works.** Let `S` be the matrix of the `n`-cycle, `X = I + 2S`, and `s = ⌊n/2⌋`. The components of `A` are `X⁻¹` and `(X S^s)⁻¹`. In a submatrix of `X⁻¹`, two rows that are not separated by columns in the cyclic order are proportional. If a non-singular submatrix of order 4 contained one of order 3, this would give two disjoint chords `{c, c+s}` and `{e, e+s}` of the cycle, but such chords always cross.
+
+Files (no `native_decide`): `Proofs/BicoRank.lean`, `Proofs/BicoRankThree.lean`, and `Proofs/Check/BicoRankThree.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3967,6 +3989,7 @@ lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
 lake build Proofs.Check.ToricPathPatterns
 lake build Proofs.Check.BckDouble
+lake build Proofs.Check.BicoRankThree
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
