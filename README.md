@@ -3704,6 +3704,24 @@ theorem Lced.isLeast_hull [DecidableEq ι] [Nonempty ι] {C : LinearCode F ι} (
 
 Files (no `native_decide`): `lced-codes/Proofs/LcCore.lean`, `LcMain.lean`, and `Check/LcCheck.lean`, which prints the axioms. `scripts/check_note.py` checks the general theorem for all pairs of codes with `n ≤ 5` over `F_2` and `n ≤ 4` over `F_3`.
 
+## Double negation degrees of bounded BCK-algebras (Conjecture 4.8 of Evans)
+
+Source: C. M. Evans, *Satisfiability degrees for BCK-algebras*, Sci. Math. Jpn. 36 (2023), article no. 1, arXiv:2209.13704, Conjecture 4.8.
+
+The double negation degree of a finite bounded BCK-algebra is the proportion of elements `x` with `¬¬x = x`. For an algebra of order `n` it is one of the numbers `k/n` with `2 ≤ k ≤ n`. Evans conjectured that all of them occur, and hence every rational number in `(0, 1]`. This is true, by one explicit family of algebras.
+
+```lean
+theorem BckDouble.exists_degree_eq (n k : ℕ) (hk : 2 ≤ k) (hkn : k ≤ n) :
+    ∃ B : BoundedBCK (Fin n), B.degree = (k : ℚ) / n
+
+theorem BckDouble.exists_degree_eq_rat (q : ℚ) (h0 : 0 < q) (h1 : q ≤ 1) :
+    ∃ (n : ℕ) (B : BoundedBCK (Fin n)), B.degree = q
+```
+
+The conjecture is stated as an open `Prop` in [formal-papers-2022](https://github.com/google-deepmind/formal-papers-2022) (Google DeepMind). Evans proved the analogous conjecture for the commuting degree in arXiv:2504.17283. We found no earlier proof for the double negation degree (search on 2026-12-28).
+
+Files (no `native_decide`): `Proofs/BckDouble.lean` and `Proofs/Check/BckDouble.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -3928,6 +3946,7 @@ lake build Proofs.Check.TrapezoidA4
 lake build Proofs.Check.ToricPath
 lake build Proofs.Check.ToricPathPairs
 lake build Proofs.Check.ToricPathPatterns
+lake build Proofs.Check.BckDouble
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
