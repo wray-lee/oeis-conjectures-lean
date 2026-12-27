@@ -3722,6 +3722,26 @@ The conjecture is stated as an open `Prop` in [formal-papers-2022](https://githu
 
 Files (no `native_decide`): `Proofs/BckDouble.lean` and `Proofs/Check/BckDouble.lean`, which prints the axioms.
 
+## Chermak-Delgado ratios `1/(qp^2)` and `1/(qp^3)` (open problem of Tărnăuceanu)
+
+Source: M. Tărnăuceanu, *On a function related to the Chermak-Delgado measure of a finite group*, arXiv:2607.19588, Open problem: for which `d` is there a finite group `G` with `m(G)/|G|^2 = 1/d`, where `m(G)` is the maximum of `|H| |C_G(H)|`?
+
+The paper shows that every `d` with all prime exponents at least 2 occurs, and that no squarefree `d > 1` occurs. Here is the answer for the two smallest mixed patterns, with primes `p ≠ q`.
+
+```lean
+theorem CdRatio.realizable_sq (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
+    Realizable (q * p ^ 2) ↔ q ∣ p ^ 2 - 1
+
+theorem CdRatio.realizable_cube (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
+    Realizable (q * p ^ 3) ↔ q = 2 ∨ q = 3 ∧ (p = 2 ∨ p % 3 = 1)
+```
+
+The general problem stays open. The definition of the ratio, the theorem on squarefree `d`, and the measure of `S_4` come from [formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026) (Google DeepMind, Apache-2.0). The directory `chermak-delgado-ratio` is a separate Lake project with this dependency. We found no earlier solution of these cases (search on 2026-12-28).
+
+**How the proof works.** The ratio forces `|G/Z(G)| = d`, and every subgroup of `G/Z(G)` with abelian preimage has order at most `√d`. For `d = qp^3` a Sylow subgroup `N` of order `p^3` of `G/Z(G)` is normal, and the commutator of lifts is an alternating form on `N`. It forces an element of order `q` to act on `N` as a scalar `±1`, or as a cube root of unity on `N/Z(N)`. The groups that realize the values are semidirect products with explicit coordinates.
+
+Files (no `native_decide`): `chermak-delgado-ratio/Proofs/CdPair.lean`, `CdSyl.lean`, `CdPlane.lean`, `CdBig.lean`, `CdSmall.lean`, `CdTwist.lean` (necessity), `CdModel.lean`, `CdCubic.lean`, `CdRed.lean` (groups and reduction), `CdMain.lean`, and `Check/CdMain.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
