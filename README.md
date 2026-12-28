@@ -3828,6 +3828,19 @@ Let `S` be a commutative additively idempotent semiring (`a + a = a`). For an `n
 
 Files (no `native_decide`): `Proofs/PermAdjMain.lean`, `Proofs/PermAdjKoenig.lean`, `Proofs/PermAdjBorder.lean`, and `Proofs/Check/PermAdjMain.lean`, which prints the axioms.
 
+## Potent plus nilpotent decompositions over finite commutative rings (Conjecture of Danchev, Garcia and Gomez Lozano, arXiv:2102.10460)
+
+Source: P. Danchev, E. Garcia, M. Gomez Lozano, *Decompositions of Matrices into Potent and Square-Zero Matrices*, arXiv:2102.10460v1; Int. J. Algebra Comput. 32(2) (2022), 251-263, closing Conjecture and characteristic-$p^m$ question.
+
+Every square matrix over a finite commutative ring `R` whose Jacobson radical satisfies `Ring.jacobson R ^ m = ⊥` (`m >= 2`) is the sum of a potent matrix (`P ^ k = P` for some `k >= 2`) and a nilpotent matrix `N` with `N ^ m = 0`. Specializing to `R = ZMod (p ^ m)` proves the closing conjecture of Danchev, Garcia and Gomez Lozano (`PotentNilpotentBoundConjecture`). The bound `m` is sharp for every `m >= 2`, `n >= 1`, and prime `p` (`p • 1` cannot be decomposed with nilpotency order `m - 1`), and no uniform bound depends solely on `CharP R (p ^ m)` (counterexample `ZMod (p ^ m)[X] / (X ^ (k + 1))`).
+
+- `PotentNilp.potentNilpotentBoundConjecture`: exact type `Papers.arxiv_2102_10460.PotentNilpotentBoundConjecture` from [formal-papers-2021](https://github.com/google-deepmind/formal-papers-2021) (Google DeepMind, commit `44d59df0aa601f2129f6a1eab8d44caedfddbccc`, `arxiv/2102.10460`).
+- `PotentNilp.isPotentAddNilpotentOrderLE_matrix_of_jacobson_pow_eq_bot`: the general theorem for finite commutative rings with `Ring.jacobson R ^ m = ⊥`.
+- `PotentNilp.sharpness_potentNilpotentBound`: sharpness at `p • 1` for all `m >= 2`, `n >= 1`, prime `p`.
+- `PotentNilp.exists_finite_commRing_charP_prime_pow_not_isPotentAddNilpotentOrderLE`: negative answer to the characteristic-$p^m$ question for every bound `k >= 1`.
+
+Files (no `native_decide`): `potent-nilpotent/Proofs/PotCorner.lean`, `PotMain.lean`, and `Check/PotMain.lean`, which prints the axioms. The directory `potent-nilpotent` is a separate Lake project depending on `formal-papers-2021`.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
