@@ -4104,3 +4104,15 @@ The directory `lin-miao-guo-spread` is a separate Lake project depending on `Pap
 **How the proof works.** For each of $Ki_{5,4}$, $K_5 - e$, and $K_2 \vee \overline{K}_3$, the extremal eigenvalues of the signless Laplacian $Q = D + A$ are certified directly by explicit eigenvectors and exact sum-of-squares decompositions of the quadratic forms $\lambda_{\max}\|x\|^2 - x^{\mathsf{T}}Qx$ and $x^{\mathsf{T}}Qx - \lambda_{\min}\|x\|^2$ over $\mathbb{R}$ modulo $(\sqrt{33})^2 = 33$. Non-isomorphism with $Ki_{5,4}$ follows from edge count ($9 \ne 7$) for $K_5 - e$ and absence of a degree-$1$ vertex for $K_2 \vee \overline{K}_3$.
 
 Files (no `native_decide`): `lin-miao-guo-spread/Proofs/SpMain.lean` and `lin-miao-guo-spread/Proofs/Check/SpMain.lean`, which prints the axioms (only `propext`, `Classical.choice`, `Quot.sound`).
+
+### Fan–Li shifted uniform Ehrhart positivity conjecture (`schubert-conjecture-cf`)
+
+**Statement.** Conjecture 4.4 of N. J. Y. Fan and Y. Li, *On the Ehrhart Polynomial of Schubert Matroids*, Discrete Comput. Geom. 71 (2024), 587–626 (`arXiv:2110.11549v2`; numbered Conjecture 1.3 in v1).
+
+For integers $a, b \ge 1$ and $c \in \mathbb{Z}$, let $F(a,b,c,t)$ be the polynomial enumerating tuples $x \in \{0,\dots,t\}^{a+b}$ with $\sum_i x_i = bt + c$. The conjecture states that $F(a,b,c,t)$ has nonnegative coefficients for all $a,b \ge 1$ if and only if $c \in \{0, 1, -1\}$. The $c = 0$ case is the uniform matroid Ehrhart polynomial $i(U_{b,a+b}, t)$ (proved positive by Ferroni), and $|c| > 1$ fails already at $a = b = 1$ since $F(1,1,c,t) = t + 1 - |c|$. We prove the remaining $c = \pm 1$ cases in full generality, establishing `Papers.arxiv_2110_11549.ConjectureCF` from `google-deepmind/formal-papers-2021` (commit `44d59df0aa601f2129f6a1eab8d44caedfddbccc`).
+
+The directory `schubert-conjecture-cf` is a separate Lake project depending on `arxiv-2110-11549` (`v4.36.0`).
+
+**How the proof works.** By symmetry $F(a,b,-1,t) = F(b,a,1,t)$ it suffices to treat $c = 1$. Writing $n = a + b$, the constant term vanishes and for $1 \le m \le n - 1$ the $t^m$ coefficient equals $\sum_{j=0}^{b-1} P_{n,m,j}(b-j)^m$, where $P_{n,m}(x) = [z^m] \sum_{j=0}^n (-1)^j \binom{n}{j} x^j \binom{z+n-j}{n-1}$. Applying Chu–Vandermonde and the Stirling-number exponential generating function in $\mathbb{Q}[x][[v]]$ yields the exact factorization $P_{n,m}(x) = (1-x)^{m+1} Q_{n,m}(x)$ with $Q_{n,m}(x) = [v^{n-1}]((1-v)^{-2} S(v)^m / m!)$, where $S(v) = \sum_{k \ge 1} ((1 + x + \cdots + x^{k-1})/k) v^k$ has nonnegative polynomial coefficients. Convolving with $\sum_{k \ge 1} k^m x^k = x \tilde{A}_m(x)/(1-x)^{m+1}$ cancels $(1-x)^{m+1}$ and gives $[t^m] F(a,b,1,t) = [x^{b-1}](Q_{n,m}(x) \tilde{A}_m(x)) \ge 0$, where $\tilde{A}_m(x)$ is the Eulerian polynomial.
+
+Files (no `native_decide`): `schubert-conjecture-cf/Proofs/CfGf.lean`, `schubert-conjecture-cf/Proofs/CfMain.lean`, and `schubert-conjecture-cf/Proofs/Check/CfMain.lean`, which prints the axioms (only `propext`, `Classical.choice`, `Quot.sound`).

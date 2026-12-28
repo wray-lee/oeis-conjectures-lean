@@ -1,0 +1,19 @@
+name = "cfgroup"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-2110-11549"
+git = "https://github.com/google-deepmind/formal-papers-2021.git"
+rev = "44d59df0aa601f2129f6a1eab8d44caedfddbccc"
+subDir = "arxiv/2110.11549"
+
+[[lean_lib]]
+name = "Proofs"
