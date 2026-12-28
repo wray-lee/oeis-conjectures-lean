@@ -3816,6 +3816,18 @@ There is no counterexample of order 7. This is a SAT computation (two encodings,
 
 Files (no `native_decide`): `Proofs/ShelfPoly.lean` and `Proofs/Check/ShelfPoly.lean`, which prints the axioms.
 
+## Permanent of the permanent-adjugate over commutative additively idempotent semirings (Huang and Lian, arXiv:1205.6891)
+
+Source: Y. Huang and H. Lian, *On permanents of matrices over a commutative additively idempotent semiring*, arXiv:1205.6891; Fuzzy Systems and Mathematics (in Chinese) 28(3) (2014), 37-44, after Theorem 3.3 / Remark 3.4.
+
+Let `S` be a commutative additively idempotent semiring (`a + a = a`). For an `n x n` matrix `A`, `adj(A)` has `(i, j)` entry `per A(j|i)` (deleting row `j` and column `i`). Huang and Lian proved `per(adj A) = (per A)^(n-1)` under a diagonal-dominance hypothesis and wrote that the general case is not known. We prove that `per(adj A) = (per A)^(n-1)` holds for every `n >= 1`, every `n x n` matrix `A`, and every commutative additively idempotent semiring `S` (comparing monomials via Konig theorem and bordering).
+
+- `PermAdjMain.permanent_permAdj`: `(permAdj A).permanent = A.permanent ^ N` for `A : Matrix (Fin (N + 1)) (Fin (N + 1)) S` over `IdemCommSemiring S`.
+- `PermAdjMain.permAdj_le_pow` and `PermAdjMain.pow_le_permAdj`: the two inclusions (Konig on `expOfTerm`, and bordered matrix `PermAdjBorder.border` plus Konig).
+- `PermAdjKoenig.exists_list_permInd_sum`: Konig theorem for nonnegative integer matrices with equal line sums (via Hall marriage theorem).
+
+Files (no `native_decide`): `Proofs/PermAdjMain.lean`, `Proofs/PermAdjKoenig.lean`, `Proofs/PermAdjBorder.lean`, and `Proofs/Check/PermAdjMain.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -4043,6 +4055,7 @@ lake build Proofs.Check.ToricPathPatterns
 lake build Proofs.Check.BckDouble
 lake build Proofs.Check.BicoRankThree
 lake build Proofs.Check.ShelfPoly
+lake build Proofs.Check.PermAdjMain
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
