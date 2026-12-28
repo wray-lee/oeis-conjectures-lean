@@ -3802,6 +3802,20 @@ theorem PermMut.finrank_multilinearQuotient (K : Type*) [Field K] [NeZero (6 : K
 
 Files (no `native_decide`): `perm-mutations/Proofs/PmIdent.lean`, `PmIdentLR.lean`, `PmIdentRR.lean` (identities), `PmComm.lean`, `PmSpan.lean`, `PmEval.lean`, `PmMain.lean`, and `Check/PmMain.lean`, which prints the axioms. Build the modules one at a time if memory is short.
 
+## Shelf polynomials of connected idempotent shelves (Conjecture in Section 5 of Elhamdadi, Fernando and Goonewardena)
+
+Source: M. Elhamdadi, N. Fernando, M. Goonewardena, *Classification of Connected Shelves*, New Zealand J. Math. 56 (2025), 53-68, arXiv:2301.12286, Section 5.
+
+A shelf is a set with `(x*y)*z = (x*z)*(y*z)`. Let `r(x)` be the number of `y` with `x*y = x`, let `c(x)` be the number of `y` with `y*x = y`, and let `P(S)` be the sum of `t^r(x) s^c(x)`. The authors conjectured that `P(S) = |S| s t` for every connected idempotent shelf. This is false. The six transpositions of `S_4` under conjugation, a known connected quandle, have `P = 6 s^2 t^2`. For every `n >= 6` with `n != 7` there is also a counterexample of order `n` that is not a rack.
+
+- `ShelfPoly.counterexamples_ge6_ne7`: a counterexample of every order `n >= 6`, `n != 7`, with exact polynomials in `wedgeE_fin_poly` and `wedgeS9_fin_poly`.
+- `ShelfPoly.conjectureC2_false`: the conjecture is false. `rack_counterexample`: it fails for a quandle of order 6.
+- `ShelfPoly.lemma14`: the conjecture holds if every row is injective. `lemma15_const`: `r` and `c` are constant for connected quandles. `r_powOpE`: `r` is unbounded.
+
+There is no counterexample of order 7. This is a SAT computation (two encodings, CaDiCaL and Glucose, no proof certificate) and is not formalized. We found no earlier disproof (search on 2026-12-28).
+
+Files (no `native_decide`): `Proofs/ShelfPoly.lean` and `Proofs/Check/ShelfPoly.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -4028,6 +4042,7 @@ lake build Proofs.Check.ToricPathPairs
 lake build Proofs.Check.ToricPathPatterns
 lake build Proofs.Check.BckDouble
 lake build Proofs.Check.BicoRankThree
+lake build Proofs.Check.ShelfPoly
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
