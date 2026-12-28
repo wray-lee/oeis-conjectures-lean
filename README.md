@@ -4092,3 +4092,15 @@ To regenerate `Proofs/A262999/*.lean`, run `python scripts/a262999/gen.py`. It n
 ## Provenance
 
 These results were found and formalized with Claude (Anthropic), an AI research assistant, working under the repository owner's direction. The Lean kernel checked every claim listed above as a theorem. The numerical searches in `scripts/` are evidence only, and the text above marks them as such.
+
+## Non-uniqueness of the extremal graph for the Lin–Miao–Guo $A_\alpha$-spread conjecture at $n = 5$, $\alpha = 1/2$
+
+Source: Z. Lin, L. Miao, S. Guo, *The $A_\alpha$-spread of a graph*, Linear Algebra Appl. 606 (2020), 1–22 (restated as Conjecture 1.1 in L. Liu, Y.-Z. Fan, Y. Wang, W. Wang, *On the spread of graph-related matrices*, arXiv:2412.14789, Discrete Math. 350 (2027), 115413); also Conjecture 16 of C. S. Oliveira, L. S. de Lima, N. M. M. de Abreu, S. Kirkland, *Bounds on the $Q$-spread of a graph*, Linear Algebra Appl. 432 (2010), 2342–2351.
+
+The conjecture states that for every connected graph $G$ on $n \ge 5$ vertices and $1/2 \le \alpha < 1$, the $A_\alpha$-spread satisfies $S_\alpha(G) \le S_\alpha(Ki_{n,n-1})$ with equality if and only if $G \cong Ki_{n,n-1}$. While Liu–Fan–Wang–Wang confirmed this for sufficiently large $n$, the equality characterization fails at $n = 5$ and $\alpha = 1/2$ (half the signless Laplacian spread): both $K_5 - e$ (9 edges, degree sequence $(4,4,4,3,3)$) and the join $K_2 \vee \overline{K}_3$ (7 edges, degree sequence $(4,4,2,2,2)$, signless-Laplacian cospectral with $Ki_{5,4}$) are connected, non-isomorphic to $Ki_{5,4}$, and attain the exact same spread $\sqrt{33}/2 = S_{1/2}(Ki_{5,4})$. This refutes `SimpleGraph.LinMiaoGuoSpreadConjecture` from `google-deepmind/formal-papers` (commit `73c76b4ba5589d4214cc55baeacc7d3984d29c86`).
+
+The directory `lin-miao-guo-spread` is a separate Lake project depending on `PaperLib` (`v4.36.0`).
+
+**How the proof works.** For each of $Ki_{5,4}$, $K_5 - e$, and $K_2 \vee \overline{K}_3$, the extremal eigenvalues of the signless Laplacian $Q = D + A$ are certified directly by explicit eigenvectors and exact sum-of-squares decompositions of the quadratic forms $\lambda_{\max}\|x\|^2 - x^{\mathsf{T}}Qx$ and $x^{\mathsf{T}}Qx - \lambda_{\min}\|x\|^2$ over $\mathbb{R}$ modulo $(\sqrt{33})^2 = 33$. Non-isomorphism with $Ki_{5,4}$ follows from edge count ($9 \ne 7$) for $K_5 - e$ and absence of a degree-$1$ vertex for $K_2 \vee \overline{K}_3$.
+
+Files (no `native_decide`): `lin-miao-guo-spread/Proofs/SpMain.lean` and `lin-miao-guo-spread/Proofs/Check/SpMain.lean`, which prints the axioms (only `propext`, `Classical.choice`, `Quot.sound`).
