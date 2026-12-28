@@ -3841,6 +3841,19 @@ Every square matrix over a finite commutative ring `R` whose Jacobson radical sa
 
 Files (no `native_decide`): `potent-nilpotent/Proofs/PotCorner.lean`, `PotMain.lean`, and `Check/PotMain.lean`, which prints the axioms. The directory `potent-nilpotent` is a separate Lake project depending on `formal-papers-2021`.
 
+## Maximal order-index of matrices over noncommutative inclines (Cao--Kim--Roush 1984 / Han--Sin 2015, arXiv:1510.07383)
+
+Source: Z. Q. Cao, K. H. Kim, F. W. Roush, *Incline Algebra and Applications* (Wiley, 1984), Section 5.5, fourth open problem; S. C. Han and G. S. Sin, *Order-indices and order-periods of 3x3 matrices over commutative inclines*, arXiv:1510.07383v1 (2015), Section 5.
+
+Over a noncommutative incline (`IdemSemiring` with `a * b <= a` and `a * b <= b`), the universal matrix power inequality `X ^ r <= X ^ s` holds for all `n x n` matrices iff every length-`r` walk on `Fin n` admits a length-`s` kept subwalk (same endpoints, edge list a subsequence). For every `n >= 2`, there exists `d > 0` such that `X ^ (s + d) <= X ^ s` holds universally for `n x n` matrices over noncommutative inclines if and only if `s >= n * (n - 1)` (contrasting with the commutative threshold `(n - 1) ^ 2 + 1` of Han and Li 2007). In particular, at `n = 3`, `X ^ 11 <= X ^ 5` fails over noncommutative inclines, answering the Cao--Kim--Roush / Han--Sin open problem negatively.
+
+- `Incl.max_order_index`: for `n >= 2` and `s : Nat`, `(∃ d, 0 < d ∧ PowLe n (s + d) s) ↔ n * (n - 1) ≤ s`.
+- `Incl.not_powLe_eleven_five`: `¬ PowLe 3 11 5`.
+- `Incl.powLe_iff_shortens`: `PowLe n r s ↔ Shortens (Fin n) r s` (via the free noncommutative incline `FreeIncline`).
+- `InclUpper.exists_shortens` and `Incl.not_shortens`: upper bound (explicit `M > 0`) and lower-bound counterexample family.
+
+Files (no `native_decide`): `Proofs/InclDefs.lean`, `Proofs/InclAlg.lean`, `Proofs/InclLower.lean`, `Proofs/InclUtil.lean`, `Proofs/InclUpper1.lean`, `Proofs/InclUpper2.lean`, `Proofs/InclUpper.lean`, `Proofs/InclMain.lean`, and `Proofs/Check/InclMain.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.
@@ -4069,6 +4082,7 @@ lake build Proofs.Check.BckDouble
 lake build Proofs.Check.BicoRankThree
 lake build Proofs.Check.ShelfPoly
 lake build Proofs.Check.PermAdjMain
+lake build Proofs.Check.InclMain
 ```
 
 Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`, and some use fewer: the JIS 14.3.6 counterexamples, `PFDyck.pf_spec` and `kw_vR2_witness` use only `propext` and `Quot.sound`, `Singmaster.coresOf_27744_enum` and `BGShuffle.not_symmetric_6_32` use only `propext`.
