@@ -3777,7 +3777,7 @@ lemma Prol.card_minProlific_familyM {k : ℕ} (hk : 1 ≤ k) :
 theorem Prol.albertTannock : AlbertTannockProlificConjecture
 ```
 
-The definitions, the automaton, the cases `k ≤ 8`, and the statement `AlbertTannockProlificConjecture` come from [formal-papers-2019](https://github.com/google-deepmind/formal-papers-2019) (Google DeepMind, Apache-2.0). The directory `prolific-compositions` is a separate Lake project with this dependency. We found no earlier proof (search on 2026-12-28).
+The definitions, the automaton, the cases `k ≤ 8`, and the statement `AlbertTannockProlificConjecture` come from [formal-papers-2019](https://github.com/google-deepmind/formal-papers-2019) (Google DeepMind, Apache-2.0). The directory `prolific-compositions` is a separate Lake project with this dependency. This classification (and with it Conjecture 1) was previously proved in M. Tannock, *Prolific Structures in Combinatorial Classes*, PhD thesis, University of Otago, 2020, Chapter 4, Section 4.3, Proposition 4.41 (pp. 56–58), https://hdl.handle.net/10523/10463. Our note gives an independent proof directly from the Albert–Tannock automaton together with a Lean 4 formalization closing `AlbertTannockProlificConjecture`.
 
 **How the proof works.** The automaton of the paper gives a criterion for prolificity in terms of the positions of the parts that are at least 2. A short lemma on gaps between integers then shows that every prolific composition contains one of `k + 1` explicit compositions. These are prolific, and none contains another.
 
