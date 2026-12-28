@@ -3764,6 +3764,25 @@ Here `C2 = ℂ × ℂ` through the idempotent components, and a number is outsid
 
 Files (no `native_decide`): `Proofs/BicoRank.lean`, `Proofs/BicoRankThree.lean`, and `Proofs/Check/BicoRankThree.lean`, which prints the axioms.
 
+## The number of minimal prolific compositions (Conjecture 1 of Albert and Tannock)
+
+Source: M. Albert, M. Tannock, *Prolific Compositions*, Discrete Math. Theor. Comput. Sci. 21:2 (2019), article 10, arXiv:1904.05533, Conjecture 1.
+
+A composition `v` is `u`-prolific if every proper extension of `v` contains more occurrences of `u` than `v` does. Albert and Tannock conjectured that for every `r` some `u` has exactly `r` minimal `u`-prolific compositions, and checked by computer that `1 2 2 1^k 2 2 1` has `k + 1` of them for `k ≤ 8`. This holds for every `k`.
+
+```lean
+lemma Prol.card_minProlific_familyM {k : ℕ} (hk : 1 ≤ k) :
+    (minProlific (familyM k)).card = k + 1
+
+theorem Prol.albertTannock : AlbertTannockProlificConjecture
+```
+
+The definitions, the automaton, the cases `k ≤ 8`, and the statement `AlbertTannockProlificConjecture` come from [formal-papers-2019](https://github.com/google-deepmind/formal-papers-2019) (Google DeepMind, Apache-2.0). The directory `prolific-compositions` is a separate Lake project with this dependency. We found no earlier proof (search on 2026-12-28).
+
+**How the proof works.** The automaton of the paper gives a criterion for prolificity in terms of the positions of the parts that are at least 2. A short lemma on gaps between integers then shows that every prolific composition contains one of `k + 1` explicit compositions. These are prolific, and none contains another.
+
+Files (no `native_decide`): `prolific-compositions/Proofs/PrComb.lean`, `PrDefs.lean`, `PrCrit.lean`, `PrMain.lean`, and `Check/PrMain.lean`, which prints the axioms.
+
 ## Build
 
 You need Lean `v4.36.0` (see `lean-toolchain`) and Mathlib tag `v4.36.0`. The exact Mathlib commit is pinned in `lake-manifest.json`.

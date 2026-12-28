@@ -1,0 +1,19 @@
+name = "prolgroup"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-1904-05533"
+git = "https://github.com/google-deepmind/formal-papers-2019.git"
+rev = "3345dc9d42e49acc6b62889c2b99f7de6d555683"
+subDir = "arxiv/1904.05533"
+
+[[lean_lib]]
+name = "Proofs"
