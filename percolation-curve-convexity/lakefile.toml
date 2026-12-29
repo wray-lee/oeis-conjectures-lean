@@ -1,0 +1,19 @@
+name = "percgroup"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+packagesDir = "../.lake/packages"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "arxiv-2510-03922"
+git = "https://github.com/google-deepmind/formal-papers-2025.git"
+rev = "2b76adaaed316373e74e4d8467083fc1f8d8b6c7"
+subDir = "arxiv/2510.03922"
+
+[[lean_lib]]
+name = "Proofs"
