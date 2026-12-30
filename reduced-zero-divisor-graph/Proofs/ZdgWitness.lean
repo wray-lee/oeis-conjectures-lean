@@ -37,9 +37,8 @@ section KTJ
 
 variable {S : Type*} [SemigroupWithZero S] [IsMulCommutative S]
 
-/-- Membership in `Semigroup.nonZeroZeroDivisors` of an explicit pair in the
-KTJ semiring product, from the underlying value being nonzero and annihilated
-by a fixed nonzero element. -/
+/-- The zero-divisor graph of the semigroup `P(3) × ℤ/4` proposed by Khiste,
+Tarte and Joshi as a counterexample is not complemented. -/
 theorem ktj_not_isComplemented :
     ¬ (Semigroup.zeroDivisorGraph
       (Semigroup.InfSemigroup (Set (Fin 3)) × ZMod 4)).IsComplemented := by
