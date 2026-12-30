@@ -4168,3 +4168,9 @@ Files (Lean `v4.36.0`, Mathlib `v4.36.0`, no `native_decide`): `Proofs/TrDefs.le
 Answers Problem 5.1 of M. Sabeel K and K. Paramasivam (*Ars Combinatoria* 168 (2026), 29–48, `arXiv:2308.00796`): for every `k` there is an infinite commutative ring `R`, not an integral domain, with `Det(Γ(R)) = k` (`ZeroDivDet.exists_infinite_detNum_eq`). The ring is `B × F₂^(2^k)` with `B` an infinite atomless rigid Boolean ring (`exists_rigid_atomless_booleanRing`); the existence of rigid Boolean algebras is classical (Jónsson 1951). Also `Det(Γ(B × F₂^m)) = ⌈log₂ m⌉` (`detNum_prod_fin`).
 
 Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/DetDefs.lean`, `Proofs/DetProd.lean`, `Proofs/DetRigidAlg.lean`, `Proofs/DetMain.lean`, and `Proofs/Check/DetMain.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+### Clique number of the zero-divisor graph of Lipschitz quaternions modulo N (`Proofs/ZdgQuaternion.lean`)
+
+B. A. Rather, *Block structure and spectrum of zero-divisor graphs of Lipschitz quaternion rings modulo n*, arXiv:2603.20947v2, Open Problem 8.3, asks for the clique number and the characteristic polynomial of the graph modulo $2^t$. The clique-number part: it equals $4^t-1$ for every $t\ge 2$. More generally it equals $N^2-1$ for every $N\ge 3$ of the form $m^2$ or $2m^2$, and in any finite ring of order at most $S^2$ ($S\ge 7$) with a symmetric generating character, a set of nonzero elements annihilating pairwise on one side has at most $S-1$ elements. The characteristic polynomial is not treated.
+
+Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/ZdgQuaternion.lean` and `Proofs/Check/ZdgQuaternion.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
