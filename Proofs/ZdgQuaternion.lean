@@ -193,7 +193,7 @@ lemma add_le_of_sq_mul_two_pow_le {S s c : ℕ} (hS : 5 ≤ S) (hs : 1 ≤ s)
     exact absurd h3 (not_le.2 (sq_lt_two_pow' d))
 
 /-- In a finite ring with a symmetric generating character (a finite symmetric ring) of order at
-most `S²`, with `S ≥ 7`, a set of nonzero elements which pairwise annihilate on at least one
+most `S²`, with `S ≥ 5`, a set of nonzero elements which pairwise annihilate on at least one
 side has at most `S - 1` elements. -/
 theorem card_annihilating_le {R : Type*} [Ring R] [Finite R] {n : ℕ} [NeZero n]
     (l : R →+ ZMod n) (hl : ∀ x y, l (x * y) = l (y * x))

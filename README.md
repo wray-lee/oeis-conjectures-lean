@@ -4175,11 +4175,12 @@ B. A. Rather, *Block structure and spectrum of zero-divisor graphs of Lipschitz 
 
 Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/ZdgQuaternion.lean` and `Proofs/Check/ZdgQuaternion.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
 
+**Version 2 (`Proofs/ZdgChain.lean`).** For every finite commutative chain ring `R` with residue field of order `q` and nilpotency index `t`, the zero-divisor graph of `M₂(R)` has clique number `q^(2t) - 1` if `t` is even and `q^(2t-1) + 1` if `t` is odd (`ZdgChain.cliqueNum_matrix`). Hence for odd primes `p` the Lipschitz quaternions modulo `p^t` have clique number `p^(2t) - 1` or `p^(2t-1) + 1` (`ZdgChain.cliqueNum_zdg_odd_prime_pow`).
+
+The clique number of this graph for `N = 2^t` is also announced, without a value in the abstract, by G. Govind and Chithra A. V. (SSRN `10.2139/ssrn.6919458`, June 2026).
 
 ### Knit degree of finite monogenic inverse semigroups (`Proofs/KnitDegree.lean`)
 
 T. Paulista (`arXiv:2511.10612v1`, Problem 7.2) asked whether some inverse semigroup has knit degree greater than 1. This was answered by R. Ramirez (DOI `10.20944/preprints202609.2099.v1`, 2026-09-24), including an example of order 16 and the fact that only the values 1 and 2 occur. This file proves that answer independently (`KnitMono.exists_inverse_semigroup_knitDegree_two`) and classifies all finite monogenic inverse semigroups: for index `k` and period `n`: there is no left path if `k ≤ 2` (`no_leftPath`), the knit degree is 2 if `k = 3` and `n ≥ 3` (`knitDegree_three`), and 1 if `k ≥ 4`, or `k = 3` and `n ≤ 2` (`knitDegree_one`).
 
 `Proofs/Check/KnitDegree.lean` prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
-
-**Version 2 (`Proofs/ZdgChain.lean`).** For every finite commutative chain ring `R` with residue field of order `q` and nilpotency index `t`, the zero-divisor graph of `M₂(R)` has clique number `q^(2t) - 1` if `t` is even and `q^(2t-1) + 1` if `t` is odd (`ZdgChain.cliqueNum_matrix`). Hence for odd primes `p` the Lipschitz quaternions modulo `p^t` have clique number `p^(2t) - 1` or `p^(2t-1) + 1` (`ZdgChain.cliqueNum_zdg_odd_prime_pow`). The threshold of the symmetric ring bound is now `S ≥ 5`.
