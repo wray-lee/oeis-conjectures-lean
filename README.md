@@ -4185,6 +4185,8 @@ T. Paulista (`arXiv:2511.10612v1`, Problem 7.2) asked whether some inverse semig
 
 `Proofs/Check/KnitDegree.lean` prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
 
-### Clique numbers of zero-divisor graphs of 3×3 matrices over a finite field (`Proofs/ZdgMat3.lean`)
+### Clique numbers of zero-divisor graphs of 3×3 and 4×4 matrices over a finite field (`Proofs/ZdgMat3.lean`, `Proofs/ZdgMat4Graph.lean`)
 
-A. Đurić, S. Jevđenić and N. Stopar, *Compressed zero-divisor graphs of matrix rings over finite fields*, arXiv:1810.02776, Question 3.8, asks for the clique number of the undirected compressed zero-divisor graph of `M_n(F_q)`. For `n = 3` it is `2q + 5` (`ZdgMat3.cliqueNum_czdg`); if every vertex of a clique must also carry a loop it is `2q + 2` (`ZdgMat3.loopClique_czdg`). The zero-divisor graph of `M_3(F_q)` itself has clique number `2q² - q + 2` (`ZdgMat3.cliqueNum_mzdg`). The upper bounds come from a weighted bound on point-line pairs of a projective plane (`Proofs/ZdgInc.lean`). The case `n ≥ 4` is not treated.
+A. Đurić, S. Jevđenić and N. Stopar, *Compressed zero-divisor graphs of matrix rings over finite fields*, arXiv:1810.02776, Question 3.8, asks for the clique number of the undirected compressed zero-divisor graph of `M_n(F_q)`. For `n = 3` it is `2q + 5` (`ZdgMat3.cliqueNum_czdg`); if every vertex of a clique must also carry a loop it is `2q + 2` (`ZdgMat3.loopClique_czdg`). The zero-divisor graph of `M_3(F_q)` itself has clique number `2q² - q + 2` (`ZdgMat3.cliqueNum_mzdg`). The upper bounds come from a weighted bound on point-line pairs of a projective plane (`Proofs/ZdgInc.lean`). 
+
+For `n = 4` the clique number of the compressed graph is `3q² + 2q + 7` (`ZdgMat4.cliqueNum_czdg`), with the upper bound for subspace pairs in `PG(3,q)` as `ZdgMat4.model`; files `Proofs/ZdgMat4.lean`, `Proofs/ZdgMat4Main.lean`, `Proofs/ZdgMat4Graph.lean` and `Proofs/Check/ZdgMat4.lean`. The cases `n ≥ 5` are not treated.
