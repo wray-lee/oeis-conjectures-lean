@@ -4196,3 +4196,9 @@ For `n = 4` the clique number of the compressed graph is `3q² + 2q + 7` (`ZdgMa
 S. Rahimi and A. Nikseresht (`arXiv:2404.07189`, Problem 2.14) ask for the finite rings whose generalized unit graph (distinct `x, y` adjacent when `x + u y` is a unit for some unit `u`) is well-covered or Cohen-Macaulay. It is well-covered exactly when `R` is a field or `R/J(R)` is Boolean (`GenUnit.wellCovered_iff`). The Cohen-Macaulay rings are the fields and the finite Boolean rings: `GenUnit.not_one_diff_of_radical` and `GenUnit.maxIndep_iff_of_radical_eq_bot` give the combinatorial input; the standard facts about Cohen-Macaulay and shellable complexes are not formalized.
 
 Files: `Proofs/GenUnit.lean`, `Proofs/GenUnitMain.lean`, `Proofs/Check/GenUnit.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+### Domination and total domination in unit graphs (`Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`)
+
+T. Du and A. Gan (*Axioms* 14 (2025), 399) ask two questions about the unit graph (distinct `x, y` adjacent when `x + y` is a unit). Open problem 2: is `γ = γ_t` when the Jacobson radical is nonzero? Yes, for every ring (`UnitDom.domNum_eq_totalDomNum`). Open problem 1: is `γ(G(Z_n)) = γ_t(G(Z_n))` for squarefree `n` with at least five prime factors? No: for `n = 2310`, `γ ≤ 13` and `γ_t = 14` (`UnitDom.domNum_lt_totalDomNum_2310`, `UnitDom.totalDomNum_2310`).
+
+Files: `Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`, `Proofs/Check/UnitDom.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
