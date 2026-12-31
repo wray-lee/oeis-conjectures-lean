@@ -4178,7 +4178,7 @@ Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/ZdgQuaternion.lean` and `Proo
 
 ### Knit degree of finite monogenic inverse semigroups (`Proofs/KnitDegree.lean`)
 
-Answers Problem 7.2 of T. Paulista, *Commuting graphs of inverse semigroups and completely regular semigroups* (`arXiv:2511.10612v1`): is there an inverse semigroup whose commuting graph has knit degree greater than 1? Yes. The finite monogenic inverse semigroup of index 3 and period 3 has 16 elements and knit degree 2 (`KnitMono.exists_inverse_semigroup_knitDegree_two`). More generally, for index `k` and period `n`: there is no left path if `k ≤ 2` (`no_leftPath`), the knit degree is 2 if `k = 3` and `n ≥ 3` (`knitDegree_three`), and 1 if `k ≥ 4`, or `k = 3` and `n ≤ 2` (`knitDegree_one`).
+T. Paulista (`arXiv:2511.10612v1`, Problem 7.2) asked whether some inverse semigroup has knit degree greater than 1. This was answered by R. Ramirez (DOI `10.20944/preprints202609.2099.v1`, 2026-09-24), including an example of order 16 and the fact that only the values 1 and 2 occur. This file proves that answer independently (`KnitMono.exists_inverse_semigroup_knitDegree_two`) and classifies all finite monogenic inverse semigroups: for index `k` and period `n`: there is no left path if `k ≤ 2` (`no_leftPath`), the knit degree is 2 if `k = 3` and `n ≥ 3` (`knitDegree_three`), and 1 if `k ≥ 4`, or `k = 3` and `n ≤ 2` (`knitDegree_one`).
 
 `Proofs/Check/KnitDegree.lean` prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
 
