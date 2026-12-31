@@ -168,7 +168,7 @@ lemma sq_lt_two_pow' (d : ℕ) : (d + 2) ^ 2 < 2 ^ (d + 3) := by
     rw [show k + 1 + 3 = (k + 3) + 1 by ring, pow_succ (2 : ℕ) (k + 3)]
     omega
 
-lemma add_le_of_sq_mul_two_pow_le {S s c : ℕ} (hS : 7 ≤ S) (hs : 1 ≤ s)
+lemma add_le_of_sq_mul_two_pow_le {S s c : ℕ} (hS : 5 ≤ S) (hs : 1 ≤ s)
     (h : s ^ 2 * 2 ^ c ≤ S ^ 2) : s + c ≤ S := by
   have hsS : s ≤ S := by
     have : s ^ 2 ≤ S ^ 2 := le_trans (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos c)) h
@@ -200,7 +200,7 @@ theorem card_annihilating_le {R : Type*} [Ring R] [Finite R] {n : ℕ} [NeZero n
     (hnd : ∀ x, (∀ y, l (x * y) = 0) → x = 0)
     (C : Finset R) (h0 : (0 : R) ∉ C)
     (hC : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → x * y = 0 ∨ y * x = 0)
-    {S : ℕ} (hS : 7 ≤ S) (hR : Nat.card R ≤ S ^ 2) : C.card + 1 ≤ S := by
+    {S : ℕ} (hS : 5 ≤ S) (hR : Nat.card R ≤ S ^ 2) : C.card + 1 ≤ S := by
   obtain ⟨s, c, hs, hsc, hcard⟩ := card_orthogonal_le
     ((AddMonoidHom.mul : R →+ R →+ R).compr₂ l) (fun x y => hl x y) (fun x h => hnd x h) C h0
     (fun x hx y hy hxy => by
