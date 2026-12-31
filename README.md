@@ -4174,3 +4174,10 @@ Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/DetDefs.lean`, `Proofs/DetPro
 B. A. Rather, *Block structure and spectrum of zero-divisor graphs of Lipschitz quaternion rings modulo n*, arXiv:2603.20947v2, Open Problem 8.3, asks for the clique number and the characteristic polynomial of the graph modulo $2^t$. The clique-number part: it equals $4^t-1$ for every $t\ge 2$. More generally it equals $N^2-1$ for every $N\ge 3$ of the form $m^2$ or $2m^2$, and in any finite ring of order at most $S^2$ ($S\ge 7$) with a symmetric generating character, a set of nonzero elements annihilating pairwise on one side has at most $S-1$ elements. The characteristic polynomial is not treated.
 
 Files (Lean `v4.36.0`, Mathlib `v4.36.0`): `Proofs/ZdgQuaternion.lean` and `Proofs/Check/ZdgQuaternion.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+
+### Knit degree of finite monogenic inverse semigroups (`Proofs/KnitDegree.lean`)
+
+Answers Problem 7.2 of T. Paulista, *Commuting graphs of inverse semigroups and completely regular semigroups* (`arXiv:2511.10612v1`): is there an inverse semigroup whose commuting graph has knit degree greater than 1? Yes. The finite monogenic inverse semigroup of index 3 and period 3 has 16 elements and knit degree 2 (`KnitMono.exists_inverse_semigroup_knitDegree_two`). More generally, for index `k` and period `n`: there is no left path if `k ≤ 2` (`no_leftPath`), the knit degree is 2 if `k = 3` and `n ≥ 3` (`knitDegree_three`), and 1 if `k ≥ 4`, or `k = 3` and `n ≤ 2` (`knitDegree_one`).
+
+`Proofs/Check/KnitDegree.lean` prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
