@@ -4202,3 +4202,9 @@ Files: `Proofs/GenUnit.lean`, `Proofs/GenUnitMain.lean`, `Proofs/Check/GenUnit.l
 T. Du and A. Gan (*Axioms* 14 (2025), 399) ask two questions about the unit graph (distinct `x, y` adjacent when `x + y` is a unit). Open problem 2: is `γ = γ_t` when the Jacobson radical is nonzero? Yes, for every ring (`UnitDom.domNum_eq_totalDomNum`). Open problem 1: is `γ(G(Z_n)) = γ_t(G(Z_n))` for squarefree `n` with at least five prime factors? No: for `n = 210p` with any prime `p ≥ 11`, `γ = 13` and `γ_t = 14` (`UnitDom.domNum_and_totalDomNum`, `UnitDom.domNum_lt_totalDomNum`).
 
 Files: `Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`, `Proofs/UnitDomExact.lean`, `Proofs/Check/UnitDom.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+### Vertex connectivity of unit graphs (`Proofs/UnitConn.lean`, `Proofs/UnitConnRing.lean`)
+
+A. Alsaluli, W. Fakieh and H. Alashwali (*Axioms* 13 (2024), 873) conjecture that for odd `n` with least prime `p` the unit graph of `Z_n` has vertex connectivity `(p - 2) n / p`. Both conjectures are false (`UnitConn.not_conjectureI` at `n = 2431`, `UnitConn.not_conjectureII` at `n = 25025`). For every finite commutative ring in which `2` is a unit the connectivity is the minimum of `(|R| / ∏ q) (∏ (q - 1) - 1)` over nonempty sets of maximal ideals with residue fields of order `q` (`UnitConn.vertex_connectivity`).
+
+Files: `Proofs/UnitConn.lean`, `Proofs/UnitConnRing.lean`, `Proofs/Check/UnitConn.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
