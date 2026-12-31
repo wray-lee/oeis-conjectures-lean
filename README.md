@@ -4184,3 +4184,7 @@ The clique number of this graph for `N = 2^t` is also announced, without a value
 T. Paulista (`arXiv:2511.10612v1`, Problem 7.2) asked whether some inverse semigroup has knit degree greater than 1. This was answered by R. Ramirez (DOI `10.20944/preprints202609.2099.v1`, 2026-09-24), including an example of order 16 and the fact that only the values 1 and 2 occur. This file proves that answer independently (`KnitMono.exists_inverse_semigroup_knitDegree_two`) and classifies all finite monogenic inverse semigroups: for index `k` and period `n`: there is no left path if `k ≤ 2` (`no_leftPath`), the knit degree is 2 if `k = 3` and `n ≥ 3` (`knitDegree_three`), and 1 if `k ≥ 4`, or `k = 3` and `n ≤ 2` (`knitDegree_one`).
 
 `Proofs/Check/KnitDegree.lean` prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+### Clique numbers of zero-divisor graphs of 3×3 matrices over a finite field (`Proofs/ZdgMat3.lean`)
+
+A. Đurić, S. Jevđenić and N. Stopar, *Compressed zero-divisor graphs of matrix rings over finite fields*, arXiv:1810.02776, Question 3.8, asks for the clique number of the undirected compressed zero-divisor graph of `M_n(F_q)`. For `n = 3` it is `2q + 5` (`ZdgMat3.cliqueNum_czdg`); if every vertex of a clique must also carry a loop it is `2q + 2` (`ZdgMat3.loopClique_czdg`). The zero-divisor graph of `M_3(F_q)` itself has clique number `2q² - q + 2` (`ZdgMat3.cliqueNum_mzdg`). The upper bounds come from a weighted bound on point-line pairs of a projective plane (`Proofs/ZdgInc.lean`). The case `n ≥ 4` is not treated.
