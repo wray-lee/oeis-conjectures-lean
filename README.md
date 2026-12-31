@@ -4199,6 +4199,6 @@ Files: `Proofs/GenUnit.lean`, `Proofs/GenUnitMain.lean`, `Proofs/Check/GenUnit.l
 
 ### Domination and total domination in unit graphs (`Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`)
 
-T. Du and A. Gan (*Axioms* 14 (2025), 399) ask two questions about the unit graph (distinct `x, y` adjacent when `x + y` is a unit). Open problem 2: is `γ = γ_t` when the Jacobson radical is nonzero? Yes, for every ring (`UnitDom.domNum_eq_totalDomNum`). Open problem 1: is `γ(G(Z_n)) = γ_t(G(Z_n))` for squarefree `n` with at least five prime factors? No: for `n = 2310`, `γ ≤ 13` and `γ_t = 14` (`UnitDom.domNum_lt_totalDomNum_2310`, `UnitDom.totalDomNum_2310`).
+T. Du and A. Gan (*Axioms* 14 (2025), 399) ask two questions about the unit graph (distinct `x, y` adjacent when `x + y` is a unit). Open problem 2: is `γ = γ_t` when the Jacobson radical is nonzero? Yes, for every ring (`UnitDom.domNum_eq_totalDomNum`). Open problem 1: is `γ(G(Z_n)) = γ_t(G(Z_n))` for squarefree `n` with at least five prime factors? No: for `n = 210p` with any prime `p ≥ 11`, `γ ≤ 13` and `γ_t = 14` (`UnitDom.domNum_le_and_totalDomNum`, `UnitDom.domNum_lt_totalDomNum`).
 
 Files: `Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`, `Proofs/Check/UnitDom.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
