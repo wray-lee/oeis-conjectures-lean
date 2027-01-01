@@ -4238,3 +4238,8 @@ Files: `Proofs/UnitConn.lean`, `Proofs/UnitConnRing.lean`, `Proofs/Check/UnitCon
 For the field with `q` elements the zero-divisor graph of `M₃(F_q)` has clique number `2q² - q + 2`, while its chromatic number is at least `(q² - 1)(q² + q + 1) / (⌊√(q³)⌋ + 1)`, of order `q^(5/2)` (`ZdgM3Chi.le_chromaticNumber`). Hence `C·ω < χ` whenever `q > 16C²` (`ZdgM3Chi.mul_cliqueNum_lt_chromaticNumber`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgM3Chi.lean`).
 
 For `q = r²` the order is sharp up to a logarithm: with `n = (q² - 1)(q² + q + 1)` the graph is colourable with `(n / (r³ - r) + 1)(log₂ n + 1) + q² + q + 2` colours (`ZdgM3Up.colorable_of_card_sq`, `Proofs/ZdgM3Up.lean`), so `χ = O(q^(5/2) log q)`.
+
+### Clique and chromatic numbers over M_n(F_q) (`Proofs/ZdgMnOdd.lean`, `Proofs/ZdgMnClique.lean`)
+
+For every `n` the clique number of the zero-divisor graph of `M_n(F_q)` lies between `q^⌊n²/4⌋ - 1` (`ZdgMnClique.le_cliqueNum`) and `c_n q^⌊n²/4⌋` (`ZdgMnClique.cliqueNum_le`). For `n = 2k+1` the chromatic number is at least `[k+1]² |GL_k(F_q)| / (1 + √q [k])`, of order `q^(k²+k+1/2)`, where `[m] = 1 + q + ... + q^(m-1)` (`ZdgMnOdd.le_chromaticNumber`). Hence `C·ω < χ` for every odd `n ≥ 3` and all large `q` (`ZdgMnClique.mul_cliqueNum_lt_chromaticNumber`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgMnOdd.lean`, `Proofs/Check/ZdgMnClique.lean`).
+
