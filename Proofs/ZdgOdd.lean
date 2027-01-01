@@ -597,8 +597,9 @@ theorem card_unitsAt (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
 
 /-! ### The upper bound -/
 
-theorem colorable_chain (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
-    (zdg (M₂ R)).Colorable (q ^ (4 * s + 1) - 1 + ZdgEven.sp (q + 1)) := by
+theorem exists_colouring (h : Chain π (2 * s + 1) q) :
+    ∃ col : M₂ R → (box π (s + 1) ⊕ Fin ((q - 1) * q ^ (4 * s))) ⊕ Fin (ZdgEven.sp (q + 1)),
+      (∀ x y, x ≠ y → x * y = 0 → col x ≠ col y) ∧ ∀ x w, col x = .inr w → x * x ≠ 0 := by
   have := isMax h
   have hq := h.two_le
   have cP : Fintype.card (ZdgChi.Pt (Res π)) = q + 1 := by rw [ZdgChi.card_pt, card_res h]
@@ -615,19 +616,30 @@ theorem colorable_chain (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
     have := ZdgEven.exists_arc_colour (ZdgChi.Pt (Res π))
     rwa [cP] at this
   set L := (q - 1) * q ^ (4 * s) with hL
-  set m0 := (q - 1) * (q - 1) * q ^ (4 * s - 1) with hm0
+  set m0 := if s = 0 then 0 else (q - 1) * (q - 1) * q ^ (4 * s - 1) with hm0
   have m0L : m0 ≤ L := by
-    rw [hm0, hL, mul_assoc]
+    rw [hm0, hL]
+    split_ifs with c
+    · exact Nat.zero_le _
+    rw [mul_assoc]
     refine Nat.mul_le_mul_left _ ?_
     rw [show q ^ (4 * s) = q * q ^ (4 * s - 1) by rw [← pow_succ']; congr 1; omega]
     exact Nat.mul_le_mul_right _ (by omega)
   have em : ∀ p : ZdgChi.Pt (Res π), ∃ f : loopsAt π s p → Fin L, Function.Injective f ∧
       ∀ x, (f x).1 < m0 → Good π s x.1 := fun p =>
-    exists_prefix _ (card_good h hs p) (by rw [Fintype.card_coe]; exact card_loopsAt_le h p)
+    exists_prefix _ (show m0 ≤ _ by
+      rw [hm0]
+      split_ifs with c
+      · exact Nat.zero_le _
+      · exact card_good h (by omega) p) (by rw [Fintype.card_coe]; exact card_loopsAt_le h p)
   choose em em_inj em_good using em
   set N : ℕ → ℕ := fun v => (q ^ (2 * s + 1 - 2 * v) - q ^ (2 * s + 1 - 2 * v - 1)) * q ^ (4 * v)
     + ZdgEven.sp (pts π (2 * s + 1 - 2 * v)).card with hN
   have total : ∑ v ∈ range s, N v ≤ m0 + (unitsAt π s).card := by
+    rcases Nat.eq_zero_or_pos s with s0 | hs
+    · rw [show range s = ∅ by rw [s0, range_zero], sum_empty]
+      exact Nat.zero_le _
+    rw [hm0, if_neg (by omega : s ≠ 0)]
     refine le_trans ?_ (Nat.add_le_add_left (card_unitsAt h hs) _)
     have := count_low hq hs (fun v => (pts π (2 * s + 1 - 2 * v)).card) fun v hv => by
       have := card_pts h (n := 2 * s + 1 - 2 * v) (by omega) (by omega)
@@ -836,10 +848,40 @@ theorem colorable_chain (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
       · exact ml x y bx ax by' (.inl k)
       · exact (ml y x by' ay bx (.inr k)).symm
       · exact ll x y bx by' ne k
-  have z1 : Dv π (s + 1) (0 : M₂ R) := fun i j => by simp
+  refine ⟨fun x => (Equiv.sumAssoc _ _ _).symm (c x),
+    fun x y ne k e => proper x y ne k ((Equiv.sumAssoc _ _ _).symm.injective e), fun x w e k => ?_⟩
+  have e : c x = .inr (.inr w) := by simpa using congrArg (Equiv.sumAssoc _ _ _) e
+  by_cases a : Dv π (s + 1) x
+  · rw [ch x a] at e
+    exact absurd e (by simp [Ξ])
+  by_cases b : Dv π s x
+  · rw [cm x a b] at e
+    have k' : red π (Y x b a) * red π (Y x b a) = 0 := by
+      rw [← mul_level h, ← hY x b a]
+      exact k
+    have dx : (red π (Y x b a)).det = 0 := by
+      by_contra nz
+      have u : IsUnit (red π (Y x b a)) :=
+        (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 nz)
+      exact hY0 x b a (u.mul_right_eq_zero.1 k')
+    simp only [mid, dif_pos dx] at e
+    have loop : (z x b a dx).1 = (z x b a dx).2.1 := by
+      have : ZdgChi.mat (z x b a dx) * ZdgChi.mat (z x b a dx) = 0 := by
+        rw [hz]
+        exact k'
+      exact ((ZdgChi.mat_mul _ _).1 this).symm
+    rw [dif_pos loop] at e
+    exact absurd e (by simp [Ξ])
+  · rw [cl x b] at e
+    rcases el : low x b with i | u <;> rw [el] at e <;> simp [pool, Ξ] at e
+
+theorem colorable_chain (h : Chain π (2 * s + 1) q) :
+    (zdg (M₂ R)).Colorable (q ^ (4 * s + 1) - 1 + ZdgEven.sp (q + 1)) := by
+  obtain ⟨c, proper, -⟩ := exists_colouring h
+  have hq := h.two_le
   have nz : ∀ x : {x : M₂ R // ZdgPIR.IsVertex x}, c x.1 ≠ c 0 :=
     fun x => proper x.1 0 x.2.1 (mul_zero _)
-  let C : (zdg (M₂ R)).Coloring {w : Ξ // w ≠ c 0} :=
+  let C : (zdg (M₂ R)).Coloring {w // w ≠ c 0} :=
     SimpleGraph.Coloring.mk (fun x => ⟨_, nz x⟩) fun {x y} adj k => by
       have ne : x.1 ≠ y.1 := fun k' => adj.1 (Subtype.ext k')
       have k := congrArg Subtype.val k
@@ -848,15 +890,14 @@ theorem colorable_chain (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
       · exact proper _ _ ne.symm e k.symm
   have := C.colorable
   rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq] at this
-  have cΞ : Fintype.card Ξ = q ^ (4 * s + 1) + S := by
-    simp only [Ξ, Fintype.card_sum, Fintype.card_coe, Fintype.card_fin]
-    rw [card_box h (by omega), show 2 * s + 1 - (s + 1) = s by omega, ← add_assoc, hL,
-      pow_succ]
-    congr 1
-    rw [show q ^ (4 * s) * q = (1 + (q - 1)) * q ^ (4 * s) by
-      rw [show 1 + (q - 1) = q by omega, mul_comm], add_mul, one_mul]
+  simp only [Fintype.card_sum, Fintype.card_coe, Fintype.card_fin] at this
+  rw [card_box h (by omega), show 2 * s + 1 - (s + 1) = s by omega,
+    show q ^ (4 * s) + (q - 1) * q ^ (4 * s) = q ^ (4 * s + 1) by
+      rw [pow_succ, show q ^ (4 * s) * q = (1 + (q - 1)) * q ^ (4 * s) by
+        rw [show 1 + (q - 1) = q by omega, mul_comm], add_mul, one_mul]] at this
   have pos : 1 ≤ q ^ (4 * s + 1) := Nat.one_le_pow _ _ (by omega)
-  rwa [cΞ, show q ^ (4 * s + 1) + S - 1 = q ^ (4 * s + 1) - 1 + S by omega] at this
+  rwa [show q ^ (4 * s + 1) + ZdgEven.sp (q + 1) - 1 = q ^ (4 * s + 1) - 1 + ZdgEven.sp (q + 1) by
+    omega] at this
 
 /-! ### The lower bound -/
 
@@ -1055,7 +1096,7 @@ theorem chromaticNumber_chain (h : Chain π (2 * s + 1) q) (hs : 1 ≤ s) :
       (zdg (M₂ R)).cliqueNum = q ^ (4 * s + 1) + 1 ∧
       ((zdg (M₂ R)).cliqueNum : ℕ∞) < (zdg (M₂ R)).chromaticNumber := by
   have hq := h.two_le
-  have col := colorable_chain h hs
+  have col := colorable_chain h
   have chi : (zdg (M₂ R)).chromaticNumber = (q ^ (4 * s + 1) - 1 + ZdgEven.sp (q + 1) : ℕ) := by
     refine le_antisymm col.chromaticNumber_le (le_iInf₂ fun n hn => ?_)
     exact_mod_cast le_of_colorable h hs hn

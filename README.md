@@ -4201,6 +4201,10 @@ If every local factor of a finite commutative principal ideal ring `R` has even 
 
 For a finite commutative chain ring with residue field of order `q` and odd nilpotency index `t`, the zero-divisor graph of `M₂(R)` has chromatic number `q^(2t-1) - 1 + sp(q+1)` and clique number `q^(2t-1) + 1`, where `sp(n)` is the least `k` with `n ≤ C(k, ⌊k/2⌋)`; so it is not weakly perfect. `ZdgChi.chromaticNumber_zdg` is the case of a field (`t = 1`), `ZdgOdd.chromaticNumber_chain` the case `t ≥ 3`, and `ZdgOdd.chromaticNumber_zmod` specialises it to `Z/p^t`. Together with `ZdgEven` this gives, for finite chain rings: `χ = ω` if and only if `t` is even.
 
+### Chromatic numbers over every finite principal ideal ring (`Proofs/ZdgProd.lean`)
+
+Let `R` be a finite product of finite chain rings with residue fields of order `qᵢ` and nilpotency indices `tᵢ`, and let `μᵢ = qᵢ^(2tᵢ)` or `qᵢ^(2tᵢ-1)` according as `tᵢ` is even or odd. Then `χ(Γ(M₂(R))) = ∏ μᵢ - 1 + ∑ sp(qᵢ+1)`, the sum over the odd `tᵢ` (`ZdgProd.chromaticNumber_pir`), and the graph is weakly perfect if and only if every `tᵢ` is even (`ZdgProd.weaklyPerfect_iff`). For `R = Z/m` this is `m²/s - 1 + ∑_{p ∣ s} sp(p+1)`, where `s` is the product of the primes dividing `m` to an odd power (`ZdgProd.chromaticNumber_zmod`).
+
 ### Clique numbers of zero-divisor graphs of matrices over finite principal ideal rings (`Proofs/ZdgPIR.lean`)
 
 For a finite product `R` of finite chain rings `S_i` (every finite commutative principal ideal ring) and `n ∈ {2, 3, 4}`, with `n = 2` or at most one `S_i` of odd nilpotency index, the clique number of the zero-divisor graph of `M_n(R)` is the product of the square-zero parts of the factors plus `n` times the number of factors of odd index, minus 1 (`ZdgPIR.cliqueNum_matrix_pir`). For `n = 2` and `R = Z/m` it is `m²/s + 2ν(s) - 1`, where `s` is the product of the primes dividing `m` to an odd power and `ν(s)` is their number (`ZdgPIR.cliqueNum_two_zmod'`).
