@@ -860,23 +860,31 @@ theorem card_box (h : Chain π t q) {i : ℕ} (hi : i ≤ t) :
   omega
 
 theorem Chain.exists_clique (h : Chain π t q) :
-    ∃ D : Finset (Matrix (Fin 4) (Fin 4) R), Cl D ∧ D.card =
-      if Even t then q ^ (16 * (t / 2)) else S q * q ^ (16 * (t / 2)) + 4 := by
+    ∃ D : Finset (Matrix (Fin 4) (Fin 4) R), Cl D ∧
+      D.card = (if Even t then q ^ (16 * (t / 2)) else S q * q ^ (16 * (t / 2)) + 4) ∧
+      (D.filter fun x => x * x = 0).card =
+        (if Even t then q ^ (16 * (t / 2)) else S q * q ^ (16 * (t / 2))) ∧
+      (Even t → ∀ x ∈ D, ∀ y ∈ D, x * y = 0) := by
   have mem : ∀ (i : ℕ) (x : R), x ∈ dv (π ^ i) ↔ π ^ i ∣ x := fun i x => by simp [dv]
   have ht := h.one_le
   have hq := h.two_le
   split_ifs with he
   · obtain ⟨k, hk⟩ := he
     rw [show t / 2 = k by omega]
-    refine ⟨boxM fun _ _ => dv (π ^ k), ⟨mem_boxM.2 fun i j => (mem _ _).2 (dvd_zero _), ?_⟩, ?_⟩
-    · intro x hx y hy _
-      refine Or.inl ?_
+    have two : ∀ x ∈ boxM (fun _ _ => dv (π ^ k)), ∀ y ∈ boxM (fun _ _ => dv (π ^ k)),
+        x * y = 0 := by
+      intro x hx y hy
       ext i j
       rw [mem_boxM] at hx hy
       rw [Matrix.mul_apply, Matrix.zero_apply]
       exact sum_eq_zero fun m _ =>
         h.zprod ((mem _ _).1 (hx _ _)) ((mem _ _).1 (hy _ _)) (by omega)
-    · rw [card_box h (by omega), show t - k = k by omega]
+    have hc : (boxM fun _ _ : Fin 4 => dv (π ^ k)).card = q ^ (16 * k) := by
+      rw [card_box h (by omega), show t - k = k by omega]
+    refine ⟨boxM fun _ _ => dv (π ^ k), ⟨mem_boxM.2 fun i j => (mem _ _).2 (dvd_zero _),
+      fun x hx y hy _ => Or.inl (two x hx y hy)⟩, hc, ?_, fun _ => two⟩
+    rw [filter_true_of_mem fun x hx => two x hx x hx]
+    exact hc
   obtain ⟨k, hk⟩ := Nat.not_even_iff_odd.1 he
   rw [show t / 2 = k by omega]
   -- the residue field
@@ -1011,7 +1019,36 @@ theorem Chain.exists_clique (h : Chain π t q) :
       exact ⟨a, aE, PΦ a x hx, .inl sq⟩
     · obtain ⟨a, ha, rfl⟩ := mem_image.1 hx
       exact ⟨a, (mem_filter.1 ha).1, Plift a, .inr rfl⟩
-  refine ⟨D, ⟨?_, ?_⟩, ?_⟩
+  have sqf : D.filter (fun x => x * x = 0) = Q.biUnion Φ := by
+    have h1 : ∀ x ∈ Q.biUnion Φ, x * x = 0 := fun x hx => by
+      obtain ⟨a, ha, hx⟩ := mem_biUnion.1 hx
+      exact prod a a x x (PΦ a x hx) (PΦ a x hx) (mem_filter.1 ha).2
+    have h2 : ∀ x ∈ N.image lift, ¬x * x = 0 := fun x hx c => by
+      obtain ⟨a, ha, rfl⟩ := mem_image.1 hx
+      refine (mem_filter.1 ha).2 ?_
+      ext i j
+      have e := congrFun (congrFun c i) j
+      simp only [hlift, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.smul_apply,
+        smul_eq_mul, Matrix.zero_apply] at e
+      rw [← mul_assoc, ← pow_add, h.pow_mul_eq_zero (by omega), show t - (k + k) = 1 by omega,
+        pow_one, ← memI] at e
+      have ms : (Ideal.Quotient.mk I).mapMatrix (a.map s) = a := by
+        ext i j
+        simp [mks]
+      change (Ideal.Quotient.mk I).mapMatrix (a.map s * a.map s) i j = 0 at e
+      rwa [map_mul, ms] at e
+    rw [hD, filter_union, filter_true_of_mem h1, filter_false_of_mem h2, union_empty]
+  refine ⟨D, ⟨?_, ?_⟩, ?_, ?_, fun he' => absurd he' he⟩
+  rotate_left 3
+  · have cΦ' : ∀ a, (Φ a).card = q ^ (16 * k) := by
+      intro a
+      rw [hΦ]
+      simp only
+      rw [card_image_of_injective _ (add_right_injective _), hB, card_box h (by omega),
+        show t - (k + 1) = k by omega]
+    have d1' : (Q : Set _).PairwiseDisjoint Φ := fun a _ a' _ ne =>
+      disjoint_left.2 fun x hx hx' => ne (uniq a a' x (PΦ a x hx) (PΦ a' x hx'))
+    rw [sqf, card_biUnion d1', sum_congr rfl fun a _ => cΦ' a, sum_const, smul_eq_mul, Qc]
   · exact mem_union_left _ (mem_biUnion.2 ⟨0, mem_filter.2 ⟨cE.1, mul_zero _⟩, zΦ⟩)
   · intro x hx x' hx' ne
     obtain ⟨a, aE, pa, la⟩ := label x hx
@@ -1070,7 +1107,7 @@ theorem cliqueNum_matrix [Fintype R] [DecidableEq R] {π : R} {t q : ℕ} (h : C
   have hq := h.two_le
   have ht := h.one_le
   have : Fintype {x : Matrix (Fin 4) (Fin 4) R // IsVertex x} := Fintype.ofFinite _
-  obtain ⟨D, hD, hc⟩ := Chain.exists_clique h
+  obtain ⟨D, hD, hc, -⟩ := Chain.exists_clique h
   have big : 3 ≤ D.card := by
     rw [hc]
     split_ifs with he

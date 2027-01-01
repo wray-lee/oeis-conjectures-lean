@@ -4193,6 +4193,10 @@ For a finite commutative chain ring `R` with residue field of order `q` and nilp
 
 For the same rings, the zero-divisor graph of `M_4(R)` has clique number `q^(8t) - 1` if `t` is even and `(q⁴ + 2q³ - 2q²) q^(8(t-1)) + 3` if `t` is odd (`ZdgM4Chain.cliqueNum_matrix`, `ZdgM4Chain.cliqueNum_zmod`); over a field, a clique of square-zero matrices together with `0` has at most `q⁴ + 2q³ - 2q²` elements (`ZdgM4Chain.field_base`).
 
+### Clique numbers of zero-divisor graphs of matrices over finite principal ideal rings (`Proofs/ZdgPIR.lean`)
+
+For a finite product `R` of finite chain rings `S_i` (every finite commutative principal ideal ring) and `n ∈ {2, 3, 4}`, with `n = 2` or at most one `S_i` of odd nilpotency index, the clique number of the zero-divisor graph of `M_n(R)` is the product of the square-zero parts of the factors plus `n` times the number of factors of odd index, minus 1 (`ZdgPIR.cliqueNum_matrix_pir`). For `n = 2` and `R = Z/m` it is `m²/s + 2ν(s) - 1`, where `s` is the product of the primes dividing `m` to an odd power and `ν(s)` is their number (`ZdgPIR.cliqueNum_two_zmod'`).
+
 ### Clique numbers of zero-divisor graphs of 3×3 and 4×4 matrices over a finite field (`Proofs/ZdgMat3.lean`, `Proofs/ZdgMat4Graph.lean`)
 
 A. Đurić, S. Jevđenić and N. Stopar, *Compressed zero-divisor graphs of matrix rings over finite fields*, arXiv:1810.02776, Question 3.8, asks for the clique number of the undirected compressed zero-divisor graph of `M_n(F_q)`. For `n = 3` it is `2q + 5` (`ZdgMat3.cliqueNum_czdg`); if every vertex of a clique must also carry a loop it is `2q + 2` (`ZdgMat3.loopClique_czdg`). The zero-divisor graph of `M_3(F_q)` itself has clique number `2q² - q + 2` (`ZdgMat3.cliqueNum_mzdg`). The upper bounds come from a weighted bound on point-line pairs of a projective plane (`Proofs/ZdgInc.lean`). 

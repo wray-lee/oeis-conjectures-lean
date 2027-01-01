@@ -1063,23 +1063,30 @@ theorem Chain.zprod (h : Chain π t q) {x y : R} {a b : ℕ} (hx : π ^ a ∣ x)
 
 theorem Chain.exists_clique (h : Chain π t q) :
     ∃ D : Finset (Matrix (Fin 2) (Fin 2) R), Cl D ∧
-      D.card = if Even t then q ^ (2 * t) else q ^ (2 * t - 1) + 2 := by
+      D.card = (if Even t then q ^ (2 * t) else q ^ (2 * t - 1) + 2) ∧
+      (D.filter fun x => x * x = 0).card = (if Even t then q ^ (2 * t) else q ^ (2 * t - 1)) ∧
+      ∀ x ∈ D, ∀ y ∈ D, x * x = 0 → y * y = 0 → x * y = 0 := by
   have mem : ∀ (i : ℕ) (x : R), x ∈ dv (π ^ i) ↔ π ^ i ∣ x := fun i x => by simp [dv]
   have ht := h.one_le
   split_ifs with he
   · obtain ⟨k, hk⟩ := he
-    refine ⟨boxM fun _ _ => dv (π ^ k), ⟨mem_boxM.2 fun i j => (mem _ _).2 (dvd_zero _), ?_⟩, ?_⟩
-    · intro x hx y hy _
-      refine Or.inl ?_
+    have two : ∀ x ∈ boxM (fun _ _ => dv (π ^ k)), ∀ y ∈ boxM (fun _ _ => dv (π ^ k)),
+        x * y = 0 := by
+      intro x hx y hy
       ext i j
       rw [mem_boxM] at hx hy
       rw [Matrix.mul_apply, Fin.sum_univ_two, Matrix.zero_apply,
         h.zprod ((mem _ _).1 (hx _ _)) ((mem _ _).1 (hy _ _)) (by omega),
         h.zprod ((mem _ _).1 (hx _ _)) ((mem _ _).1 (hy _ _)) (by omega), add_zero]
-    · rw [card_boxM]
+    have hc : (boxM fun _ _ : Fin 2 => dv (π ^ k)).card = q ^ (2 * t) := by
+      rw [card_boxM]
       simp only [h.card_dv (show k ≤ t by omega), ← pow_add]
       congr 1
       omega
+    refine ⟨boxM fun _ _ => dv (π ^ k), ⟨mem_boxM.2 fun i j => (mem _ _).2 (dvd_zero _),
+      fun x hx y hy _ => Or.inl (two x hx y hy)⟩, hc, ?_, fun x hx y hy _ _ => two x hx y hy⟩
+    rw [filter_true_of_mem fun x hx => two x hx x hx]
+    exact hc
   · obtain ⟨k, hk⟩ := Nat.not_even_iff_odd.1 he
     set S : Fin 2 → Fin 2 → Finset R := fun i j =>
       if i = 0 ∧ j = 1 then dv (π ^ k) else dv (π ^ (k + 1)) with hS
@@ -1145,7 +1152,30 @@ theorem Chain.exists_clique (h : Chain π t q) :
     have anb : a ≠ b := fun c => nz (by
       have := congrFun (congrFun c 0) 0
       simpa [ha, hb] using this)
-    refine ⟨insert a (insert b (boxM S)), ⟨mem_insert_of_mem (mem_insert_of_mem mem0), ?_⟩, ?_⟩
+    have pk : π ^ k * π ^ k ≠ 0 := by
+      rw [← pow_add, show k + k = t - 1 by omega]
+      exact h.ne
+    have haa : a * a ≠ 0 := fun c => pk (by
+      have := congrFun (congrFun c 0) 0
+      simpa [ha, Matrix.mul_apply, Fin.sum_univ_two] using this)
+    have hbb : b * b ≠ 0 := fun c => pk (by
+      have := congrFun (congrFun c 1) 1
+      simpa [hb, Matrix.mul_apply, Fin.sum_univ_two] using this)
+    have sqf : (insert a (insert b (boxM S))).filter (fun x => x * x = 0) = boxM S := by
+      rw [filter_insert, if_neg haa, filter_insert, if_neg hbb,
+        filter_true_of_mem fun z hz => zz z hz z hz]
+    have bc : (boxM S).card = q ^ (2 * t - 1) := by
+      rw [card_boxM]
+      simp only [hS, Fin.isValue, zero_ne_one, and_false, if_false, and_self, if_true,
+        one_ne_zero, false_and, h.card_dv (show k ≤ t by omega),
+        h.card_dv (show k + 1 ≤ t by omega), ← pow_add]
+      rw [show t - (k + 1) + (t - k) + (t - (k + 1) + (t - (k + 1))) = 2 * t - 1 by omega]
+    refine ⟨insert a (insert b (boxM S)), ⟨mem_insert_of_mem (mem_insert_of_mem mem0), ?_⟩, ?_,
+      by rw [sqf, bc], fun x hx y hy sx sy => ?_⟩
+    rotate_left 2
+    · have mx : x ∈ boxM S := sqf ▸ mem_filter.2 ⟨hx, sx⟩
+      have my : y ∈ boxM S := sqf ▸ mem_filter.2 ⟨hy, sy⟩
+      exact zz x mx y my
     · intro x hx y hy ne
       simp only [mem_insert] at hx hy
       rcases hx with rfl | rfl | hx <;> rcases hy with rfl | rfl | hy
@@ -1158,13 +1188,9 @@ theorem Chain.exists_clique (h : Chain π t q) :
       · exact Or.inl (za _ hx)
       · exact Or.inr (bz _ hx)
       · exact Or.inl (zz _ hx _ hy)
-    · rw [card_insert_of_notMem, card_insert_of_notMem bnS, card_boxM]
-      · simp only [hS, Fin.isValue, zero_ne_one, and_false, if_false, and_self, if_true,
-          one_ne_zero, false_and, h.card_dv (show k ≤ t by omega),
-          h.card_dv (show k + 1 ≤ t by omega), ← pow_add]
-        rw [show t - (k + 1) + (t - k) + (t - (k + 1) + (t - (k + 1))) = 2 * t - 1 by omega]
-      · rw [mem_insert, not_or]
-        exact ⟨anb, anS⟩
+    · rw [card_insert_of_notMem, card_insert_of_notMem bnS, bc]
+      rw [mem_insert, not_or]
+      exact ⟨anb, anS⟩
 
 end Lower
 
@@ -1191,7 +1217,7 @@ theorem cliqueNum_matrix [Fintype R] [DecidableEq R] {π : R} {t q : ℕ} (h : C
   have hq := h.two_le
   have ht := h.one_le
   have : Fintype {x : Matrix (Fin 2) (Fin 2) R // IsVertex x} := Fintype.ofFinite _
-  obtain ⟨D, hD, hc⟩ := h.exists_clique
+  obtain ⟨D, hD, hc, -⟩ := h.exists_clique
   have big : 3 ≤ D.card := by
     rw [hc]
     split_ifs with he
