@@ -4243,3 +4243,7 @@ For `q = r²` the order is sharp up to a logarithm: with `n = (q² - 1)(q² + q 
 
 For every `n` the clique number of the zero-divisor graph of `M_n(F_q)` lies between `q^⌊n²/4⌋ - 1` (`ZdgMnClique.le_cliqueNum`) and `c_n q^⌊n²/4⌋` (`ZdgMnClique.cliqueNum_le`). For `n = 2k+1` the chromatic number is at least `[k+1]² |GL_k(F_q)| / (1 + √q [k])`, of order `q^(k²+k+1/2)`, where `[m] = 1 + q + ... + q^(m-1)` (`ZdgMnOdd.le_chromaticNumber`). Hence `C·ω < χ` for every odd `n ≥ 3` and all large `q` (`ZdgMnClique.mul_cliqueNum_lt_chromaticNumber`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgMnOdd.lean`, `Proofs/Check/ZdgMnClique.lean`).
 
+### Clique numbers over local rings with m^2 = 0 (`Proofs/ZdgSqZero.lean`)
+
+Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero with `m^2 = 0`, with residue field of order `q` and `|m| = μ`, and let `n ≥ 2`. The clique number of the zero-divisor graph of `M_n(R)` is at least `μ^(n^2) - 1` (`ZdgSqZero.le_cliqueNum`), at most `(2 + 8 n 2^n) μ^(n^2)` (`ZdgSqZero.cliqueNum_le`), and equal to `μ^(n^2) - 1` when `q ≥ 5 + 8 n 2^n` (`ZdgSqZero.cliqueNum_eq`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgSqZero.lean`).
+
