@@ -4236,3 +4236,5 @@ Files: `Proofs/UnitConn.lean`, `Proofs/UnitConnRing.lean`, `Proofs/Check/UnitCon
 ### Chromatic number over M₃(F_q) (`Proofs/ZdgM3Chi.lean`)
 
 For the field with `q` elements the zero-divisor graph of `M₃(F_q)` has clique number `2q² - q + 2`, while its chromatic number is at least `(q² - 1)(q² + q + 1) / (⌊√(q³)⌋ + 1)`, of order `q^(5/2)` (`ZdgM3Chi.le_chromaticNumber`). Hence `C·ω < χ` whenever `q > 16C²` (`ZdgM3Chi.mul_cliqueNum_lt_chromaticNumber`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgM3Chi.lean`).
+
+For `q = r²` the order is sharp up to a logarithm: with `n = (q² - 1)(q² + q + 1)` the graph is colourable with `(n / (r³ - r) + 1)(log₂ n + 1) + q² + q + 2` colours (`ZdgM3Up.colorable_of_card_sq`, `Proofs/ZdgM3Up.lean`), so `χ = O(q^(5/2) log q)`.
