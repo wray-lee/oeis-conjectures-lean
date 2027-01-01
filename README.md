@@ -4232,3 +4232,7 @@ Files: `Proofs/UnitDom.lean`, `Proofs/UnitDomZ.lean`, `Proofs/UnitDomExact.lean`
 A. Alsaluli, W. Fakieh and H. Alashwali (*Axioms* 13 (2024), 873) conjecture that for odd `n` with least prime `p` the unit graph of `Z_n` has vertex connectivity `(p - 2) n / p`. Both conjectures are false (`UnitConn.not_conjectureI` at `n = 2431`, `UnitConn.not_conjectureII` at `n = 25025`). For every finite commutative ring in which `2` is a unit the connectivity is the minimum of `(|R| / ∏ q) (∏ (q - 1) - 1)` over nonempty sets of maximal ideals with residue fields of order `q` (`UnitConn.vertex_connectivity`).
 
 Files: `Proofs/UnitConn.lean`, `Proofs/UnitConnRing.lean`, `Proofs/Check/UnitConn.lean`, which prints the axioms (`propext`, `Classical.choice`, `Quot.sound` only).
+
+### Chromatic number over M₃(F_q) (`Proofs/ZdgM3Chi.lean`)
+
+For the field with `q` elements the zero-divisor graph of `M₃(F_q)` has clique number `2q² - q + 2`, while its chromatic number is at least `(q² - 1)(q² + q + 1) / (⌊√(q³)⌋ + 1)`, of order `q^(5/2)` (`ZdgM3Chi.le_chromaticNumber`). Hence `C·ω < χ` whenever `q > 16C²` (`ZdgM3Chi.mul_cliqueNum_lt_chromaticNumber`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgM3Chi.lean`).
