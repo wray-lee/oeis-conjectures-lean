@@ -4197,6 +4197,10 @@ For the same rings, the zero-divisor graph of `M_4(R)` has clique number `q^(8t)
 
 If every local factor of a finite commutative principal ideal ring `R` has even nilpotency index, then the zero-divisor graph of `M₂(R)` has chromatic number equal to its clique number (`ZdgEven.chromaticNumber_pir`). In particular `χ = ω = n⁴ - 1` for `R = Z/n²` (`ZdgEven.chromaticNumber_zmod_sq`).
 
+### Chromatic numbers for odd nilpotency index (`Proofs/ZdgOdd.lean`, `Proofs/ZdgChi.lean`)
+
+For a finite commutative chain ring with residue field of order `q` and odd nilpotency index `t`, the zero-divisor graph of `M₂(R)` has chromatic number `q^(2t-1) - 1 + sp(q+1)` and clique number `q^(2t-1) + 1`, where `sp(n)` is the least `k` with `n ≤ C(k, ⌊k/2⌋)`; so it is not weakly perfect. `ZdgChi.chromaticNumber_zdg` is the case of a field (`t = 1`), `ZdgOdd.chromaticNumber_chain` the case `t ≥ 3`, and `ZdgOdd.chromaticNumber_zmod` specialises it to `Z/p^t`. Together with `ZdgEven` this gives, for finite chain rings: `χ = ω` if and only if `t` is even.
+
 ### Clique numbers of zero-divisor graphs of matrices over finite principal ideal rings (`Proofs/ZdgPIR.lean`)
 
 For a finite product `R` of finite chain rings `S_i` (every finite commutative principal ideal ring) and `n ∈ {2, 3, 4}`, with `n = 2` or at most one `S_i` of odd nilpotency index, the clique number of the zero-divisor graph of `M_n(R)` is the product of the square-zero parts of the factors plus `n` times the number of factors of odd index, minus 1 (`ZdgPIR.cliqueNum_matrix_pir`). For `n = 2` and `R = Z/m` it is `m²/s + 2ν(s) - 1`, where `s` is the product of the primes dividing `m` to an odd power and `ν(s)` is their number (`ZdgPIR.cliqueNum_two_zmod'`).
