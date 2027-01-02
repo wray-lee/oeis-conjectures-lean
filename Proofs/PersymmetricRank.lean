@@ -217,7 +217,7 @@ lemma linearIndependent_mulAct (u : Kˣ) {ι : Type*} {v : ι → (K →ₗ[F] F
     ← mul_assoc] at h1
   simpa using h1
 
-/-- Lemma 1 (`Kˣ`-normalization): fixing coordinate `c` to any nonzero functional `τ` divides
+/-- Lemma 4 (`Kˣ`-normalization): fixing coordinate `c` to any nonzero functional `τ` divides
 `|ESet pb s|` by `|Kˣ| = q ^ pb.dim - 1`. -/
 theorem card_ESet_eq_mul_card_EFix [Fintype F] (pb : PowerBasis F K) {m : ℕ} (s : Fin m → ℕ)
     (c : Fin m) (hsc : 1 ≤ s c) {τ : K →ₗ[F] F} (hτ : τ ≠ 0) :
@@ -270,7 +270,7 @@ theorem card_ESet_eq_mul_card_EFix [Fintype F] (pb : PowerBasis F K) {m : ℕ} (
     Nat.card_congr pb.basis.equivFun.toEquiv, Nat.card_fun, Nat.card_fin,
     Nat.card_eq_fintype_card]
 
-/-! ### Part 3: Anti-triangular block elimination and the Master Lemma -/
+/-! ### Part 3: Anti-triangular block elimination (Lemma 5) -/
 
 /-- The last dual basis functional sending `pb.gen ^ (pb.dim - 1)` to `1` and all lower powers
 `pb.gen ^ j` (`j < pb.dim - 1`) to `0`. -/
@@ -530,7 +530,7 @@ noncomputable def efixLastDualEquiv (pb : PowerBasis F K) {m : ℕ} (s : Fin m �
         have h2 : (baseEquiv (baseEquiv.symm (a.1, b))).2 = b := congrArg Prod.snd h
         exact Prod.ext (Subtype.ext h1) h2 }
 
-/-- Lemma 2 (Master Lemma): cardinality of `EFix pb s c (lastDual pb hN)` expressed via
+/-- Lemma 5 (anti-triangular elimination): cardinality of `EFix pb s c (lastDual pb hN)` via
 full-rank stacked Hankel matrices of width `pb.dim - s c`. -/
 theorem card_EFix_lastDual [Fintype F] (pb : PowerBasis F K) {m : ℕ} (s : Fin m → ℕ) (c : Fin m)
     (hs : ∀ i, 1 ≤ s i) (hN : 1 ≤ pb.dim) (hsc_le : s c ≤ pb.dim)
@@ -617,7 +617,7 @@ lemma card_ESet_all_ones {F K : Type*} [Field F] [Fintype F] [Field K] [Algebra 
     rw [Finset.mem_range] at hi
     congr 2; omega
 
-/-- Theorem A: exact cardinality of `ESet pb s` for every finite field `F`, `m ≥ 1`,
+/-- Theorem 6: exact cardinality of `ESet pb s` for every finite field `F`, `m ≥ 1`,
 `s i ≥ 1`, and `∑ i, s i ≤ pb.dim`. -/
 theorem card_ESet {F : Type*} [Field F] [Fintype F] {m : ℕ} (hm : 1 ≤ m) :
     ∀ (d : ℕ) (s : Fin m → ℕ), (∀ i, 1 ≤ s i) → ∑ i, (s i - 1) = d →

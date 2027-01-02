@@ -5,6 +5,8 @@ import Proofs.PersymmetricRank
 #print axioms PersymmetricRank.persymmetricMatrix_injective
 #print axioms PersymmetricRank.persymmetricFinMatrix_injective
 #print axioms PersymmetricRank.persymmetricSquareMatrix_injective
+#print axioms PersymmetricRank.card_ESet_eq_mul_card_EFix
+#print axioms PersymmetricRank.card_EFix_lastDual
 #print axioms PersymmetricRank.card_ESet
 #print axioms PersymmetricRank.card_fullRankParam
 #print axioms PersymmetricRank.card_persymmetric
