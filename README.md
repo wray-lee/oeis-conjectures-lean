@@ -4250,3 +4250,7 @@ Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero wi
 ## A131685 (`Proofs/A131685.lean`)
 
 `a(n)` is the smallest positive `m` such that `m·∏_{k=1}^n (i^k+k)/n!` is an integer for all `i ≥ 0`. A 2007 comment says that no term appears to be divisible by 3. This is false: the smallest `n` with `3 ∣ a(n)` is 246 (`A131685.isLeast_three_dvd`), and `3 ∣ a(3^E)` for every `E ≥ 6` (`A131685.three_dvd_pow`), so infinitely many terms are divisible by 3. Every term is odd (`A131685.odd_a`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/A131685.lean`).
+
+## A045590 and A057490 (`Proofs/A045590.lean`, `Proofs/A057490.lean`)
+
+Two questions of Robert Israel from the OEIS. Is 1 the only term of A045590 (`k` divides `5^k + 4^k`) not divisible by 3? Yes: every term greater than 1 is divisible by 3 (`A045590.three_dvd`); more generally, for coprime `a`, `b` and `k > 1` dividing `a^k + b^k`, the least prime factor of `k` divides `a + b` (`A045590.minFac_dvd_add`). Is 1 the only term of A057490 (`k` divides `2^k + ... + 8^k`) not divisible by 5 or 7? No: `12317783 = 53 * 232411` is a term (`A057490.exists_other`). Axioms: `propext`, `Classical.choice`, `Quot.sound` for A045590 and `propext` for A057490 (`Proofs/Check/`).
