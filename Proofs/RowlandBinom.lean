@@ -299,6 +299,19 @@ lemma dvd_rowland_num {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) :
   · rw [sub_zero]
     exact_mod_cast Nat.modEq_zero_iff_dvd.mp hluc
 
+/-- For any prime `p` and `n ≥ 1`, `rowlandExpr p n` is an integer. -/
+theorem rowlandExpr_isInt {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) :
+    ∃ z : ℤ, rowlandExpr p n = z := by
+  obtain ⟨z, hz⟩ := dvd_rowland_num hp hn
+  have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  refine ⟨z, ?_⟩
+  rw [rowlandExpr_eq_choose_pred hp hn]
+  have hzQ : (((n - 1).choose (2 * p - 1) : ℚ) -
+      if p ∣ n then ((p + 1 : ℤ) * ((n / p % p : ℤ) - 1) : ℚ) else 0) =
+      (p : ℚ) * (z : ℚ) := by
+    split_ifs at hz ⊢ <;> exact_mod_cast hz
+  rw [hzQ, mul_div_cancel_left₀ _ hp0]
+
 /-- For an odd prime `p` and `n ≥ 1`, `rowlandExpr p n` is an odd integer if and only if
 `choose (n - 1) (2 * p - 1)` is odd. -/
 theorem rowlandExpr_odd_iff_choose_odd {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 ≤ n) :
@@ -437,7 +450,8 @@ lemma lt_two_pow_of_testBit_false : ∀ (L x : ℕ), (∀ i ≥ L, x.testBit i =
     have := Nat.mod_lt x (show 0 < 2 by decide)
     omega
 
-/-- Lucas's theorem modulo 2: `choose a b` is odd iff every binary 1-bit of `b` is a 1-bit of `a`. -/
+/-- Lucas's theorem modulo 2: `choose a b` is odd iff every binary 1-bit of `b`
+is a 1-bit of `a`. -/
 lemma odd_choose_iff_bit (a b : ℕ) :
     Odd (a.choose b) ↔ ∀ i, (b / 2 ^ i) % 2 = 1 → (a / 2 ^ i) % 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

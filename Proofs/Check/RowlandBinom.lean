@@ -5,6 +5,9 @@ import Proofs.RowlandBinom
 #print axioms RowlandBinom.fract_choose_div_squarefree
 #print axioms RowlandBinom.fract_choose_div_mul_primes
 #print axioms RowlandBinom.rowlandSum_eq_bitSpread
+#print axioms RowlandBinom.rowlandExpr_isInt
+#print axioms RowlandBinom.rowlandExpr_odd_iff_choose_odd
+#print axioms RowlandBinom.odd_choose_iff_and
 #print axioms RowlandBinom.rowland_conjecture_2
 #print axioms RowlandBinom.rowland_fract_2p
 #print axioms RowlandBinom.fract_choose_div_periodic
