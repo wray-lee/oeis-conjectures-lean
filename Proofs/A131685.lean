@@ -116,21 +116,28 @@ theorem pow_dvd_P {n : ℕ} (hn : n < 246) (i : ℕ) : 3 ^ (n !).factorization 3
   rw [Nat.mod_mod] at this
   exact (Nat.dvd_mod_iff h243).1 this
 
-theorem not_three_dvd {n : ℕ} (hn : n < 246) : ¬3 ∣ a n := by
+/-- If every product carries the full power of the prime `p` in `n!`, then `p` does not divide `a n`. -/
+theorem not_dvd_a {p n : ℕ} (hp : p.Prime) (H : ∀ i, p ^ (n !).factorization p ∣ P n i) :
+    ¬p ∣ a n := by
   rintro ⟨m, hm⟩
   obtain ⟨pos, h⟩ := good_a n
+  have m0 : 0 < m := Nat.pos_of_ne_zero fun e => by rw [e, mul_zero] at hm; omega
   have good : Good n m := by
-    refine ⟨by omega, fun i => ?_⟩
+    refine ⟨m0, fun i => ?_⟩
     have n0 : n ! ≠ 0 := (factorial_pos n).ne'
-    rw [← ordProj_mul_ordCompl_eq_self (n !) 3]
-    refine Coprime.mul_dvd_of_dvd_of_dvd ?_ ((pow_dvd_P hn i).mul_left m) ?_
-    · exact Coprime.pow_left _ (coprime_ordCompl prime_three n0)
-    · have c : Coprime (ordCompl[3] (n !)) 3 := (coprime_ordCompl prime_three n0).symm
+    rw [← ordProj_mul_ordCompl_eq_self (n !) p]
+    refine Coprime.mul_dvd_of_dvd_of_dvd ?_ ((H i).mul_left m) ?_
+    · exact Coprime.pow_left _ (coprime_ordCompl hp n0)
+    · have c : Coprime (ordCompl[p] (n !)) p := (coprime_ordCompl hp n0).symm
       refine c.dvd_of_dvd_mul_left ?_
       rw [← mul_assoc, ← hm]
       exact (ordCompl_dvd _ _).trans (h i)
-  have : a n ≤ m := Nat.sInf_le good
+  have le : a n ≤ m := Nat.sInf_le good
+  have : 1 * m < p * m := Nat.mul_lt_mul_of_pos_right hp.one_lt m0
   omega
+
+theorem not_three_dvd {n : ℕ} (hn : n < 246) : ¬3 ∣ a n :=
+  not_dvd_a prime_three (pow_dvd_P hn)
 
 theorem not_dvd_246 : ¬3 ^ 122 ∣ P 246 2 := by
   rw [Nat.dvd_iff_mod_eq_zero]
@@ -513,5 +520,152 @@ theorem three_dvd_pow (E : ℕ) (hE : 6 ≤ E) : 3 ∣ a (3 ^ E) := by
 theorem infinite_three_dvd : {n | 3 ∣ a n}.Infinite := by
   refine Set.infinite_of_forall_exists_gt fun N => ⟨3 ^ (N + 6), three_dvd_pow _ (by omega), ?_⟩
   exact (show N < N + 6 by omega).trans (Nat.lt_pow_self (by norm_num))
+
+/-! ### Every term is odd -/
+
+theorem two_pow_modEq {i : ℕ} (hi : i % 2 = 1) (e : ℕ) : i ^ 2 ^ e ≡ 1 [MOD 2 ^ (e + 1)] := by
+  induction e with
+  | zero => simpa [Nat.ModEq] using hi
+  | succ e ih =>
+    have h1 : i ^ 2 ^ e % 2 ^ (e + 1) = 1 :=
+      (show i ^ 2 ^ e % 2 ^ (e + 1) = 1 % 2 ^ (e + 1) from ih).trans
+        (Nat.mod_eq_of_lt (Nat.one_lt_two_pow (Nat.succ_ne_zero e)))
+    have h2 := Nat.mod_add_div (i ^ 2 ^ e) (2 ^ (e + 1))
+    rw [h1] at h2
+    generalize i ^ 2 ^ e / 2 ^ (e + 1) = c at h2
+    have h3 : i ^ 2 ^ (e + 1) = 1 + 2 ^ (e + 1 + 1) * (c + 2 ^ e * c ^ 2) := by
+      rw [pow_succ 2 e, pow_mul, ← h2]
+      ring
+    rw [h3]
+    exact Nat.add_mul_mod_self_left 1 _ _
+
+theorem two_period {i : ℕ} (hi : i % 2 = 1) (m x j : ℕ) :
+    i ^ (x + 2 ^ m * j) + (x + 2 ^ m * j) ≡ i ^ x + x [MOD 2 ^ m] := by
+  have h1 : i ^ (x + 2 ^ m * j) ≡ i ^ x [MOD 2 ^ m] := by
+    rw [pow_add, pow_mul]
+    have := (((two_pow_modEq hi m).of_dvd (pow_dvd_pow 2 (Nat.le_succ m))).pow j).mul_left (i ^ x)
+    rwa [one_pow, mul_one] at this
+  have h2 : x + 2 ^ m * j ≡ x [MOD 2 ^ m] := Nat.add_mul_mod_self_left x (2 ^ m) j
+  exact h1.add h2
+
+theorem two_inj {i m x y : ℕ} (hi : i % 2 = 1) (hxy : x < y) (hy : y < 2 ^ m) :
+    ¬i ^ x + x ≡ i ^ y + y [MOD 2 ^ m] := by
+  intro h
+  obtain ⟨d, rfl⟩ : ∃ d, y = x + d := ⟨y - x, by omega⟩
+  have d0 : d ≠ 0 := by omega
+  set e := d.factorization 2 with he
+  have ed : 2 ^ e ∣ d := ordProj_dvd d 2
+  have em : e + 1 ≤ m := by
+    have : 2 ^ e < 2 ^ m := (Nat.le_of_dvd (by omega) ed).trans_lt (by omega)
+    exact (Nat.pow_lt_pow_iff_right (by norm_num)).1 this
+  have h1 : i ^ d ≡ 1 [MOD 2 ^ (e + 1)] := by
+    obtain ⟨u, hu⟩ := ed
+    have := (two_pow_modEq hi e).pow u
+    rwa [one_pow, ← pow_mul, ← hu] at this
+  have h2 : i ^ (x + d) + (x + d) ≡ i ^ x + x + d [MOD 2 ^ (e + 1)] := by
+    rw [pow_add i, add_assoc (i ^ x) x d]
+    have := (h1.mul_left (i ^ x)).add_right (x + d)
+    rwa [mul_one] at this
+  have h3 : i ^ x + x + 0 ≡ i ^ x + x + d [MOD 2 ^ (e + 1)] :=
+    (h.of_dvd (pow_dvd_pow 2 em)).trans h2
+  have h4 : 2 ^ (e + 1) ∣ d := Nat.modEq_zero_iff_dvd.1 (Nat.ModEq.add_left_cancel' _ h3).symm
+  have := (prime_two.pow_dvd_iff_le_factorization d0).1 h4
+  omega
+
+theorem two_solution {i : ℕ} (hi : i % 2 = 1) (m : ℕ) : ∃ x < 2 ^ m, 2 ^ m ∣ i ^ x + x := by
+  have pos : 0 < 2 ^ m := by positivity
+  have inj : Set.InjOn (fun x => (i ^ x + x) % 2 ^ m) (range (2 ^ m)) := by
+    intro x hx y hy h
+    rw [coe_range, Set.mem_Iio] at hx hy
+    rcases lt_trichotomy x y with l | l | l
+    · exact absurd h (two_inj hi l hy)
+    · exact l
+    · exact absurd h.symm (two_inj hi l hx)
+  have sub : (range (2 ^ m)).image (fun x => (i ^ x + x) % 2 ^ m) ⊆ range (2 ^ m) := by
+    intro z hz
+    obtain ⟨x, -, rfl⟩ := mem_image.1 hz
+    exact mem_range.2 (Nat.mod_lt _ pos)
+  have all := eq_of_subset_of_card_le sub (by rw [Finset.card_image_of_injOn inj])
+  obtain ⟨x, hx, h0⟩ := mem_image.1 (all.symm ▸ mem_range.2 pos :
+    0 ∈ (range (2 ^ m)).image (fun x => (i ^ x + x) % 2 ^ m))
+  exact ⟨x, mem_range.1 hx, Nat.dvd_of_mod_eq_zero h0⟩
+
+theorem two_count {i : ℕ} (hi : i % 2 = 1) (m n : ℕ) :
+    n / 2 ^ m ≤ ((Icc 1 n).filter fun k => 2 ^ m ∣ i ^ k + k).card := by
+  have pos : 0 < 2 ^ m := by positivity
+  obtain ⟨x, hx, hd⟩ := two_solution hi m
+  obtain ⟨x0, x1, x2, hd0⟩ : ∃ x0, 1 ≤ x0 ∧ x0 ≤ 2 ^ m ∧ 2 ^ m ∣ i ^ x0 + x0 := by
+    rcases Nat.eq_zero_or_pos x with rfl | h
+    · refine ⟨2 ^ m, pos, le_rfl, ?_⟩
+      have p := two_period hi m 0 1
+      rw [zero_add, mul_one] at p
+      exact (p.dvd_iff dvd_rfl).2 hd
+    · exact ⟨x, h, hx.le, hd⟩
+  have maps : ∀ j ∈ range (n / 2 ^ m),
+      x0 + 2 ^ m * j ∈ (Icc 1 n).filter fun k => 2 ^ m ∣ i ^ k + k := by
+    intro j hj
+    rw [mem_range] at hj
+    have le : 2 ^ m * (j + 1) ≤ n :=
+      (Nat.mul_le_mul_left _ hj).trans (Nat.mul_div_le n (2 ^ m))
+    rw [mul_add, mul_one] at le
+    refine mem_filter.2 ⟨mem_Icc.2 ⟨by omega, by omega⟩, ?_⟩
+    exact ((two_period hi m x0 j).dvd_iff dvd_rfl).2 hd0
+  have := card_le_card_of_injOn (fun j => x0 + 2 ^ m * j) maps
+    (fun a _ b _ h => Nat.eq_of_mul_eq_mul_left pos (Nat.add_left_cancel h))
+  rwa [card_range] at this
+
+theorem two_pow_dvd_P (n i : ℕ) : 2 ^ (n !).factorization 2 ∣ P n i := by
+  have k0 : ∀ k ∈ Icc 1 n, k ≠ 0 := fun k hk => by
+    rw [mem_Icc] at hk
+    omega
+  have nz : ∀ k ∈ Icc 1 n, i ^ k + k ≠ 0 := fun k hk => by
+    have := k0 k hk
+    omega
+  have Pz : P n i ≠ 0 := prod_ne_zero_iff.2 nz
+  rw [prime_two.pow_dvd_iff_le_factorization Pz]
+  rcases Nat.mod_two_eq_zero_or_one i with hi | hi
+  · have fac : (n !).factorization 2 = ∑ k ∈ Icc 1 n, k.factorization 2 := by
+      rw [← prod_Ico_id_eq_factorial, factorization_prod_apply]
+      · rfl
+      · intro x hx
+        rw [mem_Ico] at hx
+        omega
+    rw [fac, P, factorization_prod_apply nz]
+    refine sum_le_sum fun k hk => ?_
+    rw [← prime_two.pow_dvd_iff_le_factorization (nz k hk)]
+    refine dvd_add ?_ (ordProj_dvd k 2)
+    exact (pow_dvd_pow 2 (factorization_lt 2 (k0 k hk)).le).trans
+      (pow_dvd_pow_of_dvd (Nat.dvd_of_mod_eq_zero hi) k)
+  · set B := n + ∑ k ∈ Icc 1 n, (i ^ k + k) with hBdef
+    have one : ∀ k ∈ Icc 1 n, (i ^ k + k).factorization 2
+        = ((Icc 1 B).filter fun e => 2 ^ e ∣ i ^ k + k).card := by
+      intro k hk
+      have le : (i ^ k + k).factorization 2 ≤ B := by
+        have h1 : i ^ k + k ≤ B :=
+          (single_le_sum (f := fun k => i ^ k + k) (fun _ _ => Nat.zero_le _) hk).trans
+            (Nat.le_add_left _ _)
+        exact (factorization_lt 2 (nz k hk)).le.trans h1
+      have e : (Icc 1 B).filter (fun e => 2 ^ e ∣ i ^ k + k)
+          = Icc 1 ((i ^ k + k).factorization 2) := by
+        ext e
+        rw [mem_filter, mem_Icc, mem_Icc, prime_two.pow_dvd_iff_le_factorization (nz k hk)]
+        omega
+      rw [e, Nat.card_Icc, Nat.add_sub_cancel]
+    have levels : (P n i).factorization 2
+        = ∑ e ∈ Icc 1 B, ((Icc 1 n).filter fun k => 2 ^ e ∣ i ^ k + k).card := by
+      rw [P, factorization_prod_apply nz, sum_congr rfl one]
+      simp only [card_filter]
+      exact sum_comm
+    rw [factorization_factorial prime_two (b := n + 1)
+      (Nat.lt_succ_of_le (Nat.log_le_self 2 n)), levels]
+    refine (sum_le_sum fun e _ => two_count hi e n).trans (sum_le_sum_of_subset fun e he => ?_)
+    rw [mem_Ico] at he
+    rw [mem_Icc]
+    omega
+
+/-- Every term of A131685 is odd. -/
+theorem odd_a (n : ℕ) : Odd (a n) := by
+  rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
+  exact not_dvd_a prime_two (two_pow_dvd_P n)
 
 end A131685
