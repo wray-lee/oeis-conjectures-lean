@@ -4245,5 +4245,5 @@ For every `n` the clique number of the zero-divisor graph of `M_n(F_q)` lies bet
 
 ### Clique numbers over local rings with m^2 = 0 (`Proofs/ZdgSqZero.lean`)
 
-Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero with `m^2 = 0`, with residue field of order `q` and `|m| = μ`, and let `n ≥ 2`. The clique number of the zero-divisor graph of `M_n(R)` is at least `μ^(n^2) - 1` (`ZdgSqZero.le_cliqueNum`), at most `(2 + 8 n 2^n) μ^(n^2)` (`ZdgSqZero.cliqueNum_le`), and equal to `μ^(n^2) - 1` when `q ≥ 5 + 8 n 2^n` (`ZdgSqZero.cliqueNum_eq`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgSqZero.lean`).
+Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero with `m^2 = 0`, with residue field of order `q` and `|m| = μ`, and let `n ≥ 2`. The clique number of the zero-divisor graph of `M_n(R)` is at least `μ^(n^2) - 1` (`ZdgSqZero.le_cliqueNum`), at most `(2 + 8 n 2^n) μ^(n^2)` (`ZdgSqZero.cliqueNum_le`), and equal to `μ^(n^2) - 1` when `q ≥ 5 + 8 n 2^n` (`ZdgSqZero.cliqueNum_eq`), or for every `q` when `m` is not principal (`ZdgSqZero.cliqueNum_eq_of_not_principal`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgSqZero.lean`).
 

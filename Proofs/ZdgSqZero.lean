@@ -578,13 +578,12 @@ theorem term_le {Q M n r : ℕ} (hQ : 1 ≤ Q) (hQM : Q ≤ M) (hn : 2 ≤ n) (h
     (Nat.mul_le_mul_left 6 c3))).trans_eq ?_
   ring
 
-/-- The members with a unit entry are few. -/
-theorem card_unit_part (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
-    (hne : ∃ a ∈ maximalIdeal R, a ≠ 0) (hn : 2 ≤ n)
+/-- The members with a unit entry, counted by rank. -/
+theorem card_unit_sum (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
     (T : Finset Mat) (hT : IsCl T) (hu : ∀ y ∈ T, res y ≠ 0) :
-    q * T.card ≤ cst n * μ ^ (n ^ 2) := by
+    T.card ≤ 1 + ∑ r ∈ Icc 1 (n / 2), (2 ^ r * q ^ (r * (n - r)) * q ^ (n * r)
+      + 2 ^ r * q ^ (r * (n - r)) * q ^ ((n - r) * r) * (μ ^ ((n - r) * (n - r)) + 6)) := by
   have hq : 1 ≤ q := Fintype.card_pos
-  have hqμ : q ≤ μ := q_le_mu hne
   set Rs := T.image res with hRs
   set fib : Matrix (Fin n) (Fin n) F → ℕ := fun E => (T.filter fun y => res y = E).card with hfib
   have total : T.card = ∑ E ∈ Rs, fib E := card_eq_sum_card_image res T
@@ -668,6 +667,17 @@ theorem card_unit_part (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R,
     have := Nat.add_le_add sz sn
     rw [← hSz, ← hSn]
     omega
+  exact Tle
+
+/-- The members with a unit entry are few. -/
+theorem card_unit_part (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
+    (hne : ∃ a ∈ maximalIdeal R, a ≠ 0) (hn : 2 ≤ n)
+    (T : Finset Mat) (hT : IsCl T) (hu : ∀ y ∈ T, res y ≠ 0) :
+    q * T.card ≤ cst n * μ ^ (n ^ 2) := by
+  have hq : 1 ≤ q := Fintype.card_pos
+  have hqμ : q ≤ μ := q_le_mu hne
+  have Tle := card_unit_sum hm T hT hu
+  set I := Icc 1 (n / 2) with hI
   have first : q ≤ μ ^ (n ^ 2) :=
     hqμ.trans (le_self_pow₀ (by omega) (by positivity))
   have each : ∀ r ∈ I, q * (2 ^ r * q ^ (r * (n - r)) * q ^ (n * r)
@@ -804,6 +814,167 @@ theorem cliqueNum_eq (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a
     have := Fintype.card_pos (α := F)
     omega
   omega
+
+/-- If `q ^ 2 ≤ μ`, the obvious clique is a largest one for every `n ≥ 2`. -/
+theorem cliqueNum_eq_of_sq_le (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
+    (hq2 : q ^ 2 ≤ μ) {n : ℕ} (hn : 2 ≤ n) :
+    (zdg (Matrix (Fin n) (Fin n) R)).cliqueNum = μ ^ (n ^ 2) - 1 := by
+  refine le_antisymm ?_ (le_cliqueNum R hm n)
+  obtain ⟨T, hT, h0, e⟩ := exists_clique_finset (R := R) n
+  rw [e, ← card_filter_add_card_filter_not (s := T) fun y => res y = 0]
+  set D0 := T.filter fun y => res y = 0 with hD0
+  set D1 := T.filter fun y => ¬ res y = 0 with hD1
+  have a : D0.card + 1 ≤ μ ^ (n ^ 2) :=
+    card_ideal_part D0 (fun h => h0 (mem_filter.1 h).1) fun y hy => (mem_filter.1 hy).2
+  rcases D1.eq_empty_or_nonempty with he | ⟨y, hy⟩
+  · rw [he, card_empty]
+    omega
+  have hq : 2 ≤ q := Fintype.one_lt_card
+  have hμ : 4 ≤ μ := le_trans (Nat.pow_le_pow_left hq 2) hq2
+  have hμ1 : 1 ≤ μ := by omega
+  set P := μ ^ (n * (n - 1)) with hP
+  have half : ∀ a b : ℕ, a ≤ 2 * b → q ^ a ≤ μ ^ b := fun a b h =>
+    (Nat.pow_le_pow_right (by omega) h).trans (by rw [pow_mul]; exact Nat.pow_le_pow_left hq2 b)
+  have d0 : D0.card ≤ 2 * P := by
+    refine card_ann_unit y (mem_filter.1 hy).2 D0 fun w hw => ⟨(mem_filter.1 hw).2, ?_⟩
+    have ne : w ≠ y := fun h => (mem_filter.1 hy).2 (h ▸ (mem_filter.1 hw).2)
+    exact hT w (mem_filter.1 hw).1 y (mem_filter.1 hy).1 ne
+  have term : ∀ r ∈ Icc 1 (n / 2), 2 ^ r * q ^ (r * (n - r)) * q ^ (n * r)
+      + 2 ^ r * q ^ (r * (n - r)) * q ^ ((n - r) * r) * (μ ^ ((n - r) * (n - r)) + 6)
+      ≤ 4 * P * 2 ^ r := by
+    intro r hr
+    rw [mem_Icc] at hr
+    obtain ⟨s, hs⟩ : ∃ s, n = r + s := ⟨n - r, by omega⟩
+    have rs : r ≤ s := by omega
+    have e1 : n - r = s := by omega
+    have e2 : n * (n - 1) = r * r + 2 * (r * s) + s * s - r - s := by
+      have : n * (n - 1) + n = n * n := by
+        rw [Nat.mul_sub_one]
+        exact Nat.sub_add_cancel (Nat.le_mul_self n)
+      have : n * n = r * r + 2 * (r * s) + s * s := by rw [hs]; ring
+      omega
+    have r1 : r ≤ r * r := Nat.le_mul_self r
+    have s1 : s ≤ s * s := Nat.le_mul_self s
+    have rsr : r ≤ r * s := Nat.le_mul_of_pos_right r (by omega)
+    have rss : s ≤ r * s := Nat.le_mul_of_pos_left s (by omega)
+    have rr : r * r ≤ r * s := Nat.mul_le_mul_left r rs
+    have A : q ^ (r * s) * q ^ (n * r) ≤ P := by
+      rw [← pow_add]
+      refine half _ _ ?_
+      have : n * r = r * r + r * s := by rw [hs]; ring
+      rcases Nat.lt_or_ge s 2 with h | h
+      · obtain rfl : s = 1 := by omega
+        obtain rfl : r = 1 := by omega
+        subst hs
+        omega
+      have : 2 * s ≤ s * s := Nat.mul_le_mul_right s h
+      omega
+    have B : q ^ (r * s) * q ^ (s * r) * μ ^ (s * s) ≤ P := by
+      rw [← pow_add]
+      refine (Nat.mul_le_mul_right _ (half _ (r * s) (by rw [Nat.mul_comm s r]; omega))).trans ?_
+      rw [← pow_add]
+      refine Nat.pow_le_pow_right hμ1 ?_
+      rcases Nat.lt_or_ge s 2 with h | h
+      · obtain rfl : s = 1 := by omega
+        obtain rfl : r = 1 := by omega
+        subst hs
+        omega
+      have : 2 * s ≤ s * s := Nat.mul_le_mul_right s h
+      omega
+    have C : 6 * (q ^ (r * s) * q ^ (s * r)) ≤ 2 * P := by
+      rw [← pow_add]
+      have c1 : q ^ (r * s + s * r) ≤ μ ^ (r * s) := half _ _ (by rw [Nat.mul_comm s r]; omega)
+      have c2 : μ ^ (r * s + 1) ≤ P := by
+        refine Nat.pow_le_pow_right hμ1 ?_
+        rcases Nat.lt_or_ge s 2 with h | h
+        · obtain rfl : s = 1 := by omega
+          obtain rfl : r = 1 := by omega
+          subst hs
+          omega
+        have : 2 * s ≤ s * s := Nat.mul_le_mul_right s h
+        omega
+      have c3 : 4 * μ ^ (r * s) ≤ P := by
+        refine le_trans ?_ c2
+        rw [pow_succ, Nat.mul_comm (μ ^ (r * s))]
+        exact Nat.mul_le_mul_right _ hμ
+      omega
+    rw [e1]
+    have split : 2 ^ r * q ^ (r * s) * q ^ (n * r)
+        + 2 ^ r * q ^ (r * s) * q ^ (s * r) * (μ ^ (s * s) + 6)
+        = 2 ^ r * (q ^ (r * s) * q ^ (n * r) + q ^ (r * s) * q ^ (s * r) * μ ^ (s * s)
+          + 6 * (q ^ (r * s) * q ^ (s * r))) := by ring
+    rw [split, Nat.mul_comm (4 * P)]
+    exact Nat.mul_le_mul_left _ (by omega)
+  have d1 : D1.card ≤ 1 + 4 * P * ∑ r ∈ Icc 1 (n / 2), 2 ^ r := by
+    have := card_unit_sum hm D1 (fun x hx y hy ne => hT x (mem_filter.1 hx).1 y (mem_filter.1 hy).1 ne)
+      fun y hy => (mem_filter.1 hy).2
+    refine this.trans (Nat.add_le_add_left ?_ 1)
+    rw [mul_sum]
+    exact sum_le_sum term
+  have geom : ∑ r ∈ Icc 1 (n / 2), 2 ^ r < 2 ^ n :=
+    Nat.geomSum_lt le_rfl fun k hk => by rw [mem_Icc] at hk; omega
+  have d1' : D1.card + 4 * P ≤ 1 + 4 * P * 2 ^ n := by
+    have := Nat.mul_le_mul_left (4 * P) (show (∑ r ∈ Icc 1 (n / 2), 2 ^ r) + 1 ≤ 2 ^ n from geom)
+    rw [mul_add, mul_one] at this
+    omega
+  have two : 4 ≤ 2 ^ n := show 2 ^ 2 ≤ 2 ^ n from Nat.pow_le_pow_right (by norm_num) hn
+  have big : P * (4 * 2 ^ n) ≤ μ ^ (n ^ 2) := by
+    have e : μ ^ (n ^ 2) = P * μ ^ n := by
+      rw [hP, ← pow_add, pow_two, Nat.mul_sub_one, Nat.sub_add_cancel (Nat.le_mul_self n)]
+    rw [e]
+    refine Nat.mul_le_mul_left _ ((Nat.mul_le_mul_right _ two).trans ?_)
+    rw [← mul_pow]
+    exact (Nat.pow_le_pow_left (show 2 * 2 ≤ μ by omega) n).trans_eq' (by rw [mul_pow])
+  have Pp : 1 ≤ P := Nat.one_le_pow _ _ hμ1
+  have eq4 : P * (4 * 2 ^ n) = 4 * P * 2 ^ n := by ring
+  omega
+
+variable (R) in
+/-- A square-zero maximal ideal which is not principal has order at least `q ^ 2`. -/
+theorem sq_le_of_not_principal (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
+    (hp : ∀ π : R, maximalIdeal R ≠ Ideal.span {π}) : q ^ 2 ≤ μ := by
+  obtain ⟨a, ha, a0⟩ : ∃ a ∈ maximalIdeal R, a ≠ 0 := by
+    by_contra h
+    push Not at h
+    refine hp 0 (le_antisymm (fun x hx => ?_) (by simp))
+    rw [h x hx]
+    exact zero_mem _
+  obtain ⟨b, hb, nb⟩ : ∃ b ∈ maximalIdeal R, b ∉ Ideal.span {a} := by
+    by_contra h
+    push Not at h
+    exact hp a (le_antisymm h (by rwa [Ideal.span_singleton_le_iff_mem]))
+  choose s hs using (residue_surjective (R := R))
+  have inm : ∀ x ∈ maximalIdeal R, ∀ r : R, r * x ∈ maximalIdeal R := fun x hx r =>
+    Ideal.mul_mem_left _ r hx
+  have unit : ∀ c c' : F, c ≠ c' → IsUnit (s c - s c') := fun c c' h => by
+    rwa [← residue_ne_zero_iff_isUnit, map_sub, hs, hs, sub_ne_zero]
+  have maps := card_le_card_of_injOn (fun p : F × F => s p.1 * a + s p.2 * b)
+    (s := univ) (t := M0 R)
+    (fun p _ => mem_M0.2 ((residue_eq_zero_iff _).2 (add_mem (inm a ha _) (inm b hb _))))
+    (fun p _ p' _ h => by
+      have e : (s p.2 - s p'.2) * b = (s p'.1 - s p.1) * a := by linear_combination h
+      have c2 : p.2 = p'.2 := by
+        by_contra c
+        obtain ⟨u, hu⟩ := unit _ _ c
+        refine nb (Ideal.mem_span_singleton.2 ⟨↑u⁻¹ * (s p'.1 - s p.1), ?_⟩)
+        rw [← hu] at e
+        linear_combination (↑u⁻¹ : R) * e - b * u.inv_mul
+      have c1 : p.1 = p'.1 := by
+        by_contra c
+        obtain ⟨u, hu⟩ := unit _ _ (Ne.symm c)
+        rw [c2, sub_self, zero_mul, ← hu] at e
+        exact a0 ((u.mul_right_eq_zero).1 e.symm)
+      exact Prod.ext c1 c2)
+  rwa [card_univ, Fintype.card_prod, ← pow_two] at maps
+
+variable (R) in
+/-- For a square-zero maximal ideal which is not principal the clique number of `Γ(M_n(R))` is
+`μ ^ (n ^ 2) - 1` for every `n ≥ 2`. -/
+theorem cliqueNum_eq_of_not_principal
+    (hm : ∀ a ∈ maximalIdeal R, ∀ b ∈ maximalIdeal R, a * b = 0)
+    (hp : ∀ π : R, maximalIdeal R ≠ Ideal.span {π}) {n : ℕ} (hn : 2 ≤ n) :
+    (zdg (Matrix (Fin n) (Fin n) R)).cliqueNum = μ ^ (n ^ 2) - 1 :=
+  cliqueNum_eq_of_sq_le hm (sq_le_of_not_principal R hm hp) hn
 
 end Ring
 
