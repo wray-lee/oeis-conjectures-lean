@@ -291,9 +291,11 @@ theorem card_unit_part (hπ : maximalIdeal R = Ideal.span {π}) {L : ℕ} (hL : 
       rw [show 2 * L - 1 = 2 * (L - 1) + 1 by omega, pow_succ, K]; ring
 
 theorem card_ideal_part (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0)
-    (ht' : π ^ (t - 1) ≠ 0) {L : ℕ} (hL : 2 ≤ L) (hLt : L ≤ t) (B : ℕ)
-    (hB : ∀ S : Finset Mat, IsCl π (L - 2) S → S.card ≤ B)
-    (T : Finset Mat) (hT : IsCl π L T) (h0 : ∀ x ∈ T, Z π 1 x) : T.card ≤ q ^ 4 * B := by
+    (ht' : π ^ (t - 1) ≠ 0) {L : ℕ} (hL : 2 ≤ L) (hLt : L ≤ t) (B : ℕ) (P : Mat → Prop)
+    (hB : ∀ S : Finset Mat, IsCl π (L - 2) S → (∀ s ∈ S, P s) → S.card ≤ B)
+    (T : Finset Mat) (hT : IsCl π L T) (h0 : ∀ x ∈ T, Z π 1 x)
+    (hP : ∀ x ∈ T, ∀ y s : Mat, (∀ i j, x i j = π * y i j) → Z π (L - 2) (s - y) → P s) :
+    T.card ≤ q ^ 4 * B := by
   have h1 : ∀ x : Mat, ∃ x' : Mat, Z π 1 x → ∀ i j, x i j = π * x' i j := by
     intro x
     by_cases h : Z π 1 x
@@ -328,7 +330,7 @@ theorem card_ideal_part (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 
     simpa using dvd_add c3 c2
   have img : (T.image f).card ≤ B := by
     rw [← card_image_of_injective _ lift_inj]
-    refine hB _ ⟨?_, ?_⟩
+    refine hB _ ⟨?_, ?_⟩ ?_
     · intro u hu v hv huv
       obtain ⟨a, -, rfl⟩ := mem_image.1 hu
       obtain ⟨b, -, rfl⟩ := mem_image.1 hv
@@ -342,6 +344,11 @@ theorem card_ideal_part (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 
       obtain ⟨x, hx, rfl⟩ := mem_image.1 ha
       obtain ⟨y, hy, rfl⟩ := mem_image.1 hb
       exact (hT.2 x hx y hy (fun e => ne (e ▸ rfl))).imp (prod x hx y hy) (prod y hy x hx)
+    · intro u hu
+      obtain ⟨a, ha, rfl⟩ := mem_image.1 hu
+      obtain ⟨x, hx, rfl⟩ := mem_image.1 ha
+      exact hP x hx (d x) _ (hd x (h0 x hx)) fun i j =>
+        mk_eq.1 (Matrix.ext_iff.2 (lift_mk (f x)) i j)
   have fib : ∀ c ∈ T.image f, (T.filter fun x => f x = c).card ≤ q ^ 4 := by
     intro c hc
     obtain ⟨x0, hx0, e0⟩ := mem_image.1 hc
@@ -393,8 +400,8 @@ theorem card_le (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) (ht' 
         card_le_one.2 fun x hx y hy => hT0.1 x hx y hy fun i j => dvd_sub (h0 x hx i j) (h0 y hy i j)
       norm_num at unit ⊢
       omega
-    have ideal := card_ideal_part hπ ht ht' h2 hLt _
-      (fun S hS => ih (L - 2) (by omega) (by omega) S hS) _ hT0 h0
+    have ideal := card_ideal_part hπ ht ht' h2 hLt _ (fun _ => True)
+      (fun S hS _ => ih (L - 2) (by omega) (by omega) S hS) _ hT0 h0 (fun _ _ _ _ _ _ => trivial)
     have e : q ^ 4 * (q ^ (4 * ((L - 2) / 2)) + K * (L - 2) * q ^ (2 * (L - 2) - 1)) ≤
         q ^ (4 * (L / 2)) + K * (L - 2) * q ^ (2 * L - 1) := by
       rw [mul_add, ← pow_add, show 4 + 4 * ((L - 2) / 2) = 4 * (L / 2) by omega]
@@ -515,6 +522,215 @@ theorem le_cliqueNum (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) 
   have le := cl.card_le_cliqueNum
   rw [card_subtype, filter_true_of_mem vert] at le
   have := pred_card_le_card_erase (s := S) (a := 0)
+  omega
+
+/-- Members of a level `2 m` set which are not divisible by `π ^ m` have one power of `q` less. -/
+theorem card_low (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) (ht' : π ^ (t - 1) ≠ 0) :
+    ∀ m, 2 * m ≤ t → ∀ T : Finset Mat, IsCl π (2 * m) T → (∀ x ∈ T, ¬Z π m x) →
+      T.card ≤ K * m * q ^ (4 * m - 1) := by
+  intro m
+  induction m with
+  | zero =>
+    intro _ T _ h
+    have : T = ∅ := eq_empty_of_forall_notMem fun x hx => h x hx fun i j => by simp
+    simp [this]
+  | succ m ih =>
+    intro hm T hT h
+    have split := card_filter_add_card_filter_not (s := T) (fun x => res x = 0)
+    have unit := card_unit_part hπ (show 1 ≤ 2 * (m + 1) by omega) (T.filter fun x => ¬res x = 0)
+      (hT.mono (filter_subset _ _)) (fun x hx => (mem_filter.1 hx).2)
+    have e2 : 2 * (m + 1) - 2 = 2 * m := by omega
+    have ideal := card_ideal_part hπ ht ht' (show 2 ≤ 2 * (m + 1) by omega) hm
+      (K * m * q ^ (4 * m - 1)) (fun s => ¬Z π m s)
+      (fun S hS hp => ih (by omega) S (e2 ▸ hS) hp) (T.filter fun x => res x = 0)
+      (hT.mono (filter_subset _ _))
+      (fun x hx => (res_eq_zero hπ).1 (mem_filter.1 hx).2)
+      (fun x hx y s hxy hs hZ => h x (mem_filter.1 hx).1 fun i j => by
+        have d : π ^ m ∣ s i j - y i j :=
+          (pow_dvd_pow π (show m ≤ 2 * (m + 1) - 2 by omega)).trans (hs i j)
+        have : π ^ m ∣ y i j := by simpa using dvd_sub (hZ i j) d
+        rw [hxy, pow_succ']
+        exact mul_dvd_mul_left _ this)
+    have e : q ^ 4 * (K * m * q ^ (4 * m - 1)) = K * m * q ^ (4 * (m + 1) - 1) := by
+      rcases Nat.eq_zero_or_pos m with rfl | hm0
+      · simp
+      rw [mul_left_comm, ← pow_add, show 4 + (4 * m - 1) = 4 * (m + 1) - 1 by omega]
+    rw [show 2 * (2 * (m + 1)) - 1 = 4 * (m + 1) - 1 by omega] at unit
+    have last : K * (m + 1) * q ^ (4 * (m + 1) - 1) =
+        K * m * q ^ (4 * (m + 1) - 1) + K * q ^ (4 * (m + 1) - 1) := by ring
+    omega
+
+theorem card_dvd (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) {a : ℕ} (ha : a ≤ t) :
+    (univ.filter fun x : R => π ^ a ∣ x).card ≤ q ^ (t - a) := by
+  refine sep_card hπ (t - a) a _ (fun x hx => (mem_filter.1 hx).2) fun x _ y _ h => ?_
+  rw [Nat.add_sub_cancel' ha, ht, zero_dvd_iff] at h
+  exact sub_eq_zero.1 h
+
+theorem cancel_pow (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) (ht' : π ^ (t - 1) ≠ 0)
+    (v : ℕ) : ∀ L, v ≤ L → L ≤ t → ∀ z : R, π ^ L ∣ π ^ v * z → π ^ (L - v) ∣ z := by
+  induction v with
+  | zero => intro L _ _ z h; simpa using h
+  | succ v ih =>
+    intro L hv hL z h
+    rw [pow_succ', mul_assoc] at h
+    have := ih (L - 1) (by omega) (by omega) z (cancel hπ ht ht' (by omega) hL h)
+    rwa [show L - 1 - v = L - (v + 1) by omega] at this
+
+/-- A matrix not divisible by `π ^ m` has few right annihilators divisible by `π ^ m`. -/
+theorem card_high (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) (ht' : π ^ (t - 1) ≠ 0)
+    {m : ℕ} (hm : 2 * m = t) (y : Mat) (hy : ¬Z π m y) (O : Finset Mat)
+    (hO : ∀ z ∈ O, Z π m z) (ann : ∀ z ∈ O, y * z = 0) : O.card ≤ q ^ (4 * m - 2) := by
+  set v := Nat.findGreatest (fun v => Z π v y) m with hv
+  have hv1 : Z π v y :=
+    Nat.findGreatest_spec (P := fun v => Z π v y) (Nat.zero_le m) (fun i j => by simp)
+  have hvm : v < m := lt_of_le_of_ne (Nat.findGreatest_le m) fun e => hy (e ▸ hv1)
+  have hv2 : ¬Z π (v + 1) y :=
+    Nat.findGreatest_is_greatest (P := fun v => Z π v y) (hv ▸ Nat.lt_succ_self v) hvm
+  choose c hc using hv1
+  obtain ⟨i, j, hij⟩ : ∃ i j, ¬π ∣ c i j := by
+    by_contra h
+    push Not at h
+    refine hv2 fun i j => ?_
+    rw [hc i j, pow_succ]
+    exact mul_dvd_mul_left _ (h i j)
+  have hu : IsUnit (c i j) := by
+    rw [← residue_ne_zero_iff_isUnit]
+    exact fun h => hij ((dvd_iff_residue hπ _).2 h)
+  obtain ⟨u, hu⟩ := hu
+  obtain ⟨j', hj'⟩ : ∃ j' : Fin 2, j' ≠ j := exists_ne j
+  have two : ∀ f : Fin 2 → R, ∑ l, f l = f j + f j' := fun f => by
+    rw [← sum_pair hj'.symm]
+    congr 1
+    exact (eq_of_subset_of_card_le (subset_univ _) (by simp [card_pair hj'.symm])).symm
+  let s : R → R := fun a => -(↑u⁻¹ * c i j' * a)
+  have key : ∀ z ∈ O, ∀ k, π ^ (m + 1) ∣ z j k - s (z j' k) := by
+    intro z hz k
+    have h0 : π ^ v * (c i j * z j k + c i j' * z j' k) = 0 := by
+      have := Matrix.ext_iff.2 (ann z hz) i k
+      rw [Matrix.mul_apply, two, Matrix.zero_apply, hc i j, hc i j'] at this
+      linear_combination this
+    have := cancel_pow hπ ht ht' v t (by omega) le_rfl _ (by rw [h0]; exact dvd_zero _)
+    have := (pow_dvd_pow π (show m + 1 ≤ t - v by omega)).trans this
+    have e : z j k - s (z j' k) = ↑u⁻¹ * (c i j * z j k + c i j' * z j' k) := by
+      rw [← hu]
+      linear_combination (-(z j k)) * u.inv_mul
+    rw [e]
+    exact this.mul_left _
+  let g : Mat → (Fin 2 → R) × (Fin 2 → R) := fun z => (z j', fun k => z j k - s (z j' k))
+  let A := Fintype.piFinset fun _ : Fin 2 => univ.filter fun x : R => π ^ m ∣ x
+  let B := Fintype.piFinset fun _ : Fin 2 => univ.filter fun x : R => π ^ (m + 1) ∣ x
+  have maps : ∀ z ∈ O, g z ∈ A ×ˢ B := fun z hz =>
+    mem_product.2 ⟨Fintype.mem_piFinset.2 fun k => mem_filter.2 ⟨mem_univ _, hO z hz j' k⟩,
+      Fintype.mem_piFinset.2 fun k => mem_filter.2 ⟨mem_univ _, key z hz k⟩⟩
+  have inj : Set.InjOn g O := by
+    intro z _ z' _ h
+    have h1 : z j' = z' j' := congrArg Prod.fst h
+    refine Matrix.ext fun a k => ?_
+    rcases eq_or_ne a j with rfl | ha
+    · have h2 := congrFun (congrArg Prod.snd h) k
+      simp only [g, h1] at h2
+      exact sub_left_injective h2
+    · have : a = j' := by omega
+      rw [this, h1]
+  refine (card_le_card_of_injOn g maps inj).trans ?_
+  have hA := card_dvd hπ ht (a := m) (by omega)
+  have hB := card_dvd hπ ht (a := m + 1) (by omega)
+  rw [card_product, Fintype.card_piFinset_const, Fintype.card_piFinset_const]
+  refine (Nat.mul_le_mul (Nat.pow_le_pow_left hA 2) (Nat.pow_le_pow_left hB 2)).trans (le_of_eq ?_)
+  rw [← pow_mul, ← pow_mul, ← pow_add]
+  congr 1
+  omega
+
+/-- For even length and a large residue field the clique number is exactly `q ^ (2 t) - 1`. -/
+theorem cliqueNum_eq (hπ : maximalIdeal R = Ideal.span {π}) (ht : π ^ t = 0) (ht' : π ^ (t - 1) ≠ 0)
+    {m : ℕ} (hm : 2 * m = t) (h1 : 1 ≤ m) (hq : K * m + 3 ≤ q) :
+    (zdg Mat).cliqueNum = q ^ (4 * m) - 1 := by
+  refine le_antisymm ?_ ?_
+  swap
+  · have := le_cliqueNum hπ ht ht'
+    rwa [show 2 * t - t % 2 = 4 * m by omega] at this
+  have : Fintype {x : Mat // IsVertex x} := Fintype.ofFinite _
+  obtain ⟨S, hS⟩ := (zdg Mat).exists_isNClique_cliqueNum
+  rw [← hS.card_eq, ← card_image_of_injective S Subtype.val_injective]
+  set T := S.image Subtype.val with hTdef
+  have h0 : (0 : Mat) ∉ T := fun h => by
+    obtain ⟨a, -, ha⟩ := mem_image.1 h
+    exact a.2.1 ha
+  have adj : ∀ x ∈ T, ∀ y ∈ T, x ≠ y → x * y = 0 ∨ y * x = 0 := by
+    intro x hx y hy ne
+    obtain ⟨a, ha, rfl⟩ := mem_image.1 hx
+    obtain ⟨b, hb, rfl⟩ := mem_image.1 hy
+    exact (hS.isClique ha hb (fun e => ne (e ▸ rfl))).2
+  have cl : IsCl π (2 * m) T := by
+    refine ⟨fun x _ y _ h => Matrix.ext fun i j => sub_eq_zero.1 ?_, fun x hx y hy ne => ?_⟩
+    · have := h i j
+      rwa [hm, ht, zero_dvd_iff] at this
+    · refine (adj x hx y hy ne).imp (fun h i j => ?_) (fun h i j => ?_) <;> simp [h]
+  set H := T.filter fun x => Z π m x with hH
+  set Lo := T.filter fun x => ¬Z π m x with hLo
+  have split : H.card + Lo.card = T.card := card_filter_add_card_filter_not _
+  have lo : Lo.card ≤ K * m * q ^ (4 * m - 1) :=
+    card_low hπ ht ht' m (by omega) Lo (cl.mono (filter_subset _ _)) fun x hx => (mem_filter.1 hx).2
+  rcases Lo.eq_empty_or_nonempty with he | ⟨y, hy⟩
+  · set Box : Finset Mat := Fintype.piFinset fun _ : Fin 2 =>
+      Fintype.piFinset fun _ : Fin 2 => univ.filter fun x : R => π ^ m ∣ x with hBox
+    have box : Box.card ≤ q ^ (4 * m) := by
+      have hA := card_dvd hπ ht (a := m) (by omega)
+      rw [show t - m = m by omega] at hA
+      have c : Box.card = ((univ.filter fun x : R => π ^ m ∣ x).card ^ 2) ^ 2 :=
+        (Fintype.card_piFinset_const _ _).trans
+          (congrArg (· ^ 2) (Fintype.card_piFinset_const _ _))
+      rw [c, ← pow_mul, show 4 * m = m * 4 by ring, pow_mul q]
+      exact Nat.pow_le_pow_left hA 4
+    have sub : T ⊆ Box.erase 0 := by
+      intro x hx
+      have hx' : x ∈ H := by
+        refine mem_filter.2 ⟨hx, by_contra fun h => ?_⟩
+        have : x ∈ Lo := mem_filter.2 ⟨hx, h⟩
+        simp [he] at this
+      refine mem_erase.2 ⟨fun e => h0 (e ▸ hx), ?_⟩
+      exact Fintype.mem_piFinset.2 fun i => Fintype.mem_piFinset.2 fun j =>
+        mem_filter.2 ⟨mem_univ _, (mem_filter.1 hx').2 i j⟩
+    have z : (0 : Mat) ∈ Box := Fintype.mem_piFinset.2 fun i => Fintype.mem_piFinset.2 fun j =>
+      mem_filter.2 ⟨mem_univ _, dvd_zero _⟩
+    have := card_le_card sub
+    rw [card_erase_of_mem z] at this
+    omega
+  have hyT := (mem_filter.1 hy).1
+  have hyZ := (mem_filter.1 hy).2
+  have ne : ∀ z ∈ H, z ≠ y := fun z hz e => hyZ (e ▸ (mem_filter.1 hz).2)
+  have right : (H.filter fun z => y * z = 0).card ≤ q ^ (4 * m - 2) :=
+    card_high hπ ht ht' hm y hyZ _ (fun z hz => (mem_filter.1 (mem_filter.1 hz).1).2)
+      (fun z hz => (mem_filter.1 hz).2)
+  have left : (H.filter fun z => z * y = 0).card ≤ q ^ (4 * m - 2) := by
+    rw [← card_image_of_injective _ (Matrix.transpose_injective (m := Fin 2) (n := Fin 2) (α := R))]
+    refine card_high hπ ht ht' hm y.transpose (fun h => hyZ fun i j => h j i) _ ?_ ?_
+    · intro w hw
+      obtain ⟨z, hz, rfl⟩ := mem_image.1 hw
+      exact fun i j => (mem_filter.1 (mem_filter.1 hz).1).2 j i
+    · intro w hw
+      obtain ⟨z, hz, rfl⟩ := mem_image.1 hw
+      rw [← Matrix.transpose_mul, (mem_filter.1 hz).2, Matrix.transpose_zero]
+  have hi : H.card ≤ 2 * q ^ (4 * m - 2) := by
+    have sub : H ⊆ (H.filter fun z => y * z = 0) ∪ (H.filter fun z => z * y = 0) := by
+      intro z hz
+      rcases adj y hyT z (mem_filter.1 hz).1 (ne z hz).symm with h | h
+      · exact mem_union_left _ (mem_filter.2 ⟨hz, h⟩)
+      · exact mem_union_right _ (mem_filter.2 ⟨hz, h⟩)
+    have := (card_le_card sub).trans (card_union_le _ _)
+    omega
+  have hq3 : 3 ≤ q := by omega
+  have p1 : q ^ (4 * m - 1) = q * q ^ (4 * m - 2) := by
+    rw [← pow_succ', show 4 * m - 2 + 1 = 4 * m - 1 by omega]
+  have p2 : q ^ (4 * m) = q * q ^ (4 * m - 1) := by
+    rw [← pow_succ', show 4 * m - 1 + 1 = 4 * m by omega]
+  have big : K * m * q ^ (4 * m - 1) + 3 * q ^ (4 * m - 1) ≤ q ^ (4 * m) := by
+    rw [← add_mul, p2]
+    exact Nat.mul_le_mul_right _ hq
+  have small : 3 * q ^ (4 * m - 2) ≤ q ^ (4 * m - 1) := by
+    rw [p1]
+    exact Nat.mul_le_mul_right _ hq3
+  have pos : 1 ≤ q ^ (4 * m - 2) := Nat.one_le_pow _ _ (by omega)
   omega
 
 end ZdgM2Chain
