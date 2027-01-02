@@ -4247,3 +4247,6 @@ For every `n` the clique number of the zero-divisor graph of `M_n(F_q)` lies bet
 
 Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero with `m^2 = 0`, with residue field of order `q` and `|m| = μ`, and let `n ≥ 2`. The clique number of the zero-divisor graph of `M_n(R)` is at least `μ^(n^2) - 1` (`ZdgSqZero.le_cliqueNum`), at most `(2 + 8 n 2^n) μ^(n^2)` (`ZdgSqZero.cliqueNum_le`), and equal to `μ^(n^2) - 1` when `q ≥ 5 + 8 n 2^n` (`ZdgSqZero.cliqueNum_eq`), or for every `q` when `m` is not principal (`ZdgSqZero.cliqueNum_eq_of_not_principal`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/ZdgSqZero.lean`).
 
+## A131685 (`Proofs/A131685.lean`)
+
+`a(n)` is the smallest positive `m` such that `m·∏_{k=1}^n (i^k+k)/n!` is an integer for all `i ≥ 0`. A 2007 comment says that no term appears to be divisible by 3. This is false: the smallest `n` with `3 ∣ a(n)` is 246 (`A131685.isLeast_three_dvd`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/A131685.lean`).
