@@ -4249,4 +4249,4 @@ Let `R` be a finite commutative local ring whose maximal ideal `m` is nonzero wi
 
 ## A131685 (`Proofs/A131685.lean`)
 
-`a(n)` is the smallest positive `m` such that `m·∏_{k=1}^n (i^k+k)/n!` is an integer for all `i ≥ 0`. A 2007 comment says that no term appears to be divisible by 3. This is false: the smallest `n` with `3 ∣ a(n)` is 246 (`A131685.isLeast_three_dvd`). Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/A131685.lean`).
+`a(n)` is the smallest positive `m` such that `m·∏_{k=1}^n (i^k+k)/n!` is an integer for all `i ≥ 0`. A 2007 comment says that no term appears to be divisible by 3. This is false: the smallest `n` with `3 ∣ a(n)` is 246 (`A131685.isLeast_three_dvd`), and `3 ∣ a(3^E)` for every `E ≥ 6` (`A131685.three_dvd_pow`), so infinitely many terms are divisible by 3. Axioms: `propext`, `Classical.choice`, `Quot.sound` (`Proofs/Check/A131685.lean`).
