@@ -136,6 +136,11 @@ theorem not_dvd_246 : ¬3 ^ 122 ∣ P 246 2 := by
   rw [Nat.dvd_iff_mod_eq_zero]
   decide +kernel
 
+/-- So the exponent of `3` in the product at `i = 2` is exactly `121`. -/
+theorem dvd_246 : 3 ^ 121 ∣ P 246 2 := by
+  rw [Nat.dvd_iff_mod_eq_zero]
+  decide +kernel
+
 theorem three_dvd_246 : 3 ∣ a 246 := by
   by_contra h3
   have h := (good_a 246).2 2
